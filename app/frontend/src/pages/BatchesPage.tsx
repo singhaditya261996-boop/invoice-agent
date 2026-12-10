@@ -11,6 +11,7 @@ export function BatchesPage() {
   const [mode, setMode] = useState<Mode>("demo");
   const [input, setInput] = useState<"structured" | "documents">("structured");
   const [limit, setLimit] = useState("");
+  const [shadow, setShadow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -34,7 +35,7 @@ export function BatchesPage() {
     if (!file) return;
     try {
       const body = JSON.parse(await file.text());
-      await start(() => api.createBatch({ ...body, mode: body.mode ?? mode }));
+      await start(() => api.createBatch({ ...body, mode: body.mode ?? mode, shadow_mode: body.shadow_mode ?? shadow }));
     } catch (e) {
       setError(`Could not read ${file.name}: ${(e as Error).message}`);
     }
@@ -78,6 +79,13 @@ export function BatchesPage() {
               <input className={inputClass} inputMode="numeric" placeholder="All" value={limit}
                 onChange={(e) => setLimit(e.target.value.replace(/\D/g, ""))} />
             </Field>
+            <Field label="Shadow mode" hint="The agent proposes and analysts decide every invoice, so you can compare the
+              two before trusting it with anything.">
+              <label className="flex items-center gap-2 py-2 text-sm">
+                <input type="checkbox" checked={shadow} onChange={(e) => setShadow(e.target.checked)} />
+                Decide nothing automatically
+              </label>
+            </Field>
           </div>
           {documentsWarning && (
             <p className="mt-4 rounded-lg bg-wash px-3 py-2 text-sm text-ink-2">
@@ -86,7 +94,7 @@ export function BatchesPage() {
           )}
           <div className="mt-5">
             <Button disabled={busy} onClick={() => start(() => api.createDemo({
-              mode, input, limit: limit ? Number(limit) : undefined,
+              mode, input, limit: limit ? Number(limit) : undefined, shadow_mode: shadow,
             }))}>
               {busy ? "Starting…" : "Start batch"}
             </Button>
@@ -97,7 +105,7 @@ export function BatchesPage() {
           <p className="mb-4 text-sm text-ink-2">
             A JSON file with <code className="text-xs">purchase_orders</code>, <code className="text-xs">goods_receipts</code>
             {" "}and <code className="text-xs">invoices</code> (each with <code className="text-xs">invoice</code> fields or
-            {" "}<code className="text-xs">document</code> text). Uses the mode selected on the left.
+            {" "}<code className="text-xs">document</code> text). Uses the mode and shadow setting selected on the left.
           </p>
           <label className="inline-flex cursor-pointer items-center rounded-lg border border-line bg-raised px-3.5 py-2
             text-sm font-medium hover:bg-wash">
@@ -131,7 +139,7 @@ export function BatchesPage() {
                       <a className="font-medium hover:underline" href={href("batches", b.id)}>{b.name}</a>
                       <div className="text-xs text-muted">{b.id} · {date(b.created_at)}</div>
                     </td>
-                    <td className="px-3 py-3 text-ink-2">{MODE_LABELS[b.mode].label}</td>
+                    <td className="px-3 py-3 text-ink-2">{MODE_LABELS[b.mode].label}{b.shadow_mode ? " · shadow" : ""}</td>
                     <td className="px-3 py-3">
                       <Progress done={b.processed} total={b.total} complete={b.status === "complete"} />
                     </td>

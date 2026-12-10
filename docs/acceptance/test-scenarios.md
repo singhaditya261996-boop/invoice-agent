@@ -83,6 +83,26 @@ by hand in the UI.
 | 6.5 | Duplicate protection survives misreads (D-09, D-10) | Resubmitted invoice whose original awaits manual entry | `test_resubmission_of_invoice_awaiting_manual_entry_is_not_approved` | Pass |
 | 6.6 | Confidence never relies on colour alone | Each band shows a percentage and a word | Manual | Pass |
 
+## Shadow mode — [brief 002](../briefs/002-shadow-mode.md)
+
+Not a PRD user story: it is the first step of the model card's deployment plan. The agent proposes,
+analysts decide, and the two are compared before any autonomy is switched on.
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| S.1 | With shadow mode off, nothing changes | Default is off; every existing test and both gates still pass | `test_shadow_mode_is_off_by_default`, Gate 1, Gate 2 | Pass |
+| S.2 | With it on, nothing is approved or rejected automatically, and every invoice reaches the queue | 24-invoice batch in shadow mode | `test_shadow_batch_decides_nothing_automatically` | Pass |
+| | | All 500 invoices in shadow mode | `test_shadow_mode_over_the_full_dataset_proposes_the_expected_actions` | Pass |
+| S.3 | The agent's proposal and confidence are kept and labelled as a proposal, including in the audit trail | Proposals match what the same batch decides with shadow mode off | `test_shadow_proposals_match_what_the_agent_would_have_done` | Pass |
+| | | Invoice screen shows "The agent would have approved this" with its confidence | Manual | Pass |
+| 3a | Invoices that could not be read have no proposal | Documents with no model, in shadow mode | `test_unreadable_invoices_have_no_proposal_and_are_counted_separately` | Pass |
+| S.4 | An analyst decision is recorded as agreement or disagreement, and needs a reason code only if the classification changes (D-12, D-17) | Approve a proposed approval; reject one; reclassify one | `test_shadow_reviews_record_agreement_without_becoming_overrides` | Pass |
+| | | In the UI: no decision is pre-selected, and the saved review says whether it agreed | Manual | Pass |
+| S.5 | The dashboard shows agreement by category and by proposed action, and lists every would-have-been false approval | Rejected and held proposals listed; wrongful rejections listed separately | `test_shadow_report_counts_agreement_and_lists_what_would_have_gone_wrong` | Pass |
+| | | Shadow panel on the dashboard after a mix of decisions | Manual | Pass |
+| S.6 | The policy sandbox still works on a shadowed batch | Same answers as on the same batch without shadow mode | `test_policy_sandbox_reports_proposals_on_a_shadowed_batch` | Pass |
+| S.7 | The hosted demo is unchanged | The frozen batch is not in shadow mode | `test_hosted_demo_batch_is_not_shadowed` | Pass |
+
 ---
 
 ## Sign-off — 10 December 2026
@@ -124,3 +144,31 @@ All three were fixed and retested, and the hosted demo's frozen data was regener
 
 **Decision.** Accepted for the hosted demo and the repository. Not for production use; the model
 card lists what would have to be true first.
+
+## Sign-off — shadow mode, 10 December 2026
+
+Checks run with Claude Code and reviewed by the repo owner, against the pull request that adds
+shadow mode ([brief 002](../briefs/002-shadow-mode.md), [D-17](../decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
+
+| Check | Result |
+|---|---|
+| `pytest` | 99 passed, including one test per acceptance criterion S.1–S.7 |
+| Gate 1 and Gate 2, shadow mode off (the default) | Unchanged: all thresholds pass; 0 false approvals; 186 of 186 misreads caught |
+| All 500 invoices, shadow mode on | Nothing decided automatically; every proposal and classification matches the ground truth |
+| Frontend type-check, production build and hosted-demo build | Pass |
+
+**Manual.** In a local shadow batch replaying the recorded pilot (27 invoices): the batch header
+shows the mode, and every invoice is waiting for review with its proposal under "Escalated". An E01
+invoice reads "I would have approved this invoice for payment" at 97%, with nothing pre-selected.
+Rejecting it needed no reason code and was saved as differing from the proposal. After five
+decisions the dashboard showed 40% agreement, two would-have-been false approvals worth £4,052.32
+(one rejected, one held), and one wrongful rejection listed separately. The policy sandbox gave the
+same answer as on the unshadowed batch (17% → 21% with E03 allowed). The hosted-demo build is
+unchanged and logs no errors.
+
+**Found and fixed while testing.** On the shadow dashboard, the auto-resolution tile still showed its
+40–60% target, which means nothing when the agent decides nothing; it now says so instead. The
+category table's first column was headed "Proposal"; it now reads "Exception type".
+
+**Decision.** Accepted for merge. The hypothesis in brief 002 is untested until a pilot with real
+analysts.

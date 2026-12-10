@@ -47,6 +47,10 @@ class Batch:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     @property
+    def shadow_mode(self) -> bool:
+        return self.agent.settings.shadow_mode
+
+    @property
     def total(self) -> int:
         return len(self.sources)
 
@@ -86,8 +90,12 @@ class Registry:
         purchase_orders: list[PurchaseOrder],
         goods_receipts: list[GoodsReceipt],
         items: list[tuple[str, Source]],
+        shadow_mode: bool | None = None,
     ) -> Batch:
-        settings = self.settings.model_copy(update={"mode": mode or self.settings.mode})
+        settings = self.settings.model_copy(update={
+            "mode": mode or self.settings.mode,
+            "shadow_mode": self.settings.shadow_mode if shadow_mode is None else shadow_mode,
+        })
         batch_id = f"B-{uuid.uuid4().hex[:8]}"
         agent = InvoiceAgent(DataStore(purchase_orders, goods_receipts), settings, make_llm(settings))
         batch = Batch(

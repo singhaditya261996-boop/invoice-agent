@@ -140,7 +140,8 @@ feedback this prototype does not collect.
 1. A live evaluation over the full document set, with extraction accuracy, latency and cost measured.
 2. A calibration table fitted on those results, and the confidence bands re-checked.
 3. A pilot on real invoices, shadow-mode first: the agent proposes, humans decide, and the two are
-   compared before any autonomy is switched on.
+   compared before any autonomy is switched on. Shadow mode is built
+   ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)); the pilot is not.
 4. Persistence, authentication and access control — none of which exist here.
 5. A resolution of the auto-resolution ceiling ([D-01](decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold))
    and the extraction-confidence question ([D-11](decision-log.md#d-11-extraction-confidence-is-multiplied-into-classification-confidence)).

@@ -1,1 +1,1 @@
-[{"id":"B-82921980","name":"Synthetic dataset (documents, 27 invoices)","mode":"demo","status":"complete","created_at":"2026-12-10T01:05:10.192655Z","total":27,"processed":27,"failed":0,"escalated":20,"pending_review":20}]
+[{"id":"B-a23ef1fe","name":"Synthetic dataset (documents, 27 invoices)","mode":"demo","shadow_mode":false,"status":"complete","created_at":"2026-12-10T01:17:57.023661Z","total":27,"processed":27,"failed":0,"escalated":20,"pending_review":20}]

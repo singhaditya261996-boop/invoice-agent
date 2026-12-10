@@ -96,6 +96,14 @@ drive an explicit recommendation about where the boundary belongs next:
 
 ![Autonomy recommendations from measured override rates](docs/images/feedback-loop.png)
 
+Before any of that autonomy is switched on for a real customer, **shadow mode** lets the agent prove
+itself on their invoices first. It decides nothing: every invoice goes to an analyst, the agent's
+proposal is recorded beside the analyst's decision, and the dashboard shows how often they agree —
+and lists every invoice the agent would have paid that a person stopped, with the value.
+([D-17](docs/decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides))
+
+![Shadow mode: the agent's proposals against analysts' decisions](docs/images/shadow-mode.jpg)
+
 ## How it works
 
 Five steps, each feeding the next:
@@ -251,8 +259,8 @@ Honest summary: [docs/model-card.md](docs/model-card.md) · how it fails:
 3. **Let the loop adapt, not just advise.** Per-category autonomy recommendations are built; what is
    missing is anything learned automatically, such as per-supplier tolerances inferred from
    "contractual adjustment" overrides.
-4. **Shadow-mode pilot on real invoices.** The agent proposes, humans decide, and the two are
-   compared for a period before any autonomy is switched on.
+4. **A shadow-mode pilot on real invoices.** Shadow mode is built; what it needs now is a customer's
+   own invoices and analysts, and a few weeks of agreement data before any autonomy is switched on.
 5. **ERP integration** to replace batch upload, then supplier self-service for the exceptions that
    are really the supplier's to fix.
 

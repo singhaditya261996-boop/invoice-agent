@@ -40,6 +40,7 @@ class InvoiceInput(BaseModel):
 class BatchCreate(BaseModel):
     name: str | None = None
     mode: RunMode | None = None  # defaults to the server's configured mode
+    shadow_mode: bool | None = None  # D-17; defaults to the server's setting
     purchase_orders: list[PurchaseOrder]
     goods_receipts: list[GoodsReceipt] = Field(default_factory=list)
     invoices: list[InvoiceInput] = Field(default_factory=list)
@@ -47,6 +48,7 @@ class BatchCreate(BaseModel):
 
 class DemoBatchCreate(BaseModel):
     mode: RunMode | None = None
+    shadow_mode: bool | None = None  # D-17; defaults to the server's setting
     input: Literal["structured", "documents"] = "structured"  # documents require an LLM (live or demo fixtures)
     limit: int | None = Field(default=None, ge=1)
 
@@ -55,6 +57,7 @@ class BatchSummary(BaseModel):
     id: str
     name: str
     mode: RunMode
+    shadow_mode: bool = False
     status: str
     created_at: datetime
     total: int
@@ -75,6 +78,7 @@ class ResultRow(BaseModel):
     match_method: str | None
     code: ExceptionCode | None
     action: Action
+    proposed_action: Action | None = None  # D-17 shadow mode
     confidence: float
     band: ConfidenceBand
     summary: str
@@ -110,6 +114,7 @@ class AuditRecord(BaseModel):
     match_score: float | None
     code: str | None
     action: str
+    proposed_action: str | None  # D-17 shadow mode: what the agent would have done
     confidence: float
     band: str
     rationale: str

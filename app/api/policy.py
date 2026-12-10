@@ -29,6 +29,14 @@ def _outcome(results: list[InvoiceResult], settings: Settings) -> PolicyOutcome:
                          straight_through_rate=round(d.straight_through_rate, 4))
 
 
+def _as_proposed(r: InvoiceResult) -> InvoiceResult:
+    """In shadow mode every invoice was escalated; compare against what the agent proposed instead."""
+    c = r.classification
+    if c.proposed_action is None:
+        return r
+    return r.model_copy(update={"classification": c.model_copy(update={"action": c.proposed_action})})
+
+
 def _applied(settings: Settings) -> dict[str, str]:
     t = settings.default_tolerance
     return {
@@ -56,11 +64,13 @@ def simulate(batch: Batch, overrides: PolicyOverrides) -> PolicySimulation:
         else base.auto_resolvable,
         # Live batches replay their recorded responses rather than spending on a hypothetical.
         "mode": RunMode.OFFLINE if base.mode == RunMode.OFFLINE else RunMode.DEMO,
+        # A shadowed batch is asked what the agent would do under these rules, not what it did (D-17).
+        "shadow_mode": False,
     })
 
     store = DataStore(list(batch.agent.store.pos.values()), list(batch.agent.store.goods_receipts.values()))
     agent = InvoiceAgent(store, settings, make_llm(settings), batch.agent.calibrator)
-    before = list(batch.results.values())
+    before = [_as_proposed(r) for r in batch.results.values()]
     after = [agent.process(batch.sources[doc_id].content, doc_id) for doc_id in batch.results]
 
     changed = []

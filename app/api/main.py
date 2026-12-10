@@ -28,6 +28,8 @@ from app.api.schemas import (
     ReviewCreate,
 )
 from app.api.policy import simulate
+from app.shadow import ShadowReport, agrees
+from app.shadow import report as shadow_report
 from app.feedback import FeedbackReport, analyse
 from app.api.state import Batch, BatchStatus, Registry, Source
 from app.config import Settings, load_settings
@@ -93,6 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                  "red": f"< {s.band_amber_min}"},
             "vat_rate": str(s.vat_rate),
             "duplicate_window_days": s.duplicate_date_window_days,
+            "shadow_mode": s.shadow_mode,
         }
 
     # ------------------------------------------------------------------ batches
@@ -100,7 +103,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/batches", status_code=status.HTTP_201_CREATED)
     def create_batch(body: BatchCreate, background: BackgroundTasks) -> BatchSummary:
         items = _items(body.invoices)
-        batch = registry.create(body.name, body.mode, body.purchase_orders, body.goods_receipts, items)
+        batch = registry.create(body.name, body.mode, body.purchase_orders, body.goods_receipts, items,
+                                shadow_mode=body.shadow_mode)
         background.add_task(batch.run)
         return _summary(batch)
 
@@ -121,7 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         else:
             items = [(d.doc_id, Source("invoice", d.invoice)) for d in docs]
         batch = registry.create(f"Synthetic dataset ({body.input}, {len(items)} invoices)", body.mode,
-                                ds.purchase_orders, ds.goods_receipts, items)
+                                ds.purchase_orders, ds.goods_receipts, items, shadow_mode=body.shadow_mode)
         background.add_task(batch.run)
         return _summary(batch)
 
@@ -236,7 +240,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             doc_id=doc_id, invoice_number=batch.results[doc_id].invoice_number, original_code=c.code,
             original_action=c.action, new_code=new_code, decision=body.decision, is_override=is_override,
             reason=body.reason, note=body.note, analyst=body.analyst, created_at=datetime.now(timezone.utc),
+            proposed_action=c.proposed_action,
         )
+        if c.proposed_action is not None:  # D-17: disagreeing with a proposal is not an override
+            review.agrees_with_proposal = agrees(c.proposed_action, c.code, review)
         registry.record_review(batch, review)
         return review
 
@@ -258,6 +265,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def dashboard(batch_id: str) -> Dashboard:
         batch = get_batch(batch_id)
         return summarize(list(batch.results.values()), batch.reviews, batch.agent.settings)
+
+    @app.get("/batches/{batch_id}/shadow")
+    def shadow(batch_id: str) -> ShadowReport:
+        """D-17: how often analysts agreed with what the agent would have done."""
+        batch = get_batch(batch_id)
+        if not batch.shadow_mode:
+            raise HTTPException(status.HTTP_409_CONFLICT, f"batch {batch_id} is not in shadow mode")
+        return shadow_report(list(batch.results.values()), batch.reviews)
 
     @app.get("/batches/{batch_id}/feedback")
     def feedback(batch_id: str) -> FeedbackReport:
@@ -308,7 +323,8 @@ def _summary(batch: Batch) -> BatchSummary:
     results = list(batch.results.values())
     escalated = [r for r in results if r.classification.action == Action.ESCALATE]
     return BatchSummary(
-        id=batch.id, name=batch.name, mode=batch.mode, status=batch.status.value, created_at=batch.created_at,
+        id=batch.id, name=batch.name, mode=batch.mode, shadow_mode=batch.shadow_mode, status=batch.status.value,
+        created_at=batch.created_at,
         total=batch.total, processed=len(results), failed=len(batch.errors), escalated=len(escalated),
         pending_review=sum(r.doc_id not in batch.reviews for r in escalated),
     )
@@ -322,7 +338,7 @@ def _row(r: InvoiceResult, review: Review | None) -> ResultRow:
         doc_id=r.doc_id, invoice_number=r.invoice_number,
         supplier_name=inv.supplier_name if inv else None, total_amount=inv.total_amount if inv else None,
         po_number=po.po_number if po else None, match_method=r.match.method if r.match else None,
-        code=c.code, action=c.action, confidence=c.confidence, band=c.band,
+        code=c.code, action=c.action, proposed_action=c.proposed_action, confidence=c.confidence, band=c.band,
         summary=r.brief.summary if r.brief else c.rationale,
         review=review.decision if review else None, is_override=bool(review and review.is_override),
     )
@@ -338,7 +354,9 @@ def _audit_record(batch: Batch, doc_id: str, r: InvoiceResult) -> AuditRecord:
         processed_at=r.processed_at, mode=r.mode,
         po_number=r.match.matched_po.po_number if r.match and r.match.matched_po else None,
         match_method=r.match.method if r.match else None, match_score=r.match.score if r.match else None,
-        code=c.code.value if c.code else None, action=c.action.value, confidence=c.confidence, band=c.band.value,
+        code=c.code.value if c.code else None, action=c.action.value,
+        proposed_action=c.proposed_action.value if c.proposed_action else None,
+        confidence=c.confidence, band=c.band.value,
         rationale=c.rationale,
         discrepancies=" | ".join(d.detail for d in r.validation.discrepancies) if r.validation else "",
         llm_calls=len(r.llm_calls),

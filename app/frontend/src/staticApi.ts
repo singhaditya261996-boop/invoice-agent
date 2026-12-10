@@ -125,6 +125,8 @@ export const staticApi = {
     file<PolicySimulation>(`policy/${scenarioKey(indices)}.json`),
   auditUrl: (_id: string, _action?: Action) => `${BASE}audit.csv`,
 
+  // The hosted batch is not shadowed (brief 002), so the dashboard never asks for this.
+  shadow: () => unavailable("Shadow mode"),
   createDemo: () => unavailable("Starting a batch"),
   createBatch: () => unavailable("Uploading a batch"),
   scoreInvoice: () => unavailable("Scoring a new invoice"),

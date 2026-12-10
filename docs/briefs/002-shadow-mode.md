@@ -1,6 +1,6 @@
 # 002 — Shadow mode
 
-Status: ready to build · Date: December 2026
+Status: built, in review · Date: December 2026
 
 ## Problem
 
@@ -78,6 +78,10 @@ shadowed batches keep their flag.
 ## Done means
 
 - One test per acceptance criterion; both CI gates pass with the setting on and off.
+  *Changed while building:* the gates score executed actions, so with every invoice escalated they
+  would measure nothing. Instead a test runs all 500 invoices in shadow mode and checks that nothing
+  is decided automatically and that every proposal and classification matches the ground truth. The
+  gates still run with the setting off, which is the default.
 - Scenarios added to `docs/acceptance/test-scenarios.md` and signed off.
 - D-17 in the decision log, recording why disagreement on an escalation is not counted as an override.
 - The model card's deployment section points to the feature rather than describing it as missing.

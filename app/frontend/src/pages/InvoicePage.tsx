@@ -7,7 +7,7 @@ import {
 import {
   ActionBadge, Button, Card, CodeBadge, ConfidenceBadge, Drawer, ErrorNote, Field, inputClass, Loading,
 } from "../components/ui";
-import { CODE_LABELS, codeLabel, date, DECISION_LABELS, gbp, pct, REASON_LABELS } from "../format";
+import { CODE_LABELS, codeLabel, date, DECISION_LABELS, gbp, pct, PROPOSAL_LABELS, REASON_LABELS } from "../format";
 import { href, useAsync, useStoredState } from "../hooks";
 
 type Evidence = { kind: "source" } | { kind: "po"; po: string } | { kind: "gr"; po: string };
@@ -64,19 +64,37 @@ const ACTION_SENTENCE = {
   escalate: "I need you to review this invoice.",
 };
 
+// D-17 shadow mode: the agent decided nothing, so it speaks in the conditional.
+const PROPOSAL_SENTENCE = {
+  auto_approve: "I would have approved this invoice for payment.",
+  auto_reject: "I would have rejected this invoice.",
+  escalate: "I would have asked you to review this invoice.",
+};
+
 function Decision({ r }: { r: InvoiceResult }) {
   const c = r.classification;
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-3">
         <ActionBadge action={c.action} />
+        {c.proposed_action && (
+          <span className="rounded-md border border-line px-2 py-0.5 text-xs font-medium text-ink-2">
+            Proposal: {PROPOSAL_LABELS[c.proposed_action]}</span>
+        )}
         <CodeBadge code={c.code} withLabel />
         <span className="ml-auto"><ConfidenceBadge confidence={c.confidence} band={c.band} size="lg" /></span>
       </div>
-      <p className="mt-4 text-lg font-medium">{ACTION_SENTENCE[c.action]}</p>
+      <p className="mt-4 text-lg font-medium">
+        {c.proposed_action ? PROPOSAL_SENTENCE[c.proposed_action] : ACTION_SENTENCE[c.action]}</p>
       <p className="mt-1 text-sm text-ink-2">{r.brief?.summary ?? c.rationale}</p>
       {c.used_llm && <p className="mt-2 text-xs text-muted">The root cause was chosen by the AI model; the action by
         fixed rules.</p>}
+      {c.proposed_action && (
+        <p className="mt-3 rounded-lg bg-wash px-3 py-2 text-sm text-ink-2">
+          <span className="font-medium text-ink">Shadow mode.</span> Nothing is decided automatically, so this is
+          waiting for you. Decide as you normally would: your decision is compared with my proposal.
+        </p>
+      )}
     </Card>
   );
 }
@@ -153,7 +171,7 @@ function Checklist({ items }: { items: string[] }) {
 
 function ApprovalReasons({ r }: { r: InvoiceResult }) {
   return (
-    <Card title="Why I approved it">
+    <Card title={r.classification.proposed_action ? "Why I would approve it" : "Why I approved it"}>
       <div className="space-y-4 text-sm">
         <p>{r.classification.rationale}</p>
         {r.validation && <Checklist items={r.validation.checks_performed} />}
@@ -355,6 +373,13 @@ function ReviewPanel({ batchId, r, review, onSaved }: {
           <p className="text-xs text-muted">{review.analyst} · {new Date(review.created_at).toLocaleString("en-GB")}</p>
           {review.is_override && <p className="text-xs text-muted">Recorded as an override, so it feeds the agent's
             accuracy tracking.</p>}
+          {review.agrees_with_proposal != null && review.proposed_action && (
+            <p className={`text-sm font-medium ${review.agrees_with_proposal ? "text-good-ink" : "text-critical-ink"}`}>
+              <span aria-hidden className="mr-1">{review.agrees_with_proposal ? "✓" : "≠"}</span>
+              {review.agrees_with_proposal ? "Agrees with" : "Differs from"} the agent's proposal
+              ({PROPOSAL_LABELS[review.proposed_action].toLowerCase()}).
+            </p>
+          )}
           <Button variant="secondary" className="mt-2" onClick={() => setEditing(true)}>Change decision</Button>
         </div>
       </Card>

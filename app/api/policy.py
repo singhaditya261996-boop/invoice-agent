@@ -99,6 +99,13 @@ def simulate(batch: Batch, overrides: PolicyOverrides) -> PolicySimulation:
         codes = ", ".join(sorted({c.before_code.value for c in promoted if c.before_code}))
         risk.append(f"{len(promoted)} invoice(s) the agent escalated as {codes} would now be settled "
                     "without a human.")
+    # D-18: for these, "resolved" means approved as billed, and the bill is what is wrong.
+    for code, action in base.autonomy_needs_action.items():
+        paid = [c for c in newly_autonomous if c.before_code == code and c.after_action == Action.AUTO_APPROVE]
+        if paid:
+            total = sum((c.total_amount or 0) for c in paid)
+            risk.append(f"The {len(paid)} {code.value} invoice(s), £{total:,.2f}, would be paid exactly as "
+                        f"billed, and that bill is what is wrong. The agent cannot yet {action} (D-18).")
     approved = [c for c in newly_autonomous if c.after_action == Action.AUTO_APPROVE]
     if approved:
         total = sum((c.total_amount or 0) for c in approved)

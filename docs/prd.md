@@ -11,7 +11,9 @@ Author: Aditya · Version 1.1 · Status: built through the evaluation step
 
 Accounts Payable teams in large enterprises process thousands of invoices monthly against purchase
 orders. Industry benchmarks indicate that 20–40% of invoices fail automated three-way matching
-(invoice to PO to goods receipt) and land on an AP analyst's desk as exceptions. These analysts
+(invoice to PO to goods receipt) and land on an AP analyst's desk as exceptions. *(v1.2: Ardent
+Partners' benchmarks put the average nearer 18–22% and best-in-class nearer 9–12%; the
+[business case](business-case.md) uses 20% — see the [competitive landscape](competitive-landscape.md).)* These analysts
 spend the majority of their time on mechanical detective work: identifying which PO an invoice
 belongs to, diagnosing why amounts differ, flagging duplicates, and routing issues to the right
 resolver.
@@ -82,7 +84,7 @@ detection beyond duplicate identification.
 | Metric | Baseline (manual) | Target | Measurement | Status |
 |---|---|---|---|---|
 | Exception resolution time | 15–25 min | < 5 min (human review cases) | Median time from flagged to resolved | Not measured (needs analysts using it) |
-| Auto-resolution rate | 0% | 40–60% of exceptions | % resolved without human touch | **32.5% — ceiling, see [D-01 addendum](decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold)** |
+| Auto-resolution rate | 0% | 40–60% of exceptions | % resolved without human touch | **32.5%, the ceiling with today's actions. The route to target is new actions, not wider permissions: [D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)** |
 | False approval rate | n/a | < 0.5% | % of auto-approved invoices later found incorrect | 0% on synthetic data, including under simulated misreads |
 | Analyst override rate | n/a | < 15% | % of classifications changed by an analyst | Not measured (needs analysts) |
 | Processing cost per invoice | to be measured | 30–50% reduction | AP labour cost / invoices | Not measured |
@@ -107,7 +109,8 @@ The four modes are prioritised by value to the primary user:
 - **P1 — Batch processing with summary dashboard.** The workflow AP teams actually use, and the
   manager's visibility. *Built.*
 - **P2 — Override capture and feedback loop.** Without this the agent cannot improve and analysts
-  will not trust it. *Capture built; the learning loop that uses it is not.*
+  will not trust it. *Built: overrides drive recommendations about where autonomy belongs (D-16);
+  nothing is learned automatically.*
 - **P3 — Audit trail export.** Essential for production, not for demonstrating product value.
   *Built as JSON and CSV export.*
 
@@ -132,4 +135,5 @@ The four modes are prioritised by value to the primary user:
 | 501 POs and 476 goods receipts, not 200 each | Every invoice bills one whole PO, so the invoice mix sets the PO count | [D-07](decision-log.md#d-07-test-data-follows-the-rules-not-the-data-spec-where-they-conflict) |
 | Supplier-name boundary defined | §2.1 calls typos "minor variation"; §2.3 lists them under E08 | [D-08](decision-log.md#d-08-where-a-supplier-name-difference-becomes-e08) |
 | Two new duplicate-detection rules | The evaluation found two ways a supplier could be paid twice | [D-09](decision-log.md#d-09-invoices-awaiting-manual-entry-stay-in-the-duplicate-check-history), [D-10](decision-log.md#d-10-the-same-po-billed-twice-for-the-same-amount-is-a-duplicate-signal-on-any-date) |
+| The 40–60% target needs new actions | Allowing E03 and E07 would reach 55% by paying bills that are wrong | [D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions) |
 | Reviews and overrides are distinct | Confirming an escalation is not a correction, and counting it as one would distort the override metric | [D-12](decision-log.md#d-12-confirming-an-escalation-is-a-review-not-an-override) |

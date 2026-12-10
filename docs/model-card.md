@@ -97,8 +97,9 @@ no unsafe invoice was auto-approved.
    with Gemini 3 Flash, not on the shipping model and not at volume.
 3. **Confidence is under-calibrated in the shipped configuration.** Bands understate certainty; the
    calibration table should be fitted on live results before the bands are trusted.
-4. **Auto-resolution cannot reach its target** under the current autonomy boundary — a product
-   decision, not a model failure.
+4. **Auto-resolution cannot reach its target** with the actions the agent has: approving the other
+   candidates as billed would pay wrong amounts. Reaching it needs new actions, not looser rules
+   ([D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
 5. **Adversarial invoices are out of scope.** Nothing here resists an invoice crafted to exploit
    extraction or matching.
 6. **Single currency, standard-rated VAT only.** Zero-rated and exempt items are not modelled.
@@ -143,5 +144,4 @@ feedback this prototype does not collect.
    compared before any autonomy is switched on. Shadow mode is built
    ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)); the pilot is not.
 4. Persistence, authentication and access control — none of which exist here.
-5. A resolution of the auto-resolution ceiling ([D-01](decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold))
-   and the extraction-confidence question ([D-11](decision-log.md#d-11-extraction-confidence-is-multiplied-into-classification-confidence)).
+5. A resolution of the extraction-confidence question ([D-11](decision-log.md#d-11-extraction-confidence-is-multiplied-into-classification-confidence)).

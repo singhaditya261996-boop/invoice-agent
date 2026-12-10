@@ -24,6 +24,7 @@ found during that build are listed against the commit that contains the fix.
 | [DEF-13](#def-13) | Medium | API accepted "Other" as an override reason with no note | Acceptance pass, 10 Dec | This release | Pass |
 | [DEF-14](#def-14) | Low | Dashboard claimed accuracy on too little evidence; hosted demo showed stale wording | Acceptance pass, 10 Dec | This release | Pass |
 | [DEF-15](#def-15) | Low | Hosted dashboard reported 0 ms processing time | Acceptance pass, 10 Dec | This release | Pass |
+| [DEF-16](#def-16) | High | Feedback loop recommended letting the agent pay short deliveries in full | Working through the auto-resolution decision, 10 Dec | This release | Pass |
 
 Severity: **Critical** — money paid wrongly · **High** — wrong outcome or crash, or advice that would
 lead to one · **Medium** — misleading data or lost work · **Low** — cosmetic or test-data only.
@@ -209,3 +210,30 @@ Found 10 December.
   figure is shown when there are none.
 - **Retest.** `test_dashboard_latency_is_not_reported_for_replayed_batches`; re-checked on a local
   build of the hosted demo.
+
+### DEF-16
+
+**Feedback loop recommended letting the agent pay short deliveries in full.** High. Found 10 December.
+
+- **Steps.** Open the hosted demo's dashboard. With a clean simulated record on E03 (4% overridden
+  over 150 reviews), the first recommendation read "Let the agent resolve E03 on its own". In the
+  policy sandbox, allow "+ quantity" or "+ tax".
+- **Expected.** No recommendation to let the agent settle an exception it can only settle wrongly,
+  and a sandbox that says what "settled" would mean.
+- **Actual.** The only autonomous action for E03 and E07 is to approve the invoice as billed. Every
+  E03 invoice bills the full PO quantity for a short delivery, and every E07 carries the wrong VAT.
+  Following the recommendation would have paid for goods never received. The sandbox reported these
+  as ordinary approvals; across all 500 invoices, allowing both would approve £290,284.38 of wrong
+  bills.
+- **How it was found.** Not by a test: the tests asserted that the recommendation fired. It came out
+  of working through the open auto-resolution decision (D-01) with the sandbox's numbers, and then
+  reading what the generator puts in the invoices those numbers counted. It is the same mistake as
+  DEF-06 one level down: DEF-06 separated accuracy from authority; this separates accuracy from
+  having an action that is correct.
+- **Fix.** E03 and E07 are recommended for autonomy only once the action that settles them correctly
+  exists; until then the loop recommends building it. The sandbox says that those invoices would be
+  paid exactly as billed and that the bill is wrong
+  ([D-18](../decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
+- **Retest.** `test_accuracy_does_not_unlock_categories_whose_bill_is_wrong`,
+  `test_sandbox_says_when_resolving_means_paying_the_wrong_amount`. The widening mechanism is still
+  tested, as it would behave once the actions exist. Hosted demo regenerated and re-checked.

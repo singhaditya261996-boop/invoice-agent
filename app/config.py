@@ -61,6 +61,14 @@ class Settings(BaseModel):
     # which is a different claim entirely.
     eligible_for_autonomy: frozenset[ExceptionCode] = frozenset({
         ExceptionCode.E01, ExceptionCode.E03, ExceptionCode.E04, ExceptionCode.E07})
+    # D-18: eligible categories whose correct resolution needs an action the product does not have.
+    # Today the agent can only approve an invoice as billed, and these invoices are billed wrongly:
+    # E03 for the full PO quantity although fewer arrived, E07 with VAT the agent recalculated as
+    # wrong. Accuracy alone cannot make them autonomous; the missing action has to be built first.
+    autonomy_needs_action: dict[ExceptionCode, str] = Field(default_factory=lambda: {
+        ExceptionCode.E03: "settle at the quantity actually delivered",
+        ExceptionCode.E07: "return the invoice to the supplier for corrected VAT",
+    })
 
     # D-17 shadow mode: the agent proposes, analysts decide, nothing is approved or rejected on its
     # own. Read once when a batch is created, so a batch is either shadowed throughout or not at all.

@@ -23,14 +23,14 @@ on measured override rates per exception type.
    200 exceptions in the PRD's own distribution, so the ceiling is **32.5%** even for a perfect
    agent. Three ways forward: accept a lower MVP target; allow the "conditional" cases below; or
    treat widening autonomy, as this decision already plans, as how the target is eventually met.
-   **Open — needs a product call.** The policy sandbox in the UI now quantifies each option against
-   a processed batch: it reports the auto-resolution rate, the invoices that change hands, and the
-   value that would be paid without a human. The decision stays open, but it is no longer a matter
-   of opinion.
+   **Closed by [D-18](#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions):**
+   the target is reached by building the actions E03 and E07 need, not by allowing the agent to
+   approve them as billed.
 2. *E03 and E07 are always escalated.* The exception table in the data spec calls them
    "conditionally" auto-resolvable (E03 when the goods receipt confirms a partial delivery, E07 when
    recalculation resolves it), which contradicts this decision. The build follows D-01. Allowing
-   both would raise the ceiling to 57.5%.
+   both would raise the ceiling to 57.5% (55% measured), but only by approving bills that are wrong:
+   see D-18.
 
 ## D-02: Tolerance thresholds are configurable, not hardcoded
 
@@ -226,7 +226,8 @@ the autonomy boundary should move. A person applies the change. Three guards:
    short lucky run cannot look like evidence. Widening requires 95% confidence that the category's
    true override rate is already under the PRD's own 15% target.
 3. **Some categories are never eligible, whatever the evidence.** E02, E05, E06 and E08 stay with a
-   human permanently.
+   human permanently. (D-18 adds a fourth guard: E03 and E07 are eligible only once the product has
+   an action that settles them at the right amount.)
 
 **Rationale.** D-01 always intended the boundary to widen on measured override rates, but nothing
 measured them. The first two guards are about statistics; the third is the product judgement.
@@ -282,3 +283,50 @@ by comparing proposals, so a manager can also see what each autonomy setting wou
 
 **Evidence.** None from users yet: this is design reasoning, and a pilot is the test of it.
 [Brief 002](briefs/002-shadow-mode.md) states the hypothesis and what would falsify it.
+
+## D-18: The auto-resolution target is reached by building actions, not by widening permissions
+
+**Decision.** This closes the open question in D-01.
+
+1. **The MVP target is restated** as roughly a third of exceptions settled without an analyst (32.5%
+   measured), alongside 73% of all invoices decided without a human.
+2. **The route to 40–60% is two new actions,** not wider permissions for the action that exists:
+   - *E07 (tax errors):* return the invoice to the supplier for corrected VAT — a rejection with a
+     reason, which the product can almost do already;
+   - *E03 (short deliveries):* settle at the quantity actually delivered — a part-payment, which
+     needs the payment side to support it.
+3. **Until each action exists, its category is not recommended for autonomy,** however accurate the
+   agent is ([DEF-16](acceptance/defect-log.md#def-16)). The policy sandbox still models it, but says
+   plainly that the invoices would be paid exactly as billed and that the bill is wrong.
+
+**Evidence.** The policy sandbox over all 500 invoices, under today's thresholds:
+
+| Option | Exceptions settled without an analyst | Newly paid without an analyst | What that payment would be |
+|---|---|---|---|
+| Today (E01, E04) | 32.5% | — | — |
+| Also E03 | 45.0% | 25 invoices, £148,747.90 | Full PO quantity, for short-delivered goods |
+| Also E07 | 42.5% | 20 invoices, £141,536.48 | VAT the agent calculated as wrong |
+| Both | 55.0% | 45 invoices, £290,284.38 | Both of the above |
+| Approval bar lowered to 90% | 32.5% | none | Nothing changes: no invoice sits between 90% and 95% |
+
+The numbers made the original route look attractive: 55% sits inside the target. Reading what the
+generator puts in those invoices showed what "resolving" them would mean. Every E03 invoice bills
+the full PO quantity while the goods receipt records fewer units. Every E07 invoice carries the wrong
+VAT. The only autonomous action the agent has for them is to approve as billed, so the target would
+have been met by paying the wrong amounts — and the feedback loop was already recommending it for
+E03.
+
+**Rationale.** D-16 separated accuracy from authority. This adds a third question: *is there an
+action that resolves the exception correctly?* The original exception table called E03 and E07
+"conditionally" auto-resolvable, which implied the answer was yes. It is only yes once the product
+can do something other than approve the bill. The data spec's "conditionally" assumed an action
+nobody had specified.
+
+**Order.** The E07 action comes first: returning an invoice for correction is a rejection with a
+reason, which needs supplier communication but no change to how anything is paid, and a wrong
+rejection costs a supplier a resubmission rather than costing money (D-06). E03 needs part-payment
+against the goods receipt, which depends on the ERP. See the [roadmap](roadmap.md).
+
+**What would change this.** A customer whose policy is to pay short deliveries in full and claim a
+credit note afterwards. That is a real practice, and per-customer configuration could express it —
+but the decision would then belong to that customer, on the record, not to a default.

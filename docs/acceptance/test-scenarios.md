@@ -55,11 +55,13 @@ by hand in the UI.
 | 4.1 | Volumes by type, actions, confidence, suppliers and override reasons, with targets shown by icon and text | Dashboard figures | `test_dashboard_metrics` | Pass |
 | | | All panels present; each target carries ✓ or ! with text | Manual | Pass |
 | 4.2 | Autonomy recommendations need 40 reviews and a confidence bound, never apply themselves, and never promote ineligible categories (D-16) | Evidence rules | `test_small_samples_cannot_move_the_boundary`, `test_a_clean_record_over_enough_reviews_recommends_widening`, `test_the_same_rate_on_a_thinner_sample_does_not`, `test_reversed_autonomous_decisions_recommend_narrowing`, `test_some_categories_are_never_promoted_however_good_the_evidence`, `test_recommendations_never_apply_themselves` | Pass |
+| | | A category the agent could only settle by paying the wrong amount is never recommended for autonomy; the missing action is recommended instead (D-18) | `test_accuracy_does_not_unlock_categories_whose_bill_is_wrong` | **Failed, then passed** — [DEF-16](defect-log.md#def-16) |
 | | | The wording never claims accuracy the evidence does not support | `test_an_ineligible_category_is_not_flattered_when_it_is_also_unreliable`, `test_ineligible_categories_are_called_reliable_only_on_enough_evidence` | **Failed, then passed** — [DEF-14](defect-log.md#def-14) |
 | 4.3 | No figure on the dashboard misleads | Processing time is hidden when responses were replayed | `test_dashboard_latency_is_not_reported_for_replayed_batches` | **Failed, then passed** — [DEF-15](defect-log.md#def-15) |
 | 4.4 | The policy sandbox names exactly what a rule change would move | Unchanged policy changes nothing | `test_unchanged_policy_changes_nothing` | Pass |
 | | | Widening autonomy, loosening tolerance, raising the approval bar | `test_widening_the_autonomy_boundary_shows_what_it_would_settle`, `test_loosening_tolerance_moves_invoices_from_e02_to_e01`, `test_raising_the_approval_bar_sends_work_back_to_analysts` | Pass |
 | | | Allowing E03: 17% → 21%, one invoice (£1,197.36) named as paid without a human | Manual | Pass |
+| | | Allowing E03 or E07 says the invoices would be paid exactly as billed, and that the bill is wrong | `test_sandbox_says_when_resolving_means_paying_the_wrong_amount` | **Failed, then passed** — [DEF-16](defect-log.md#def-16) |
 
 ## US-05 — A complete audit trail
 
@@ -172,3 +174,21 @@ category table's first column was headed "Proposal"; it now reads "Exception typ
 
 **Decision.** Accepted for merge. The hypothesis in brief 002 is untested until a pilot with real
 analysts.
+
+## Sign-off — D-18 and product documents, 10 December 2026
+
+Checks run with Claude Code and reviewed by the repo owner.
+
+| Check | Result |
+|---|---|
+| `pytest` | 101 passed, including the two DEF-16 regression tests |
+| Gate 1 and Gate 2 | Unchanged: all thresholds pass; 0 false approvals; 186 of 186 misreads caught |
+| Frontend type-check, production build and hosted-demo build | Pass |
+| Links and anchors across every document | None broken |
+
+**Manual.** On a local build of the hosted demo, the feedback panel now leads with "Build the action
+that would let the agent resolve E03" and badges E03 "Accurate, but needs a new action". In the policy
+sandbox, allowing tax errors names the five invoices (£14,199.04) and says that each would be paid
+exactly as billed, with the bill being what is wrong. Both README screenshots were retaken.
+
+**Decision.** Accepted for merge.

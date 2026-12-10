@@ -243,7 +243,7 @@ export interface CategoryEvidence {
   override_rate: number | null;
   override_rate_upper: number | null;
   reversals: number;
-  recommendation: "widen" | "narrow" | "hold" | "insufficient_evidence";
+  recommendation: "widen" | "needs_action" | "narrow" | "hold" | "insufficient_evidence";
   reason: string;
   top_override_reason: OverrideReason | null;
 }

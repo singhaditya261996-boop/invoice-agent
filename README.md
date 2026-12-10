@@ -9,6 +9,9 @@ An agentic AI system for accounts-payable invoice exception triage.
 API key: work the review queue on a recorded batch of 27 invoices, read the agent's briefs, and
 override its decisions.
 
+**[Read the case study](docs/case-study.md)** — the problem, the decisions that mattered, and where the
+evidence changed the plan, in five minutes.
+
 ![Working an exception: the queue, the agent's brief, the evidence, the analyst's decision, and the manager's dashboard](docs/images/demo.gif)
 
 ## A five-minute tour
@@ -16,14 +19,14 @@ override its decisions.
 1. **Use it (2 min).** Open the [demo](https://singhaditya261996-boop.github.io/invoice-agent/),
    open the invoice at the top of the queue (the one the agent is least sure about) and change its
    category. A reason code is asked for only once you actually disagree with the agent.
-2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle quantity variances on
-   its own and see which invoice would then be paid without anyone looking at it, and for how much.
+2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle tax errors on its own.
+   It names the invoices that would be paid without anyone looking, and then why that would be wrong.
 3. **Read the decision I would defend hardest (1 min).**
    [D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself):
    why the agent never widens its own authority, and how the evidence once pointed at automating the
    wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md): fifteen defects so far, most of them found by
+   and the [defect log](docs/acceptance/defect-log.md): sixteen defects so far, most of them found by
    the evaluation or a live run rather than by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
@@ -87,9 +90,12 @@ and costs:
 
 ![The policy sandbox](docs/images/policy-sandbox.png)
 
-Loosening the rules here lifts auto-resolution from 17% to 38% — and names the five invoices, worth
-£14,199, that would be paid without anyone looking at them. It runs on recorded responses, so
-exploring costs nothing.
+Letting the agent settle tax errors here lifts auto-resolution from 17% to 38% — and the sandbox
+names the five invoices, worth £14,199, that would be paid without anyone looking at them, then says
+the part that matters: every one of them would be paid exactly as billed, and the bill is what is
+wrong. That finding closed the project's biggest open decision
+([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
+It runs on recorded responses, so exploring costs nothing.
 
 And because the agent should earn autonomy rather than be granted it, override rates per category
 drive an explicit recommendation about where the boundary belongs next:
@@ -150,11 +156,11 @@ An escalation brief, as the agent writes it:
 
 ## Key product decisions
 
-- **The autonomy boundary is narrower than the target it has to hit.** Only two exception types may
-  be resolved without a human, which caps auto-resolution at 32.5% against a 40–60% goal. Widening
-  it is a decision for after the agent has earned trust on measured override rates, not before — and
-  the policy sandbox above quantifies each option rather than leaving it to opinion.
-  ([D-01](docs/decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold))
+- **The 40–60% auto-resolution target is reached by building actions, not by widening
+  permissions.** Allowing the agent to settle quantity and tax exceptions would reach 55% — by
+  paying £290,284 of bills that are wrong. The route is two new actions: return a tax error to the
+  supplier, and pay a short delivery for what arrived.
+  ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
 - **The model is used where language is, and nowhere else.** It costs less, it is easier to debug,
   and the steps a controller will ask about stay deterministic.
   ([D-03](docs/decision-log.md#d-03-llm-used-selectively-not-end-to-end))
@@ -185,8 +191,8 @@ An escalation brief, as the agent writes it:
 - **An agent that applies its own recommendations.** It recommends; a manager decides, with the
   sandbox showing the cost. ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
 - **"Conditional" autonomy for quantity and tax exceptions**, which the data spec allowed and which
-  would lift the auto-resolution ceiling from 32.5% to 57.5%. Not until measured override rates
-  justify it. ([D-01](docs/decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold))
+  would lift auto-resolution from 32.5% to 55%. The only action available would pay the wrong amount.
+  ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
 - **ERP connectors, multi-currency and authentication.** Real work for a product, but none of it
   would test whether the agent's judgement can be trusted, which is what this prototype is for.
 
@@ -240,8 +246,8 @@ Full results, including what each run does not show:
   as-is, 0.4% when fitted), but fitting it needs a live run over the full set, so the green/amber
   bands currently understate certainty.
   ([D-04](docs/decision-log.md#d-04-confidence-scores-are-calibrated-not-raw-model-probabilities))
-- **Auto-resolution cannot reach its target** under the current autonomy boundary. That is a product
-  decision to revisit, not a bug.
+- **Auto-resolution cannot reach its target** with the actions the agent has. Reaching it needs two
+  new ones (D-18), which are on the [roadmap](docs/roadmap.md).
 - **The feedback loop advises rather than adapts**: override rates drive recommendations about where
   autonomy belongs, but a person applies them and nothing is learned automatically.
 - **Adversarial invoices are out of scope**, as are multi-currency and non-standard VAT.
@@ -254,8 +260,9 @@ Honest summary: [docs/model-card.md](docs/model-card.md) · how it fails:
 
 1. **Run the full live evaluation** on the shipping model, fit the calibration table on its errors,
    and re-check the confidence bands. Everything marked "not measured" above depends on this.
-2. **Settle the two open decisions:** the auto-resolution ceiling, and whether extraction confidence
-   should keep suppressing auto-approvals when the arithmetic checks already catch misreads.
+2. **Build the action that returns a tax error to the supplier** (D-18), the first step past the
+   32.5% ceiling, and settle whether extraction confidence should keep suppressing auto-approvals
+   when the arithmetic checks already catch misreads (D-11).
 3. **Let the loop adapt, not just advise.** Per-category autonomy recommendations are built; what is
    missing is anything learned automatically, such as per-supplier tolerances inferred from
    "contractual adjustment" overrides.
@@ -310,6 +317,10 @@ and pass `--provider google`.
 ```
 docs/              product thinking: PRD, decision log, evaluation framework, failure taxonomy,
                    trust design, model card
+docs/case-study.md the five-minute version of this project
+docs/business-case.md, launch-plan.md, roadmap.md, competitive-landscape.md
+                   value, rollout gates, what comes next, and the market
+docs/research/     assumption map, research plan and interview guide (not yet run)
 docs/briefs/       briefs for changes, written for engineers and AI agents alike
 docs/acceptance/   test scenarios per user story, release sign-off, defect log
 CLAUDE.md          instructions for AI coding agents working in this repo

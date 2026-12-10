@@ -5,6 +5,7 @@ import { useAsync } from "../hooks";
 
 const BADGE: Record<CategoryEvidence["recommendation"], { label: string; className: string }> = {
   widen: { label: "Could run alone", className: "bg-good/15 text-good-ink" },
+  needs_action: { label: "Accurate, but needs a new action", className: "bg-warning/20 text-ink" },
   narrow: { label: "Pull back", className: "bg-critical/15 text-critical-ink" },
   hold: { label: "Hold", className: "bg-wash text-ink-2" },
   insufficient_evidence: { label: "Not enough reviews", className: "bg-wash text-muted" },

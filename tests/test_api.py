@@ -199,6 +199,14 @@ def test_widening_the_autonomy_boundary_shows_what_it_would_settle(client, demo)
     assert any("E03" in note for note in sim["risk"])
 
 
+def test_sandbox_says_when_resolving_means_paying_the_wrong_amount(client, demo):
+    # DEF-16 / D-18: allowing E03 or E07 "resolves" them by approving a wrong bill; the sandbox must say so.
+    sim = client.post(f"/batches/{demo}/simulate", json={"auto_resolvable": ["E01", "E03", "E04", "E07"]}).json()
+    wrong_bill = [note for note in sim["risk"] if "paid exactly as billed" in note]
+    assert len(wrong_bill) == 2 and any("quantity actually delivered" in n for n in wrong_bill)
+    assert any("corrected VAT" in n for n in wrong_bill)
+
+
 def test_loosening_tolerance_moves_invoices_from_e02_to_e01(client, demo):
     sim = client.post(f"/batches/{demo}/simulate",
                       json={"tolerance_pct": "0.2", "tolerance_absolute": "100000"}).json()

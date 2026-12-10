@@ -46,7 +46,7 @@ class CategoryEvidence(BaseModel):
     override_rate: float | None
     override_rate_upper: float | None  # 95% upper bound; what the recommendation actually tests
     reversals: int  # autonomous decisions an analyst undid
-    recommendation: str  # "widen" | "narrow" | "hold" | "insufficient_evidence"
+    recommendation: str  # "widen" | "needs_action" | "narrow" | "hold" | "insufficient_evidence"
     reason: str
     top_override_reason: str | None
 
@@ -96,6 +96,14 @@ def analyse(results: dict[str, InvoiceResult], reviews: dict[str, Review], setti
             recommendation = "insufficient_evidence"
             reason = (f"{len(items)} review(s); {settings.feedback_min_reviews} needed before this "
                       "category can move either way.")
+        elif (not autonomous and code in settings.autonomy_needs_action and upper is not None
+              and upper <= settings.feedback_widen_max_override):
+            # D-18: accurate enough, but approving as billed would pay the wrong amount.
+            recommendation = "needs_action"
+            reason = (f"Analysts changed the agent's call on {rate:.0%} of {len(items)} reviews — at most "
+                      f"{upper:.0%} allowing for the sample size — so the agent reads this category "
+                      "accurately enough. But on its own it could only approve the invoice as billed, which "
+                      f"would pay the wrong amount. It needs to {settings.autonomy_needs_action[code]} first.")
         elif not autonomous and upper is not None and upper <= settings.feedback_widen_max_override:
             recommendation = "widen"
             reason = (f"Analysts changed the agent's call on {rate:.0%} of {len(items)} reviews — at most "
@@ -127,10 +135,12 @@ def analyse(results: dict[str, InvoiceResult], reviews: dict[str, Review], setti
             top_override_reason=max(set(reasons), key=reasons.count) if reasons else None,
         ))
 
-    actionable = [
-        (f"Let the agent resolve {c.code.value} on its own" if c.recommendation == "widen"
-         else f"Stop letting the agent resolve {c.code.value} on its own") + f" — {c.reason}"
-        for c in categories if c.recommendation in ("widen", "narrow")
-    ]
+    headline = {
+        "widen": lambda c: f"Let the agent resolve {c.code.value} on its own",
+        "needs_action": lambda c: f"Build the action that would let the agent resolve {c.code.value}",
+        "narrow": lambda c: f"Stop letting the agent resolve {c.code.value} on its own",
+    }
+    actionable = [f"{headline[c.recommendation](c)} — {c.reason}"
+                  for c in categories if c.recommendation in headline]
     return FeedbackReport(reviews=len(reviews), min_reviews_required=settings.feedback_min_reviews,
                           categories=categories, actionable=actionable)

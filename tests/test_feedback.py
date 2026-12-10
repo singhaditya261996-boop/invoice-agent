@@ -8,6 +8,8 @@ from app.models import (
 )
 
 S = Settings()
+# The widening mechanism itself, as it would behave once D-18's missing actions exist.
+S_WITH_ACTIONS = S.model_copy(update={"autonomy_needs_action": {}})
 
 
 def result(doc_id: str, code: EC, action: Action) -> InvoiceResult:
@@ -56,7 +58,7 @@ def test_small_samples_cannot_move_the_boundary():
 
 
 def test_a_clean_record_over_enough_reviews_recommends_widening():
-    report = analyse(*scenario(EC.E03, Action.ESCALATE, 60, 3), S)
+    report = analyse(*scenario(EC.E03, Action.ESCALATE, 60, 3), S_WITH_ACTIONS)
     c = category(report, EC.E03)
     assert c.recommendation == "widen" and c.override_rate == 0.05
     assert c.override_rate_upper is not None and c.override_rate_upper <= S.feedback_widen_max_override
@@ -65,7 +67,7 @@ def test_a_clean_record_over_enough_reviews_recommends_widening():
 
 def test_the_same_rate_on_a_thinner_sample_does_not():
     """5% of 40 is the same rate as 5% of 60, but the bound is wider — so it holds."""
-    report = analyse(*scenario(EC.E03, Action.ESCALATE, 40, 2), S)
+    report = analyse(*scenario(EC.E03, Action.ESCALATE, 40, 2), S_WITH_ACTIONS)
     assert category(report, EC.E03).recommendation == "hold"
 
 
@@ -116,9 +118,19 @@ def test_ineligible_categories_are_called_reliable_only_on_enough_evidence():
 def test_recommendations_never_apply_themselves():
     """The report is advice. Autonomy only moves when a person moves it."""
     before = frozenset(S.auto_resolvable)
-    report = analyse(*scenario(EC.E03, Action.ESCALATE, 60, 0), S)
+    report = analyse(*scenario(EC.E03, Action.ESCALATE, 60, 0), S_WITH_ACTIONS)
     assert category(report, EC.E03).recommendation == "widen"
-    assert S.auto_resolvable == before
+    assert S_WITH_ACTIONS.auto_resolvable == before
+
+
+def test_accuracy_does_not_unlock_categories_whose_bill_is_wrong():
+    # DEF-16: a clean E03 record produced "Let the agent resolve E03 on its own", but the only action the
+    # agent has is to approve as billed, and an E03 invoice bills for goods that never arrived (D-18).
+    for code in (EC.E03, EC.E07):
+        report = analyse(*scenario(code, Action.ESCALATE, 60, 0), S)
+        c = category(report, code)
+        assert c.recommendation == "needs_action" and S.autonomy_needs_action[code] in c.reason
+        assert report.actionable[0].startswith(f"Build the action that would let the agent resolve {code.value}")
 
 
 def test_wilson_bound_shrinks_with_evidence():

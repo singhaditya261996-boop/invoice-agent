@@ -177,7 +177,10 @@ class Classification(BaseModel):
     confidence: float = Field(ge=0, le=1)  # calibrated, not raw model probability (D-04)
     raw_confidence: float | None = None  # pre-calibration score, kept for audit and for refitting
     band: ConfidenceBand
-    action: Action
+    action: Action  # what was actually done; always ESCALATE in shadow mode
+    # D-17 shadow mode: what the agent would have done. None outside shadow mode, and for invoices
+    # it could not read, which have no proposal to compare against.
+    proposed_action: Action | None = None
     rationale: str
     used_llm: bool = False
 
@@ -245,5 +248,8 @@ class Review(BaseModel):
     is_override: bool
     reason: OverrideReason | None = None
     note: str | None = None
+    # D-17 shadow mode: the agent's proposal, and whether the analyst's decision matched it
+    proposed_action: Action | None = None
+    agrees_with_proposal: bool | None = None
     analyst: str
     created_at: datetime

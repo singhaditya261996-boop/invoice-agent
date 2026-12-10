@@ -51,6 +51,11 @@ class InvoiceAgent:
             validation = validate(invoice, match, self.store, s, llm)
             classification = classify(extraction, match, validation, s, llm, self.calibrator)
         brief = generate_escalation_brief(invoice, extraction, match, validation, classification, s, llm)
+        if s.shadow_mode and match is not None:
+            # D-17: keep the decision as a proposal and send every invoice to a person. The brief above
+            # was written for the proposal, so a would-be approval still explains why it would approve.
+            classification = classification.model_copy(
+                update={"proposed_action": classification.action, "action": Action.ESCALATE})
 
         if invoice is not None:  # misread invoices are still received: later duplicates must find them
             self.store.record(doc_id, invoice, match.matched_po if match else None, verified=match is not None)

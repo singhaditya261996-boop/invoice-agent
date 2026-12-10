@@ -5,11 +5,14 @@ import { BarChart, Stat, StackedBar } from "../components/charts";
 import {
   ActionBadge, Button, Card, CodeBadge, ConfidenceBadge, Drawer, ErrorNote, Field, inputBase, inputClass, Loading, Segmented,
 } from "../components/ui";
-import { ACTION_LABELS, BAND_LABELS, CODE_LABELS, DECISION_LABELS, gbp, MODE_LABELS, pct, REASON_LABELS } from "../format";
+import {
+  ACTION_LABELS, BAND_LABELS, CODE_LABELS, DECISION_LABELS, gbp, MODE_LABELS, pct, PROPOSAL_LABELS, REASON_LABELS,
+} from "../format";
 import { href, useAsync } from "../hooks";
 import { Progress } from "./BatchesPage";
 import { FeedbackCard } from "./FeedbackCard";
 import { PolicyPanel } from "./PolicyPanel";
+import { ShadowCard } from "./ShadowCard";
 
 export function BatchPage({ batchId, tab }: { batchId: string; tab: "queue" | "dashboard" | "policy" }) {
   const batch = useAsync(() => api.batch(batchId), [batchId], (b) => b.status !== "complete");
@@ -29,6 +32,11 @@ export function BatchPage({ batchId, tab }: { batchId: string; tab: "queue" | "d
             <h1 className="text-2xl font-semibold tracking-tight">{b.name}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
               <span>{MODE_LABELS[b.mode].label} mode</span>
+              {b.shadow_mode && (
+                <span className="rounded-md bg-accent-soft/60 px-2 py-0.5 text-xs font-medium text-ink"
+                  title="The agent proposes; analysts decide. Nothing is approved or rejected automatically.">
+                  Shadow mode · nothing decided automatically</span>
+              )}
               <Progress done={b.processed} total={b.total} complete={complete} />
               {b.failed > 0 && <span className="text-critical-ink">{b.failed} failed</span>}
             </div>
@@ -62,9 +70,9 @@ export function BatchPage({ batchId, tab }: { batchId: string; tab: "queue" | "d
         ))}
       </nav>
 
-      {tab === "queue" ? <Queue batchId={batchId} refreshKey={b.processed + b.pending_review} />
+      {tab === "queue" ? <Queue batchId={batchId} refreshKey={b.processed + b.pending_review} shadow={b.shadow_mode} />
         : tab === "policy" ? <PolicyPanel batchId={batchId} />
-          : <DashboardView batchId={batchId} refreshKey={b.processed} />}
+          : <DashboardView batchId={batchId} refreshKey={b.processed + b.pending_review} shadow={b.shadow_mode} />}
       {scoring && <ScoreDrawer batchId={batchId} onClose={() => setScoring(false)} />}
     </div>
   );
@@ -83,7 +91,7 @@ const PRESETS: { value: Preset; label: string; filters: ResultFilters }[] = [
 
 const PAGE = 50;
 
-function Queue({ batchId, refreshKey }: { batchId: string; refreshKey: number }) {
+function Queue({ batchId, refreshKey, shadow }: { batchId: string; refreshKey: number; shadow: boolean }) {
   const [preset, setPreset] = useState<Preset>("needs_review");
   const [code, setCode] = useState<Code | "">("");
   const [band, setBand] = useState<Band | "">("");
@@ -99,7 +107,8 @@ function Queue({ batchId, refreshKey }: { batchId: string; refreshKey: number })
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <Segmented label="Queue" value={preset} options={PRESETS} onChange={(v) => { setPreset(v); reset(); }} />
+        <Segmented label="Queue" value={preset} onChange={(v) => { setPreset(v); reset(); }}
+          options={shadow ? PRESETS.filter((p) => p.value === "needs_review" || p.value === "all") : PRESETS} />
         <select aria-label="Exception type" className={inputBase} value={code}
           onChange={(e) => { setCode(e.target.value as Code | ""); reset(); }}>
           <option value="">All exception types</option>
@@ -147,6 +156,9 @@ function Queue({ batchId, refreshKey }: { batchId: string; refreshKey: number })
                 <td className="px-3 py-3"><CodeBadge code={r.code} /></td>
                 <td className="px-3 py-3">
                   <ActionBadge action={r.action} />
+                  {r.proposed_action && (
+                    <div className="mt-1 text-xs text-ink-2">{PROPOSAL_LABELS[r.proposed_action]}</div>
+                  )}
                   {r.review && (
                     <div className="mt-1 text-xs text-ink-2">
                       Analyst: {DECISION_LABELS[r.review]}{r.is_override ? " (override)" : ""}
@@ -189,7 +201,7 @@ const BAND_COLORS: Record<Band, { color: string; icon: string }> = {
   red: { color: "var(--color-critical)", icon: "■" },
 };
 
-function DashboardView({ batchId, refreshKey }: { batchId: string; refreshKey: number }) {
+function DashboardView({ batchId, refreshKey, shadow }: { batchId: string; refreshKey: number; shadow: boolean }) {
   const { data: d, error } = useAsync(() => api.dashboard(batchId), [batchId, refreshKey]);
   if (error) return <ErrorNote message={error} />;
   if (!d) return <Loading />;
@@ -207,8 +219,9 @@ function DashboardView({ batchId, refreshKey }: { batchId: string; refreshKey: n
         <Stat label="Decided without a human" value={pct(d.straight_through_rate)}
           sub="auto-approved or auto-rejected" />
         <Stat label="Exceptions auto-resolved" value={pct(d.auto_resolution_rate)}
-          sub={`${d.auto_resolved_exceptions} of ${d.exceptions}`}
-          target={{ ok: d.auto_resolution_rate >= 0.4 && d.auto_resolution_rate <= 0.6, text: "Target 40–60%" }} />
+          sub={shadow ? "none: shadow mode decides nothing" : `${d.auto_resolved_exceptions} of ${d.exceptions}`}
+          target={shadow ? undefined
+            : { ok: d.auto_resolution_rate >= 0.4 && d.auto_resolution_rate <= 0.6, text: "Target 40–60%" }} />
         <Stat label="Waiting for review" value={d.pending_review} sub={`${d.reviewed} reviewed so far`} />
         <Stat label="Analyst overrides" value={pct(d.override_rate, 1)}
           sub={`${d.overrides} changed · ${d.reversed_autonomous_decisions} auto-decisions reversed`}
@@ -295,6 +308,7 @@ function DashboardView({ batchId, refreshKey }: { batchId: string; refreshKey: n
           </div>
         </Card>
       </div>
+      {shadow && <ShadowCard batchId={batchId} refreshKey={refreshKey} />}
       <FeedbackCard batchId={batchId} />
       <p className="text-xs text-muted">
         {d.median_latency_ms === null

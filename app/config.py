@@ -62,6 +62,10 @@ class Settings(BaseModel):
     eligible_for_autonomy: frozenset[ExceptionCode] = frozenset({
         ExceptionCode.E01, ExceptionCode.E03, ExceptionCode.E04, ExceptionCode.E07})
 
+    # D-17 shadow mode: the agent proposes, analysts decide, nothing is approved or rejected on its
+    # own. Read once when a batch is created, so a batch is either shadowed throughout or not at all.
+    shadow_mode: bool = False
+
     # Failure taxonomy: "False match" mitigation
     min_match_score: float = 0.95
     min_match_margin: float = 0.05  # best fuzzy candidate must beat the runner-up by this much

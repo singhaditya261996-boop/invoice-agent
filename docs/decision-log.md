@@ -1,7 +1,7 @@
 # Decision log
 
 Product-level trade-offs and their rationale. D-01 to D-06 are from the original PRD; D-07 onwards
-were made while building, and each one names the evidence that forced it.
+were made while building, and each one names the evidence that forced it, or says there is none yet.
 
 ## D-01: Autonomy boundary set at a conservative threshold
 
@@ -242,3 +242,43 @@ column rather than from any metric.
 strength of its own metrics is exactly the failure this product exists to avoid, and the audit story
 to a controller would be indefensible. The recommendation names the change; the policy sandbox
 quantifies it; a manager makes it.
+
+## D-17: Shadow mode measures agreement, not overrides
+
+**Decision.** In shadow mode the agent records what it would have done and decides nothing; every
+invoice goes to an analyst. The analyst's decision is compared with the proposal:
+
+1. **Agreement** means the analyst kept the agent's classification and carried out its proposal —
+   approved a proposed approval, rejected a proposed rejection. A proposed escalation asked for a
+   person, so any decision carries it out.
+2. **Disagreeing with a proposal is not an override.** Only a changed classification is, and only
+   that needs a reason code.
+3. **A hold on a would-be approval counts against the agent** until it is resolved.
+4. **The proposal is shown, but no decision is pre-selected.**
+5. **Shadow mode is set once, when a batch is created.**
+
+**Rationale.**
+
+- *Not an override.* The override rate (D-12) measures whether the agent classified an invoice
+  correctly, and an override reverses something the agent did. In shadow mode it did nothing, so
+  there is nothing to reverse. Folding disagreement into the override rate would mix two measures,
+  and would put a mandatory reason code in front of the most common thing a shadow analyst does.
+  Agreement is reported on its own, by proposal and by exception type.
+- *Holds.* A held invoice is one a person was not ready to pay. Counting it as agreement would
+  flatter the agent on exactly the cases that matter.
+- *Anchoring.* Showing the proposal invites analysts to agree with it, which inflates agreement. The
+  alternative — hide the proposal until the analyst has decided — measures independent judgement
+  better, but it also hides the evidence the agent assembled, and the screen stops being a useful
+  place to work. The build shows the proposal and pre-selects nothing. **If agreement in a pilot
+  looks implausibly high, anchoring is the first suspect, and a blind variant is the test.**
+- *Per batch.* A batch that mixed executed and proposed decisions could not be compared with
+  anything. Reading the setting once makes every batch one or the other.
+
+**What it is for.** The first step of the deployment plan in the model card: show a customer the
+agent agreeing with their own team, on their own invoices, before any autonomy is switched on. The
+dashboard lists every invoice the agent would have paid that an analyst stopped, with the value, and
+separately every proposed rejection an analyst approved. The policy sandbox works on a shadowed batch
+by comparing proposals, so a manager can also see what each autonomy setting would have done.
+
+**Evidence.** None from users yet: this is design reasoning, and a pilot is the test of it.
+[Brief 002](briefs/002-shadow-mode.md) states the hypothesis and what would falsify it.

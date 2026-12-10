@@ -90,6 +90,11 @@ fall back to templates when it is unavailable.
   names the sum of money that would move from "an analyst sees this" to "paid automatically", so
   widening autonomy is a decision taken with a number attached. It replays recorded model responses,
   so exploring is free and cannot touch a live bill.
+- **Shadow mode.** Before a customer switches any autonomy on, the agent can run with none: it
+  records a proposal on every invoice and decides nothing. The dashboard compares proposals with
+  analysts' decisions and lists every invoice the agent would have paid that a person stopped. The
+  proposal is visible but no decision is pre-selected, to limit anchoring
+  ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
 - **Audit trail (US-05).** Every decision, with reasoning, confidence, match method and score,
   discrepancies, model calls and the analyst's review, exportable as CSV — including auto-approved
   invoices on their own, which is the population an auditor asks about first.

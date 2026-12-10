@@ -18,6 +18,13 @@ export const ACTION_LABELS: Record<Action, string> = {
   escalate: "Escalated",
 };
 
+/** D-17 shadow mode: what the agent would have done, in the queue and on the invoice. */
+export const PROPOSAL_LABELS: Record<Action, string> = {
+  auto_approve: "Would approve",
+  auto_reject: "Would reject",
+  escalate: "Would escalate",
+};
+
 export const DECISION_LABELS: Record<Decision, string> = { approve: "Approve", reject: "Reject", hold: "Hold" };
 
 export const BAND_LABELS: Record<Band, string> = { green: "High", amber: "Medium", red: "Low" };

@@ -24,6 +24,7 @@ export interface BatchSummary {
   id: string;
   name: string;
   mode: Mode;
+  shadow_mode: boolean;
   status: "queued" | "processing" | "complete";
   created_at: string;
   total: number;
@@ -42,6 +43,7 @@ export interface ResultRow {
   match_method: string | null;
   code: Code | null;
   action: Action;
+  proposed_action: Action | null;
   confidence: number;
   band: Band;
   summary: string;
@@ -138,6 +140,7 @@ export interface InvoiceResult {
     raw_confidence: number | null;
     band: Band;
     action: Action;
+    proposed_action?: Action | null;
     rationale: string;
     used_llm: boolean;
   };
@@ -158,6 +161,8 @@ export interface Review {
   note: string | null;
   analyst: string;
   created_at: string;
+  proposed_action?: Action | null;
+  agrees_with_proposal?: boolean | null;
 }
 
 export interface ResultDetail {
@@ -197,6 +202,7 @@ export interface AgentConfig {
   confidence_bands: Record<Band, string>;
   vat_rate: string;
   duplicate_window_days: number;
+  shadow_mode: boolean;
 }
 
 export interface PolicyOutcome {
@@ -250,6 +256,40 @@ export interface FeedbackReport {
   actionable: string[];
 }
 
+export interface AgreementRow {
+  key: string;
+  proposed: number;
+  reviewed: number;
+  agreed: number;
+  agreement_rate: number | null;
+}
+
+export interface ShadowCase {
+  doc_id: string;
+  invoice_number: string | null;
+  supplier_name: string | null;
+  total_amount: string | null;
+  code: Code | null;
+  confidence: number;
+  decision: Decision;
+  analyst: string;
+  note: string | null;
+}
+
+export interface ShadowReport {
+  invoices: number;
+  with_proposal: number;
+  without_proposal: number;
+  reviewed: number;
+  agreed: number;
+  agreement_rate: number | null;
+  by_action: AgreementRow[];
+  by_category: AgreementRow[];
+  would_have_paid: ShadowCase[];
+  would_have_paid_total: string;
+  would_have_rejected: ShadowCase[];
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -295,7 +335,7 @@ const liveApi = {
   config: () => request<AgentConfig>("/config"),
   batches: () => request<BatchSummary[]>("/batches"),
   batch: (id: string) => request<BatchSummary>(`/batches/${id}`),
-  createDemo: (body: { mode: Mode; input: "structured" | "documents"; limit?: number }) =>
+  createDemo: (body: { mode: Mode; input: "structured" | "documents"; limit?: number; shadow_mode?: boolean }) =>
     request<BatchSummary>("/batches/demo", json(body)),
   createBatch: (body: unknown) => request<BatchSummary>("/batches", json(body)),
   results: (id: string, f: ResultFilters) => {
@@ -323,6 +363,7 @@ const liveApi = {
     return request<ResultDetail>(`/batches/${id}/documents`, { method: "POST", body: form });
   },
   feedback: (id: string) => request<FeedbackReport>(`/batches/${id}/feedback`),
+  shadow: (id: string) => request<ShadowReport>(`/batches/${id}/shadow`),
   simulate: (id: string, indices: PolicyIndices) =>
     request<PolicySimulation>(`/batches/${id}/simulate`, json(scenarioBody(indices))),
   auditUrl: (id: string, action?: Action) =>

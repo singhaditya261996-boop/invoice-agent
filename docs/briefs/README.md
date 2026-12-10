@@ -7,7 +7,7 @@ guessing at scope.
 | Brief | Status |
 |---|---|
 | [001 — Retry transient model errors](001-retry-transient-model-errors.md) | Shipped in `b465779` (written up afterwards as a worked example) |
-| [002 — Shadow mode](002-shadow-mode.md) | Ready to build |
+| [002 — Shadow mode](002-shadow-mode.md) | Built, in review |
 
 ## Template
 

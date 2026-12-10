@@ -102,6 +102,17 @@ def test_an_ineligible_category_is_not_flattered_when_it_is_also_unreliable():
     assert "authority rather than accuracy anyway" in c.reason
 
 
+def test_ineligible_categories_are_called_reliable_only_on_enough_evidence():
+    # DEF-14: the hosted demo told managers that E05 (20% overridden) and E06 (30 reviews, below the
+    # minimum) were read "reliably". The claim now needs the same evidence bar as widening.
+    thin = category(analyse(*scenario(EC.E06, Action.ESCALATE, 30, 0), S), EC.E06)
+    above_target = category(analyse(*scenario(EC.E05, Action.ESCALATE, 140, 28), S), EC.E05)
+    solid = category(analyse(*scenario(EC.E02, Action.ESCALATE, 120, 4), S), EC.E02)
+    assert "reliably" not in thin.reason and "reliably" not in above_target.reason
+    assert "reads this category reliably" in solid.reason
+    assert {thin.recommendation, above_target.recommendation, solid.recommendation} == {"hold"}
+
+
 def test_recommendations_never_apply_themselves():
     """The report is advice. Autonomy only moves when a person moves it."""
     before = frozenset(S.auto_resolvable)

@@ -1,6 +1,6 @@
 # Model card: InvoiceAgent
 
-Version 0.1 · September 2026 · Status: prototype, not deployed
+Version 0.2 · December 2026 · Status: prototype, not deployed
 
 This card describes the whole system, not a trained model. InvoiceAgent is a pipeline of
 deterministic rules with four Claude-backed steps; most of its behaviour comes from the rules and

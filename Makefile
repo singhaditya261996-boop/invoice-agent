@@ -12,7 +12,7 @@ setup:  ## install Python and frontend dependencies
 
 demo: ## run the API and UI together (demo mode: recorded model responses, no API key)
 	@echo "API  -> http://localhost:8000"
-	@echo "UI   -> http://localhost:5173   (choose Demo + Documents, 16 invoices)"
+	@echo "UI   -> http://localhost:5173   (choose Demo + Documents, 24 invoices)"
 	@trap 'kill 0' EXIT; \
 	$(VENV)/bin/uvicorn app.api.main:app --port 8000 & \
 	cd app/frontend && npm run dev -- --port 5173; \

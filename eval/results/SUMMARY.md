@@ -15,7 +15,7 @@ Per-run reports: `<run>/report.md`. Machine-readable metrics: `<run>/metrics.jso
 | `simulated-perfect-extraction` | Same, from documents, with extraction answered correctly | 100% | 100% | 100% | 12.5% | 63.0% |
 | `simulated-errors-0.3-documents` | 30% of invoices have one field misread, at 95% stated confidence | 78.0% | 100% | 100% | 6.2% | 46.6% |
 | `simulated-errors-1-documents` | Every invoice has one field misread | 28.4% | 100% | 100% | 0.5% | 13.8% |
-| `live-gemini3-documents-n8` | First live pilot, 11 invoices, Gemini 3 Flash | 90.9% | 100% | 100% | 42.9% | 54.5% |
+| `live-gemini3-documents-n8` | First live pilot, 11 invoices (`--limit 8` plus the originals of sampled duplicates), Gemini 3 Flash | 90.9% | 100% | 100% | 42.9% | 54.5% |
 | `live-gemini3-documents-n19` | Second sitting, 19 invoices | 94.7% | 100% | 100% | 26.7% | 36.8% |
 | `live-gemini3-documents-n27` | **Real extraction**, 27 invoices, final sitting | 100% | 100% | 100% | 16.7% | 25.9% |
 

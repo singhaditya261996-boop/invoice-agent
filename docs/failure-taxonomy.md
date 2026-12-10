@@ -37,8 +37,9 @@ These were not in the original taxonomy. All three came out of the evaluation, n
 - **The model's reading of goods-receipt notes is untested.** Only the keyword fallback has been
   exercised. The fallback is deliberately trigger-happy (a note saying "nothing missing" reads as a
   shortfall and escalates), which is safe but noisy.
-- **Cost and latency are projections.** No live run has been made, so the < 30 s and < £0.15 targets
-  are unverified.
+- **Cost is projected and latency is thinly measured.** The live pilot ran on a free tier, so cost per
+  invoice on the shipping model (£0.011–£0.052 against a £0.15 target) is a projection. Median latency
+  of 23.8 s is inside the 30 s target, but it comes from five unthrottled invoices on Gemini 3 Flash.
 - **Live-model failure modes are now partly observed.** Throttling (429) and overloaded models (503)
   have both occurred against a real API. Throttling was already retried; 503 was not, so five calls
   fell through to rules and three invoices went to manual entry unnecessarily — found by a live run,

@@ -112,6 +112,16 @@ def test_override_requires_reason_code(client, demo, ds):
     assert review["is_override"] and review["original_code"] == "E08"
 
 
+def test_other_as_a_reason_requires_a_note(client, demo, ds):
+    # DEF-13: the UI enforced this but the API did not, so "other" overrides could arrive unexplained.
+    doc = label_of(ds, "clean").doc_id
+    url = f"/batches/{demo}/results/{doc}/review"
+    reversal = {"decision": "reject", "analyst": "A. Analyst", "reason": "other"}
+    assert client.post(url, json=reversal).status_code == 422
+    assert client.post(url, json=reversal | {"note": "   "}).status_code == 422
+    assert client.post(url, json=reversal | {"note": "Supplier under investigation"}).status_code == 201
+
+
 def test_reversing_an_auto_approval_counts_on_dashboard(client, demo, ds):
     doc = label_of(ds, "clean").doc_id
     client.post(f"/batches/{demo}/results/{doc}/review",
@@ -128,6 +138,17 @@ def test_dashboard_metrics(client, demo):
     assert d["straight_through_rate"] == pytest.approx(365 / 500)
     assert d["pending_review"] == 135 and d["override_rate"] == 0
     assert len(d["top_suppliers"]) == 5 and d["llm"]["calls"] == 0
+
+
+def test_dashboard_latency_is_not_reported_for_replayed_batches(tmp_path):
+    # DEF-15: the hosted demo said "Median processing time 0 ms" because every response was replayed.
+    settings = Settings(mode=RunMode.DEMO, llm_provider="google", google_model="gemini-3-flash-preview",
+                        review_log_path=tmp_path / "reviews.jsonl")
+    client = TestClient(create_app(settings))
+    replayed = client.post("/batches/demo", json={"mode": "demo", "input": "documents", "limit": 24}).json()
+    assert client.get(f"/batches/{replayed['id']}/dashboard").json()["median_latency_ms"] is None
+    rules_only = client.post("/batches/demo", json={"mode": "offline", "input": "structured", "limit": 24}).json()
+    assert isinstance(client.get(f"/batches/{rules_only['id']}/dashboard").json()["median_latency_ms"], int)
 
 
 def test_audit_export_json_and_csv(client, demo):

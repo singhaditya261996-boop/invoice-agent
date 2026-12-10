@@ -1,0 +1,126 @@
+# Acceptance: test scenarios and sign-off
+
+Each user story in the [PRD](../prd.md#5-user-stories) is turned into acceptance criteria, and each
+criterion into scenarios that are checked automatically, by hand, or both. A test named here is
+checked by `tests/test_docs.py` to exist, so this page cannot quietly drift from the suite.
+
+**Verified by:** a test name runs in `pytest` · **Gate 1** is the rules-only evaluation of all 500
+invoices · **Gate 2** is the same with half the invoices deliberately misread · **Manual** was done
+by hand in the UI.
+
+## US-01 — Submit a batch and see which invoices need attention
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 1.1 | Every invoice submitted gets an outcome; none is dropped | 500 invoices with POs and receipts in, 500 outcomes and 200 exceptions out | `test_demo_batch_processes_everything`, `test_dashboard_metrics` | Pass |
+| | | A batch submitted as JSON is processed | `test_create_batch_from_json` | Pass |
+| 1.2 | Malformed input is refused with a reason, not processed | Invoice given both or neither of structured data and a document | `test_invoice_input_needs_exactly_one_form` | Pass |
+| | | Structured invoice whose lines do not add up | `test_invalid_structured_invoice_is_not_processed` | Pass |
+| | | Adding to a batch that is still processing | `test_cannot_add_to_a_batch_still_processing` | Pass |
+| 1.3 | Clean invoices and exceptions are told apart correctly | All 500 against ground truth | `test_offline_pipeline_matches_ground_truth`, Gate 1 | Pass (100%) |
+| 1.4 | The queue opens on what needs review, least confident first | API order and filters | `test_results_filtering_and_triage_order` | Pass |
+| | | Hosted demo opens on "Needs review": 20 escalations, 82% up to 98% | Manual | Pass |
+| 1.5 | A sampled batch represents every exception type and variant | Sample of 40 | `test_stratified_sample_covers_every_variant_and_keeps_duplicate_originals` | Pass |
+
+## US-02 — Each exception explains itself, with evidence
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 2.1 | Every escalation has a brief: found, checked, unresolved, recommended action, evidence | Result detail via the API | `test_result_detail_and_evidence_links` | Pass |
+| | | E02 invoice DOC-0144 in the hosted demo shows all five sections and names the PO approver | Manual | Pass |
+| 2.2 | No figure in a brief comes from the model | Model writes the narrative; facts stay template-filled | `test_brief_narrative_from_llm_keeps_template_facts` | Pass |
+| 2.3 | Evidence links reach the source invoice, matched PO, goods receipt and competing POs | Links on a result resolve | `test_result_detail_and_evidence_links` | Pass |
+| 2.4 | An invoice that cannot be read reliably gets a manual-entry brief, not a guess | Misread amount | `test_misread_amount_triggers_manual_entry` | Pass |
+| | | Extracted but below the confidence bar | `test_low_confidence_extraction_escalates_without_classifying` | Pass |
+| | | Document uploaded with no model available | `test_uploaded_document_without_llm_goes_to_manual_entry` | Pass |
+
+## US-03 — Override the agent with a reason
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 3.1 | Confirming an escalation is one click and is not an override (D-12) | Approve an E02 without reclassifying | `test_confirming_an_escalation_is_not_an_override` | Pass |
+| | | In the UI: no reason field appears and Save is enabled | Manual | Pass |
+| 3.2 | Changing the category, or reversing an autonomous decision, requires a reason code | API refuses an override with no reason | `test_override_requires_reason_code` | Pass |
+| | | In the UI: reclassifying shows the reason list, disables Save until one is chosen, and says it will be recorded as an override | Manual | Pass |
+| 3.3 | "Other" requires a note (D-05) | UI: the note becomes required and Save stays disabled | Manual | Pass |
+| | | API: "other" with no note, or a blank one | `test_other_as_a_reason_requires_a_note` | **Failed, then passed** — [DEF-13](defect-log.md#def-13) |
+| 3.4 | Reversed autonomous decisions are counted separately | Reject an invoice the agent approved | `test_reversing_an_auto_approval_counts_on_dashboard` | Pass |
+| 3.5 | A review is kept | API appends it to the review log | `test_confirming_an_escalation_is_not_an_override` | Pass |
+| | | Hosted demo: the override survives a reload and is labelled as an override | Manual | Pass |
+
+## US-04 — The manager's dashboard
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 4.1 | Volumes by type, actions, confidence, suppliers and override reasons, with targets shown by icon and text | Dashboard figures | `test_dashboard_metrics` | Pass |
+| | | All panels present; each target carries ✓ or ! with text | Manual | Pass |
+| 4.2 | Autonomy recommendations need 40 reviews and a confidence bound, never apply themselves, and never promote ineligible categories (D-16) | Evidence rules | `test_small_samples_cannot_move_the_boundary`, `test_a_clean_record_over_enough_reviews_recommends_widening`, `test_the_same_rate_on_a_thinner_sample_does_not`, `test_reversed_autonomous_decisions_recommend_narrowing`, `test_some_categories_are_never_promoted_however_good_the_evidence`, `test_recommendations_never_apply_themselves` | Pass |
+| | | The wording never claims accuracy the evidence does not support | `test_an_ineligible_category_is_not_flattered_when_it_is_also_unreliable`, `test_ineligible_categories_are_called_reliable_only_on_enough_evidence` | **Failed, then passed** — [DEF-14](defect-log.md#def-14) |
+| 4.3 | No figure on the dashboard misleads | Processing time is hidden when responses were replayed | `test_dashboard_latency_is_not_reported_for_replayed_batches` | **Failed, then passed** — [DEF-15](defect-log.md#def-15) |
+| 4.4 | The policy sandbox names exactly what a rule change would move | Unchanged policy changes nothing | `test_unchanged_policy_changes_nothing` | Pass |
+| | | Widening autonomy, loosening tolerance, raising the approval bar | `test_widening_the_autonomy_boundary_shows_what_it_would_settle`, `test_loosening_tolerance_moves_invoices_from_e02_to_e01`, `test_raising_the_approval_bar_sends_work_back_to_analysts` | Pass |
+| | | Allowing E03: 17% → 21%, one invoice (£1,197.36) named as paid without a human | Manual | Pass |
+
+## US-05 — A complete audit trail
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 5.1 | Every decision has a complete audit record | All 500 records | `test_audit_record_is_complete` | Pass |
+| 5.2 | The trail exports as JSON and CSV, including auto-approvals on their own | Both formats | `test_audit_export_json_and_csv` | Pass |
+| 5.3 | Model calls are recorded: model, tokens, replayed or not, attempts, errors | Both providers | `test_claude_llm_request_shape_and_recording`, `test_gemini_request_shape_and_token_accounting` | Pass |
+
+## US-06 — Flag uncertainty instead of guessing
+
+| # | Acceptance criterion | Scenario | Verified by | Result |
+|---|---|---|---|---|
+| 6.1 | No invoice with a problem is approved automatically | All 500, rules only | `test_never_auto_approves_a_problem_invoice`, Gate 1 | Pass (0 false approvals) |
+| | | Every invoice misread | `test_simulated_misreads_never_lead_to_unsafe_approval` | Pass |
+| | | Half the invoices misread | Gate 2 | Pass (186 of 186 caught) |
+| 6.2 | The model cannot widen its own authority | Model picks the root cause; rules pick the action | `test_overlapping_discrepancies_use_llm_but_rules_decide_action` | Pass |
+| | | Model names a cause the checks did not find | `test_llm_root_cause_outside_findings_is_ignored` | Pass |
+| 6.3 | Model failures fall back to rules; transient errors are retried first | Refusal, failure, retry, no model | `test_claude_llm_refusal_falls_back`, `test_gemini_failure_falls_back_to_rules`, `test_gemini_retries_transient_errors_then_succeeds`, `test_document_without_llm_escalates_for_manual_entry` | Pass |
+| 6.4 | Thresholds behave as decided | Tolerance, supplier override, bands, boundary | `test_tolerance_is_smaller_of_pct_and_absolute`, `test_supplier_tolerance_override_changes_outcome`, `test_confidence_bands`, `test_autonomy_boundary` | Pass |
+| 6.5 | Duplicate protection survives misreads (D-09, D-10) | Resubmitted invoice whose original awaits manual entry | `test_resubmission_of_invoice_awaiting_manual_entry_is_not_approved` | Pass |
+| 6.6 | Confidence never relies on colour alone | Each band shows a percentage and a word | Manual | Pass |
+
+---
+
+## Sign-off — 10 December 2026
+
+Checks run with Claude Code and reviewed by the repo owner. The release under test is this commit:
+the changes listed below on top of `8f2a65e`.
+
+**Automated**
+
+| Check | Result |
+|---|---|
+| `pytest` | 89 passed |
+| Gate 1 — all 500 invoices, rules only | All 7 thresholds pass; 0 false approvals |
+| Gate 2 — half of invoices misread | 186 of 186 payment-affecting misreads caught; 0 unsafe approvals |
+| Frontend type-check and production build | Pass |
+| Hosted-demo build (`VITE_DEMO_DATA=1`) | Pass |
+
+**Manual.** Nine scenarios. Those under US-01 to US-03, 4.1 and 6.6 ran on the live hosted demo.
+The sandbox scenario (4.4), and a re-check of the dashboard after the fixes, ran on a local build of
+the hosted demo.
+
+**Found in this pass**
+
+- [DEF-13](defect-log.md#def-13): the API accepted "Other" as an override reason with no note.
+- [DEF-14](defect-log.md#def-14): the dashboard said the agent reads a category "reliably" on too
+  little evidence, and the hosted demo still showed wording fixed in October.
+- [DEF-15](defect-log.md#def-15): the hosted dashboard reported a median processing time of 0 ms.
+- A missing test, not a defect: [DEF-05](defect-log.md#def-05) was fixed in October without a
+  regression test. One now exists.
+
+All three were fixed and retested, and the hosted demo's frozen data was regenerated.
+
+**Accepted at sign-off, not fixed**
+
+- Not validated on real invoices; all figures come from synthetic data (model card, limitation 1).
+- Calibration error 14.5% against a target under 5%. Reported, deliberately not gated (D-04).
+- Auto-resolution 17% on the demo batch and a 32.5% ceiling against a 40–60% target (D-01, open).
+- Adversarial invoices are out of scope (failure taxonomy).
+
+**Decision.** Accepted for the hosted demo and the repository. Not for production use; the model
+card lists what would have to be true first.

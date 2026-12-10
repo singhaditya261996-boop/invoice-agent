@@ -9,6 +9,7 @@ from app.config import RunMode, Settings
 from data.generator.dataset import Dataset
 from data.generator.generate import DEFAULT_OUT
 from eval.run_eval import Run, estimate, robustness, select
+from app.models import LLMCall
 from eval.scoring import field_matches, fit_calibration, score
 from eval.simulate import SimulatedLLM
 
@@ -64,6 +65,22 @@ def test_simulated_misreads_never_lead_to_unsafe_approval(ds):
     assert report["perturbed_invoices"] == len(ds.invoices)
     assert report["auto_approved_with_material_misread"] == []
     assert score(run.results, ds, run.settings)["product"]["false_approvals"] == []
+
+
+def test_latency_ignores_replayed_and_retried_calls(ds):
+    # DEF-05: replays return in milliseconds and retries are mostly backoff, so neither is model latency.
+    run = Run(args(limit=12), ds)
+    run.execute()
+    rs = list(run.results.values())
+    for r, ms in zip(rs, (1_000, 2_000, 3_000)):  # three invoices whose calls ran once, for real
+        r.llm_calls = [LLMCall(step="extract", model="m")]
+        r.latency_ms = ms
+    rs[3].llm_calls, rs[3].latency_ms = [LLMCall(step="extract", model="m", cached=True)], 5
+    rs[4].llm_calls, rs[4].latency_ms = [LLMCall(step="extract", model="m", attempts=3)], 90_000
+    for r in rs[5:]:
+        r.llm_calls, r.latency_ms = [LLMCall(step="extract", model="m", cached=True)], 1
+    m = score(run.results, ds, run.settings)["metrics"]
+    assert m["latency_measured_on"] == 3 and m["median_latency_s"] == 2.0
 
 
 @pytest.mark.parametrize("pairs,checks", [

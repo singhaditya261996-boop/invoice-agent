@@ -11,6 +11,24 @@ override its decisions.
 
 ![Working an exception: the queue, the agent's brief, the evidence, the analyst's decision, and the manager's dashboard](docs/images/demo.gif)
 
+## A five-minute tour
+
+1. **Use it (2 min).** Open the [demo](https://singhaditya261996-boop.github.io/invoice-agent/),
+   open the invoice at the top of the queue (the one the agent is least sure about) and change its
+   category. A reason code is asked for only once you actually disagree with the agent.
+2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle quantity variances on
+   its own and see which invoice would then be paid without anyone looking at it, and for how much.
+3. **Read the decision I would defend hardest (1 min).**
+   [D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself):
+   why the agent never widens its own authority, and how the evidence once pointed at automating the
+   wrong thing.
+4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
+   and the [defect log](docs/acceptance/defect-log.md): fifteen defects so far, most of them found by
+   the evaluation or a live run rather than by unit tests.
+
+Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
+[model card](docs/model-card.md).
+
 ## The problem
 
 Large AP teams process thousands of invoices a month against purchase orders, and 20–40% of them
@@ -145,6 +163,25 @@ An escalation brief, as the agent writes it:
   ([D-09](docs/decision-log.md#d-09-invoices-awaiting-manual-entry-stay-in-the-duplicate-check-history),
   [D-10](docs/decision-log.md#d-10-the-same-po-billed-twice-for-the-same-amount-is-a-duplicate-signal-on-any-date))
 
+- **The evidence overruled the first design.** The feedback loop's first version recommended
+  automating invoices that exceed their PO, because analysts almost never overrode the agent on
+  them. But a low override rate shows the agent *categorises* those invoices correctly; it says
+  nothing about whether a machine should pay more than a PO allows. Accuracy and authority are
+  different questions, so some categories now stay with a human whatever the numbers say.
+  ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
+
+**What I chose not to build**
+
+- **One model call for the whole invoice.** Quicker to prototype, but non-deterministic in exactly
+  the steps an auditor asks about. ([D-03](docs/decision-log.md#d-03-llm-used-selectively-not-end-to-end))
+- **An agent that applies its own recommendations.** It recommends; a manager decides, with the
+  sandbox showing the cost. ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
+- **"Conditional" autonomy for quantity and tax exceptions**, which the data spec allowed and which
+  would lift the auto-resolution ceiling from 32.5% to 57.5%. Not until measured override rates
+  justify it. ([D-01](docs/decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold))
+- **ERP connectors, multi-currency and authentication.** Real work for a product, but none of it
+  would test whether the agent's judgement can be trusted, which is what this prototype is for.
+
 Full log, including the ones still open: [docs/decision-log.md](docs/decision-log.md). To see the
 mechanism rather than read about it: [one invoice, end to end](docs/walkthrough.md).
 
@@ -219,6 +256,16 @@ Honest summary: [docs/model-card.md](docs/model-card.md) · how it fails:
 5. **ERP integration** to replace batch upload, then supplier self-service for the exceptions that
    are really the supplier's to fix.
 
+## How changes are made
+
+Each change starts from a [brief](docs/briefs/) written to work for an engineer and an AI agent
+alike: the problem and its evidence, a hypothesis, scope, what to leave alone, acceptance criteria
+and edge cases. Acceptance criteria become [test scenarios per user story](docs/acceptance/test-scenarios.md),
+and a change ships only when the tests, both evaluation gates and the frontend build pass — CI
+enforces all four. [CLAUDE.md](CLAUDE.md) gives a coding agent the invariants it must not break and
+the moments it should stop and ask. Every bug found so far is in the [defect log](docs/acceptance/defect-log.md),
+with how it was found and how the fix was retested.
+
 ## Try it
 
 The [hosted demo](https://singhaditya261996-boop.github.io/invoice-agent/) runs in the browser with
@@ -230,7 +277,8 @@ make setup    # Python venv + frontend dependencies
 make demo     # API on :8000, UI on :5173
 ```
 
-In the UI choose **Demo** and **Documents** with 16 invoices to replay the recorded pilot, or
+In the UI choose **Demo** and **Documents** with 24 invoices to replay the recorded pilot (27 once
+the originals of sampled duplicates are added), or
 **Rules only** with **Structured** input to run all 500 with no model at all.
 
 `make test` runs the suite, `make eval` scores all 500 invoices with the rules only, and `make data`
@@ -254,12 +302,15 @@ and pass `--provider google`.
 ```
 docs/              product thinking: PRD, decision log, evaluation framework, failure taxonomy,
                    trust design, model card
+docs/briefs/       briefs for changes, written for engineers and AI agents alike
+docs/acceptance/   test scenarios per user story, release sign-off, defect log
+CLAUDE.md          instructions for AI coding agents working in this repo
 app/agent/         the five-step pipeline, the tools it calls, and the model clients
 app/api/           FastAPI endpoints
 app/frontend/      React + Tailwind UI
 data/generator/    synthetic data generator and its design notes
 eval/              evaluation runner, scoring, extraction-error simulation, results
-tests/             67 tests: pipeline, API, generator invariants, evaluation harness
+tests/             pipeline, API, feedback loop, generator invariants, evaluation harness, docs
 ```
 
 ## Tech stack

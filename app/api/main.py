@@ -38,6 +38,7 @@ from app.models import (
     Decision,
     ExceptionCode,
     GoodsReceipt,
+    OverrideReason,
     InvoiceResult,
     PurchaseOrder,
     Review,
@@ -228,6 +229,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if is_override and body.reason is None:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                                 "a reason code is required when overriding the agent (D-05)")
+        if body.reason == OverrideReason.OTHER and not (body.note or "").strip():
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                                "a note is required when the reason is 'other' (D-05)")
         review = Review(
             doc_id=doc_id, invoice_number=batch.results[doc_id].invoice_number, original_code=c.code,
             original_action=c.action, new_code=new_code, decision=body.decision, is_override=is_override,

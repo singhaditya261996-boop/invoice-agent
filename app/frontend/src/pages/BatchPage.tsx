@@ -296,7 +296,11 @@ function DashboardView({ batchId, refreshKey }: { batchId: string; refreshKey: n
         </Card>
       </div>
       <FeedbackCard batchId={batchId} />
-      <p className="text-xs text-muted">Median processing time {d.median_latency_ms} ms per invoice.</p>
+      <p className="text-xs text-muted">
+        {d.median_latency_ms === null
+          ? "Processing time is not shown: this batch replayed recorded model responses, so it would not reflect real latency."
+          : `Median processing time ${d.median_latency_ms.toLocaleString()} ms per invoice.`}
+      </p>
     </div>
   );
 }

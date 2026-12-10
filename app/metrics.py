@@ -45,7 +45,7 @@ class Dashboard(BaseModel):
     reversed_autonomous_decisions: int  # auto-approvals/rejections an analyst undid
     override_reasons: dict[str, int]
     top_suppliers: list[SupplierExceptions]
-    median_latency_ms: int
+    median_latency_ms: int | None  # None when every invoice's model calls were replayed or retried
     llm: LLMUsage
 
 
@@ -118,6 +118,7 @@ def summarize(results: list[InvoiceResult], reviews: dict[str, Review], settings
         override_reasons=dict(Counter(rv.reason.value for rv in overrides if rv.reason)),
         top_suppliers=[SupplierExceptions(supplier=s, invoices=totals[s], exceptions=sum(c.values()), codes=dict(c))
                        for s, c in top],
-        median_latency_ms=int(median(r.latency_ms for r in results)) if results else 0,
+        median_latency_ms=int(median(timed)) if (timed := [
+            r.latency_ms for r in results if not any(c.cached or c.attempts > 1 for c in r.llm_calls)]) else None,
         llm=llm_usage([c for r in results for c in r.llm_calls], n, settings),
     )

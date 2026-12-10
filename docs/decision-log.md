@@ -213,7 +213,7 @@ schema translation — so this costs little and keeps the default honest.
 **Constraint on the results.** Any figure produced this way describes that model. Every document
 reporting pilot numbers names the model beside them, and the shipping-model run remains outstanding.
 The free tier allows 20 requests per model per day, which is why the pilot is 27 invoices, built
-over three sittings; each reuses the earlier sittings' recorded responses so quota goes only on
+over four sittings; each reuses the earlier sittings' recorded responses so quota goes only on
 invoices not yet measured.
 
 ## D-16: Autonomy is recommended by evidence, never widened by the agent itself

@@ -181,7 +181,7 @@ export interface Dashboard {
   reversed_autonomous_decisions: number;
   override_reasons: Record<string, number>;
   top_suppliers: { supplier: string; invoices: number; exceptions: number; codes: Record<string, number> }[];
-  median_latency_ms: number;
+  median_latency_ms: number | null;
   llm: { calls: number; cached_calls: number; failed_calls: number; input_tokens: number; output_tokens: number;
     cost_usd: number; cost_gbp: number; cost_per_invoice_gbp: number };
 }

@@ -83,7 +83,10 @@ def analyse(results: dict[str, InvoiceResult], reviews: dict[str, Review], setti
         if items and not eligible:
             # No amount of evidence promotes these: see Settings.eligible_for_autonomy (D-16).
             recommendation = "hold"
-            reliable = rate is not None and rate <= settings.feedback_widen_max_override
+            # Calling a category reliable is a claim about accuracy, so it needs the same evidence as
+            # widening would: enough reviews, and an upper bound under the override target (DEF-14).
+            reliable = (len(items) >= settings.feedback_min_reviews and upper is not None
+                        and upper <= settings.feedback_widen_max_override)
             reason = (f"Override rate {rate:.0%} over {len(items)} reviews. "
                       + ("The agent reads this category reliably, but resolving it is a question of "
                          "authority rather than accuracy" if reliable

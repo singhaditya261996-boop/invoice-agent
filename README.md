@@ -3,14 +3,12 @@
 [![CI](https://github.com/singhaditya261996-boop/invoice-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/singhaditya261996-boop/invoice-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An agentic AI system for accounts-payable invoice exception triage.
+InvoiceAgent is an AI agent that sorts out the accounts-payable invoices that fail automated matching.
 
-**[▶ Try the live demo](https://singhaditya261996-boop.github.io/invoice-agent/)** — no install and no
-API key: work the review queue on a recorded batch of 27 invoices, read the agent's briefs, and
-override its decisions.
+**[Try the live demo](https://singhaditya261996-boop.github.io/invoice-agent/).** It needs no install or API key. You can work the
+review queue on a recorded batch of 27 invoices, read the agent's briefs and overrule its decisions.
 
-**[Read the case study](docs/case-study.md)** — the problem, the decisions that mattered, and where the
-evidence changed the plan, in five minutes.
+**[Read the case study](docs/case-study.md)** for the problem, the main decisions and what the testing changed. It takes about five minutes.
 
 ![Working an exception: the queue, the agent's brief, the evidence, the analyst's decision, and the manager's dashboard](docs/images/demo.gif)
 
@@ -22,12 +20,12 @@ evidence changed the plan, in five minutes.
 2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle tax errors on its own.
    It names the invoices that would be paid without anyone looking, and then why that would be wrong.
 3. **Read the decision I would defend hardest (1 min).**
-   [D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself):
-   why the agent never widens its own authority, and how the evidence once pointed at automating the
-   wrong thing.
+   [D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself)
+   explains why the agent can't give itself more authority, including the time the evidence pointed
+   towards automating the wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md): sixteen defects so far, most of them found by
-   the evaluation or a live run rather than by unit tests.
+   and the [defect log](docs/acceptance/defect-log.md) list sixteen defects so far. Most were found by
+   the evaluation or a live run, not by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
 [model card](docs/model-card.md).
@@ -41,12 +39,12 @@ amounts differ, spotting duplicates, and deciding who should resolve it. An anal
 invoices a day spends the bulk of their time on cases whose answer is obvious once the evidence is
 assembled.
 
-Existing AP automation handles clean matches well, because they are a rules problem. What it
-handles badly is the fuzzy middle: a slightly wrong PO reference, an amount that differs for a
-legitimate reason, an invoice for something nobody raised a PO for. That is where analyst time
-concentrates, and it is where errors are most expensive. The costs are asymmetric: wrongly
-approving a duplicate loses real money, while wrongly escalating a clean invoice costs two minutes.
-Any agent working here has to be built around that asymmetry.
+Existing AP automation is good at clean matches, because those can be handled with rules. It struggles
+with the cases in between: a PO reference that is slightly wrong, an amount that differs for a fair
+reason, or an invoice for something nobody raised a PO for. These take up most of an analyst's time and
+are where mistakes cost most. The mistakes don't cost the same, either. Approving a duplicate loses real
+money, while escalating a clean invoice by mistake costs about two minutes. The agent is designed around
+that difference.
 
 ## The product
 
@@ -55,7 +53,7 @@ they disagree, and then either resolves the case or hands it to an analyst with 
 assembled. It is built for the AP analyst who works the exception queue, with a dashboard for the
 manager who owns the SLA and an audit trail for the controller who owns the controls.
 
-**What it may do on its own** — deliberately narrow, and enforced in code rather than by the model:
+**What it may do on its own.** Very little, and the limits are enforced in code, not by the model:
 
 | Outcome | When | Threshold |
 |---|---|---|
@@ -69,50 +67,45 @@ to reject a duplicate, and escalates whatever it cannot settle.
 
 ![The analyst's view of an escalated invoice](docs/images/invoice-review.png)
 
-Everything an analyst needs to act is on one screen: what the agent decided, how sure it is, what it
-found, what it checked, what it could not resolve, what it suggests doing, and links to the source
-invoice, the PO and the goods receipt. The decision panel is one click, and a reason code is asked
-for only when the analyst actually overrides the agent.
+The analyst gets everything on one screen: the agent's decision and confidence, what it checked, what it
+couldn't resolve, what it suggests, and links to the invoice, PO and goods receipt. Recording a decision
+takes one click. A reason code is only asked for if the analyst overrides the agent.
 
-The queue opens on what needs review, least confident first, so an analyst starts where the agent is
-least sure rather than at the top of an arbitrary list:
+The queue shows the least confident cases first, so analysts start where the agent most needs help:
 
 ![The review queue](docs/images/review-queue.png)
 
-The manager's view answers a different question — where exceptions come from, how much the agent
-settles on its own, and whether analysts are quietly correcting it:
+Managers get a different view. It shows where exceptions come from, how many the agent settles alone and
+whether analysts are quietly correcting it:
 
 ![The dashboard](docs/images/dashboard.png)
 
-And because "how much should it do on its own?" is the argument every AP team will actually have,
-the policy sandbox re-runs the whole batch under different rules and shows what each setting buys
-and costs:
+Every AP team will argue about how much the agent should do by itself. The policy sandbox re-runs the
+whole batch under different rules so you can see what each setting gains and what it costs:
 
 ![The policy sandbox](docs/images/policy-sandbox.png)
 
-Letting the agent settle tax errors here lifts auto-resolution from 17% to 38% — and the sandbox
-names the five invoices, worth £14,199, that would be paid without anyone looking at them, then says
-the part that matters: every one of them would be paid exactly as billed, and the bill is what is
-wrong. That finding closed the project's biggest open decision
+If you let the agent settle tax errors, auto-resolution rises from 17% to 38%. The sandbox then lists the
+five invoices, worth £14,199, that would be paid without anyone looking. All five would be paid as
+billed, and all five bills are wrong. This settled the biggest open question in the project
 ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
-It runs on recorded responses, so exploring costs nothing.
+The sandbox uses recorded responses, so trying things out costs nothing.
 
-And because the agent should earn autonomy rather than be granted it, override rates per category
-drive an explicit recommendation about where the boundary belongs next:
+The agent also uses override rates for each category to recommend where its limits should change next:
 
 ![Autonomy recommendations from measured override rates](docs/images/feedback-loop.png)
 
-Before any of that autonomy is switched on for a real customer, **shadow mode** lets the agent prove
-itself on their invoices first. It decides nothing: every invoice goes to an analyst, the agent's
-proposal is recorded beside the analyst's decision, and the dashboard shows how often they agree —
-and lists every invoice the agent would have paid that a person stopped, with the value.
-([D-17](docs/decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides))
+Before a real customer switches any of that on, they can run the agent in **shadow mode**. It decides
+nothing. Every invoice goes to an analyst, the agent's proposal is saved next to the analyst's decision,
+and the dashboard shows how often they agree. It also lists every invoice the agent would have paid that
+a person stopped, with its value
+([D-17](docs/decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
 
 ![Shadow mode: the agent's proposals against analysts' decisions](docs/images/shadow-mode.jpg)
 
 ## How it works
 
-Five steps, each feeding the next:
+Each invoice goes through five steps:
 
 ```
 Invoice ─▶ 1 Extract ─▶ 2 Match ─▶ 3 Validate ─▶ 4 Classify ─▶ 5 Report ─▶ approve / reject / escalate
@@ -121,9 +114,9 @@ Invoice ─▶ 1 Extract ─▶ 2 Match ─▶ 3 Validate ─▶ 4 Classify ─�
              document     invoice     and receipt   and score it  the evidence
 ```
 
-**The AI model is used in four places only** — reading documents, interpreting free-text receiving
-notes, choosing the root cause when several things are wrong at once, and writing the narrative
-parts of the brief. Everything else is ordinary code:
+**The AI model is used in only four places:** reading documents, reading free-text delivery notes,
+picking the root cause when several things are wrong, and writing the explanation in the brief.
+The rest is ordinary code:
 
 | Step | Model? | Why |
 |---|---|---|
@@ -136,11 +129,10 @@ parts of the brief. Everything else is ordinary code:
 | Produce the brief's figures | No | Every number traces to a check |
 | Write the brief's explanation | **Yes** | Explaining a finding to a person |
 
-Two rules hold this together. **The model cannot widen its own authority**: the autonomy rules are
-applied after it answers, and it may only choose among findings the deterministic checks produced.
-**Every model step has a rule-based fallback**, so when the API is unavailable, refuses, or is out
-of quota, the agent keeps working and says so in the audit record — which is exactly what happened
-during the live pilot below.
+Two rules apply throughout. **The model can't give itself more authority.** The autonomy rules run after
+it answers, and it can only choose between problems the code has already found. **Every model step has a
+rule-based fallback.** If the API is down, refuses or runs out of quota, the agent carries on and records
+that in the audit log. This happened during the live pilot described below.
 
 An escalation brief, as the agent writes it:
 
@@ -156,53 +148,53 @@ An escalation brief, as the agent writes it:
 
 ## Key product decisions
 
-- **The 40–60% auto-resolution target is reached by building actions, not by widening
-  permissions.** Allowing the agent to settle quantity and tax exceptions would reach 55% — by
-  paying £290,284 of bills that are wrong. The route is two new actions: return a tax error to the
-  supplier, and pay a short delivery for what arrived.
+- **To reach the 40–60% auto-resolution target, build new actions instead of giving the agent more
+  permission.** Letting it settle quantity and tax exceptions would reach 55%, but only by paying
+  £290,284 of bills that are wrong. The better route is two new actions: send a tax error back to the
+  supplier, and pay a short delivery for what actually arrived.
   ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
-- **The model is used where language is, and nowhere else.** It costs less, it is easier to debug,
-  and the steps a controller will ask about stay deterministic.
+- **Use the model only for language.** It's cheaper and easier to debug, and the steps a finance
+  controller will ask about stay predictable.
   ([D-03](docs/decision-log.md#d-03-llm-used-selectively-not-end-to-end))
 - **Confirming the agent is not the same as overriding it.** A reason code is required only for a
   real correction, so the override rate stays a measure of agent accuracy rather than of clicks.
   ([D-12](docs/decision-log.md#d-12-confirming-an-escalation-is-a-review-not-an-override))
-- **Autonomy is earned, not granted.** Override rates per category drive recommendations to widen or
-  narrow the boundary — behind a minimum sample and a confidence bound — but the agent never applies
-  them to itself, and some categories are never eligible however good the evidence.
+- **The agent has to earn more autonomy.** Override rates suggest widening or narrowing its limits, but
+  only once there is enough data to be confident. It never applies a change itself, and some categories
+  are never eligible.
   ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
-- **Two duplicate-payment routes were closed after the evaluation found them**, not after a user
-  did. An invoice waiting for manual entry still counts for duplicate checks, and the same PO billed
+- **The evaluation found two ways of paying a duplicate, and both are now closed.** An invoice waiting
+  for manual entry still counts in duplicate checks, and the same PO billed twice for the same amount is
+  treated as suspicious whatever the date.
   twice for the same amount is suspicious on any date.
   ([D-09](docs/decision-log.md#d-09-invoices-awaiting-manual-entry-stay-in-the-duplicate-check-history),
   [D-10](docs/decision-log.md#d-10-the-same-po-billed-twice-for-the-same-amount-is-a-duplicate-signal-on-any-date))
 
-- **The evidence overruled the first design.** The feedback loop's first version recommended
-  automating invoices that exceed their PO, because analysts almost never overrode the agent on
-  them. But a low override rate shows the agent *categorises* those invoices correctly; it says
-  nothing about whether a machine should pay more than a PO allows. Accuracy and authority are
-  different questions, so some categories now stay with a human whatever the numbers say.
+- **My first design was wrong.** The first version of the feedback loop recommended automating invoices
+  that were over their PO, because analysts rarely overrode the agent on them. But that only shows the
+  agent *labels* them correctly. It doesn't show that software should be allowed to pay more than the PO.
+  Some categories now stay with a person however good the numbers look.
   ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
 
 **What I chose not to build**
 
-- **One model call for the whole invoice.** Quicker to prototype, but non-deterministic in exactly
-  the steps an auditor asks about. ([D-03](docs/decision-log.md#d-03-llm-used-selectively-not-end-to-end))
-- **An agent that applies its own recommendations.** It recommends; a manager decides, with the
-  sandbox showing the cost. ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
-- **"Conditional" autonomy for quantity and tax exceptions**, which the data spec allowed and which
-  would lift auto-resolution from 32.5% to 55%. The only action available would pay the wrong amount.
+- **A single model call for the whole invoice.** It would have been quicker to prototype, but the steps
+  an auditor asks about would no longer give the same answer every time.
+  ([D-03](docs/decision-log.md#d-03-llm-used-selectively-not-end-to-end))
+- **An agent that applies its own recommendations.** It suggests a change and shows the cost in the
+  sandbox. A manager decides. ([D-16](docs/decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself))
+- **"Conditional" autonomy for quantity and tax exceptions.** The data spec allowed it and it would have
+  raised auto-resolution from 32.5% to 55%, but the only thing the agent could do was pay the wrong amount.
   ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
-- **ERP connectors, multi-currency and authentication.** Real work for a product, but none of it
-  would test whether the agent's judgement can be trusted, which is what this prototype is for.
-
-Full log, including the ones still open: [docs/decision-log.md](docs/decision-log.md). To see the
-mechanism rather than read about it: [one invoice, end to end](docs/walkthrough.md).
+- **ERP connectors, multi-currency and logins.** A real product would need them, but they wouldn't help
+  test whether the agent's judgement can be trusted, which is the point of this prototype.
+The [decision log](docs/decision-log.md) has the rest, including questions still open. There is also a
+[walkthrough of one invoice from start to finish](docs/walkthrough.md).
 
 ## Evaluation results
 
-Two kinds of run. The first covers all 500 synthetic invoices with the rules only. The second is a
-small live pilot that actually reads invoice documents with a model.
+I ran two kinds of test. One runs all 500 synthetic invoices using only the rules. The other is a small
+live pilot in which a model reads the invoice documents.
 
 | | Rules only, 500 invoices | Live pilot, 27 invoices |
 |---|---|---|
@@ -216,70 +208,66 @@ small live pilot that actually reads invoice documents with a model.
 | Median latency | — | 23.8 s (target < 30 s) |
 | Cost per invoice | — | £0 (free tier) |
 
-**Robustness.** With deliberate misreads injected into up to 100% of invoices, at the high
-confidence an overconfident model would report, **369 of 369 misreads that could change a payment
-were caught** by the arithmetic checks or the three-way match. None was auto-approved.
+**Robustness.** I deliberately introduced reading errors into up to 100% of invoices, reported with the
+high confidence an overconfident model would give. The arithmetic checks and three-way match caught
+**all 369 errors that could have changed a payment**, and none of those invoices was auto-approved.
 
-**How to read these numbers.** The synthetic data was generated from the same rules the agent
-applies, so rule-based steps score near 100% by construction — it is a regression baseline and a
-safety test, not a production accuracy estimate. The live pilot ran on **Gemini 3 Flash**, not on
-the model this product would ship with, because it was free.
+**How to read these numbers.** The synthetic data was generated from the same rules the agent applies, so
+the rule-based steps were bound to score close to 100%. Treat it as a regression and safety test, not an
+estimate of accuracy in production. The live pilot used **Gemini 3 Flash** because it was free, which is
+not the model the product would ship with.
 
-A perfect score on 27 invoices is a small sample, not a claim about production accuracy — and the
-sittings that got there are more informative than the final number. The free tier allows 20 requests
-per model per day, so the pilot was built over four sittings, each replaying the last one's recorded
-responses. Along the way the quota cut off invoices mid-run and an overloaded model returned 503s.
-Every time, the agent escalated the affected invoice for manual entry instead of guessing at it —
-which is the behaviour that matters, and it was observed against a real API rather than a stub.
+27 invoices is a small sample. The free tier allows 20 requests per model per day, so the pilot took four
+sittings, each reusing the responses recorded before. Some invoices hit the quota partway through and an
+overloaded model returned 503 errors. Each time the agent sent the invoice to manual entry and didn't
+guess. That was with a real API, not a test stub.
 
-Latency comes from the one sitting whose calls ran without throttling (five invoices), and
-auto-resolution rate at this sample size is too noisy to report against the 40–60% target.
+The latency figure comes from the one sitting that wasn't throttled (five invoices). The sample is too
+small to report an auto-resolution rate against the 40–60% target.
 
 Full results, including what each run does not show:
 [eval/results/SUMMARY.md](eval/results/SUMMARY.md).
 
 ## Limitations and risks
 
-- **No real invoice has been through this system.** Every number above comes from synthetic data.
-- **Extraction is the weakest link** and the least tested: 27 invoices on one model.
-- **Confidence scores are not yet calibrated.** The mechanism is built and measured (14.5% error
-  as-is, 0.4% when fitted), but fitting it needs a live run over the full set, so the green/amber
-  bands currently understate certainty.
+- **No real invoice has been through this system.** All the numbers above come from synthetic data.
+- **Reading documents is the weakest and least tested part:** 27 invoices on one model.
+- **Confidence scores aren't calibrated yet.** The method is built and tested (error is 14.5% as it stands
+  and 0.4% when fitted), but fitting it needs a live run on the full set. Until then the green and amber
+  bands understate how sure the agent should be.
   ([D-04](docs/decision-log.md#d-04-confidence-scores-are-calibrated-not-raw-model-probabilities))
-- **Auto-resolution cannot reach its target** with the actions the agent has. Reaching it needs two
-  new ones (D-18), which are on the [roadmap](docs/roadmap.md).
-- **The feedback loop advises rather than adapts**: override rates drive recommendations about where
-  autonomy belongs, but a person applies them and nothing is learned automatically.
-- **Adversarial invoices are out of scope**, as are multi-currency and non-standard VAT.
-- Batches live in memory; there is no authentication or access control.
+- **It can't reach the auto-resolution target** with its current actions. It needs two new ones (D-18),
+  which are on the [roadmap](docs/roadmap.md).
+- **It doesn't learn on its own.** Override rates produce recommendations, and a person applies them.
+- **Fraudulent invoices designed to fool it are out of scope**, as are multiple currencies and
+  non-standard VAT.
+- Batches are held in memory, and there is no login or access control.
 
-Honest summary: [docs/model-card.md](docs/model-card.md) · how it fails:
+See also the [model card](docs/model-card.md) and [how it fails](docs/failure-taxonomy.md).
 [docs/failure-taxonomy.md](docs/failure-taxonomy.md).
 
 ## What I would do next
 
-1. **Run the full live evaluation** on the shipping model, fit the calibration table on its errors,
-   and re-check the confidence bands. Everything marked "not measured" above depends on this.
-2. **Build the action that returns a tax error to the supplier** (D-18), the first step past the
-   32.5% ceiling, and settle whether extraction confidence should keep suppressing auto-approvals
-   when the arithmetic checks already catch misreads (D-11).
-3. **Let the loop adapt, not just advise.** Per-category autonomy recommendations are built; what is
-   missing is anything learned automatically, such as per-supplier tolerances inferred from
-   "contractual adjustment" overrides.
-4. **A shadow-mode pilot on real invoices.** Shadow mode is built; what it needs now is a customer's
-   own invoices and analysts, and a few weeks of agreement data before any autonomy is switched on.
-5. **ERP integration** to replace batch upload, then supplier self-service for the exceptions that
-   are really the supplier's to fix.
+1. **Run the full live evaluation** on the model it would ship with, calibrate the confidence scores on
+   its mistakes and check the bands again. Everything marked "not measured" above depends on this.
+2. **Build the action that sends a tax error back to the supplier** (D-18), the first way past 32.5%.
+   I also need to decide whether low reading confidence should still block auto-approval when the
+   arithmetic checks already catch errors (D-11).
+3. **Let it learn some things itself.** It already recommends autonomy levels by category. It doesn't yet
+   learn anything, such as a supplier's usual tolerance from "contractual adjustment" overrides.
+4. **Run a shadow-mode pilot on real invoices.** Shadow mode is built. It needs a customer's invoices and
+   analysts, and a few weeks of data, before anything is automated.
+5. **Connect to an ERP** to replace batch upload, then let suppliers fix the errors that are theirs.
 
 ## How changes are made
 
-Each change starts from a [brief](docs/briefs/) written to work for an engineer and an AI agent
-alike: the problem and its evidence, a hypothesis, scope, what to leave alone, acceptance criteria
-and edge cases. Acceptance criteria become [test scenarios per user story](docs/acceptance/test-scenarios.md),
-and a change ships only when the tests, both evaluation gates and the frontend build pass — CI
-enforces all four. [CLAUDE.md](CLAUDE.md) gives a coding agent the invariants it must not break and
-the moments it should stop and ask. Every bug found so far is in the [defect log](docs/acceptance/defect-log.md),
-with how it was found and how the fix was retested.
+Each change starts with a short [brief](docs/briefs/) that an engineer or an AI agent can work from: the
+problem and evidence, a hypothesis, scope, what to leave alone, acceptance criteria and edge cases. The
+criteria become [test scenarios for each user story](docs/acceptance/test-scenarios.md). A change only
+ships when the tests, both evaluation gates and the frontend build pass, and CI checks all four.
+[CLAUDE.md](CLAUDE.md) tells a coding agent which rules it must not break and when to stop and ask.
+Every bug found so far is in the [defect log](docs/acceptance/defect-log.md), with how it was found and
+retested.
 
 ## Try it
 

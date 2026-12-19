@@ -60,6 +60,8 @@ UNRESOLVED = {
 E02_ADVICE = {
     "currency": ("The invoice and the purchase order are in different currencies.",
                  "Confirm the agreed currency with {approver} (PO approver), and request a corrected invoice if it is wrong."),
+    "po_value": ("The purchase order has no value, so there is nothing to check the amount against.",
+                 "Ask {approver} (PO approver) to confirm the agreed amount and update the PO."),
     "line_arithmetic": ("The invoice's own lines and totals disagree, so I cannot tell which amount is right.",
                         "Return it to the supplier for an invoice whose lines add up."),
     "billed_to_date": ("This purchase order would be billed for more than its total.",

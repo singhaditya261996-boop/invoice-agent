@@ -14,6 +14,7 @@ by hand in the UI.
 |---|---|---|---|---|
 | 1.1 | Every invoice submitted gets an outcome; none is dropped | 500 invoices with POs and receipts in, 500 outcomes and 200 exceptions out | `test_demo_batch_processes_everything`, `test_dashboard_metrics` | Pass |
 | | | A batch submitted as JSON is processed | `test_create_batch_from_json` | Pass |
+| | | An invoice that stops the checks still reaches the queue and the audit; a PO with no value escalates | `test_an_invoice_that_cannot_be_processed_is_escalated_not_lost`, `test_a_po_with_no_value_escalates_instead_of_crashing` | **Failed, then passed** — [DEF-24](defect-log.md#def-24) |
 | 1.2 | Malformed input is refused with a reason, not processed | Invoice given both or neither of structured data and a document | `test_invoice_input_needs_exactly_one_form` | Pass |
 | | | Structured invoice with missing fields | `test_invalid_structured_invoice_is_not_processed` | Pass |
 | | | Structured invoice whose lines do not add up is escalated | `test_structured_invoices_whose_lines_do_not_add_up_are_not_approved` | **Failed, then passed** — [DEF-20](defect-log.md#def-20). This row used to cite the test above, which never checked it |
@@ -81,6 +82,7 @@ by hand in the UI.
 | | | Every invoice misread | `test_simulated_misreads_never_lead_to_unsafe_approval` | Pass |
 | | | Half the invoices misread | Gate 2 | Pass (186 of 186 caught) |
 | | | Cases the synthetic data cannot contain: repeat billing, goods missing from the receipt, another currency, a reformatted invoice number | `test_a_po_is_not_approved_again_once_it_has_been_billed`, `test_one_penny_does_not_hide_a_second_full_bill`, `test_goods_missing_from_the_receipt_count_as_not_received`, `test_a_different_currency_is_never_approved`, `test_invoice_number_formatting_does_not_hide_a_duplicate` | **Failed, then passed** — [DEF-17](defect-log.md#def-17) to [DEF-21](defect-log.md#def-21) |
+| | | A delivery note that mentions rejected goods, read by the model as fine | `test_the_model_cannot_clear_a_warning_in_a_delivery_note` | **Failed, then passed** — [DEF-25](defect-log.md#def-25) |
 | 6.2 | The model cannot widen its own authority | Model picks the root cause; rules pick the action | `test_overlapping_discrepancies_use_llm_but_rules_decide_action` | Pass |
 | | | Model names a cause the checks did not find | `test_llm_root_cause_outside_findings_is_ignored` | Pass |
 | 6.3 | Model failures fall back to rules; transient errors are retried first | Refusal, failure, retry, no model | `test_claude_llm_refusal_falls_back`, `test_gemini_failure_falls_back_to_rules`, `test_gemini_retries_transient_errors_then_succeeds`, `test_document_without_llm_escalates_for_manual_entry` | Pass |
@@ -216,3 +218,17 @@ could not contain several obvious cases. Row 1.2 also cited a test that did not 
 
 **Not fixed here.** Duplicates across batches, a PO with a zero total, and ordinary invoices that
 escalate with the wrong reason. See the [failure taxonomy](../failure-taxonomy.md#known-weaknesses-not-yet-mitigated).
+
+## Sign-off — crashes and delivery notes, 19 December 2026
+
+Checks run with Claude Code, for review by the repo owner in the pull request.
+
+| Check | Result |
+|---|---|
+| `pytest` | 139 passed |
+| Gate 1, Gate 2 and every invoice misread | Unchanged: 0 false approvals; 186 of 186 and 369 of 369 caught |
+| Hosted demo | All 27 recorded results and 48 policy scenarios identical to before |
+| Frontend type-check and both builds | Pass |
+
+**Found while fixing.** Once failed invoices appeared in the results, the policy sandbox re-ran them and
+failed for the whole batch. It now handles them the same way as the batch does.

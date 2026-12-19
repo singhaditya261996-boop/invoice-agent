@@ -61,18 +61,23 @@ class NotesReading:
     units: int | None
     explanation: str
     used_llm: bool
+    disputed: bool = False  # the model saw no shortfall, but the wording suggests one
 
 
 def read_gr_notes(notes: str, llm: LLM | None) -> NotesReading | None:
+    """D-20: the model can add a warning the keywords miss, but cannot clear one they raise."""
     if not notes.strip():
         return None
+    shortfall = bool(_SHORTFALL_WORDS.search(notes))
+    units = _UNITS.search(notes)
+    stated = int(units.group(1)) if units and shortfall else None
     if llm:
         data = llm.json("gr_notes", GR_NOTES_SYSTEM, f"Goods receipt note:\n{notes}", GR_NOTES_SCHEMA)
         if data is not None:
+            if shortfall and not data["indicates_shortfall"]:
+                return NotesReading(True, stated, data["explanation"], True, disputed=True)
             return NotesReading(data["indicates_shortfall"], data["units_not_received"], data["explanation"], True)
-    shortfall = bool(_SHORTFALL_WORDS.search(notes))
-    units = _UNITS.search(notes)
-    return NotesReading(shortfall, int(units.group(1)) if units and shortfall else None,
+    return NotesReading(shortfall, stated,
                         "keyword match" if shortfall else "no shortfall language", False)
 
 
@@ -206,6 +211,13 @@ def _check_amount(invoice: Invoice, po, settings: Settings, checked: list[str]) 
     if delta == 0:
         checked.append(f"Subtotal {gbp(invoice.subtotal)} equals PO total")
         return []
+    if po.total_amount == 0:  # e.g. a blanket order raised without an amount
+        return [Discrepancy(
+            check="po_value", field="subtotal", invoice_value=str(invoice.subtotal), reference_value="0",
+            detail=f"{po.po_number} has a total of {gbp(po.total_amount)}, so there is no agreed amount to check "
+                   f"{gbp(invoice.subtotal)} against",
+            suggested_code=EC.E02, confidence=0.97,
+        )]
     pct = delta / po.total_amount
     within = abs(delta) <= limit
     return [Discrepancy(
@@ -265,16 +277,20 @@ def _check_quantities(invoice: Invoice, po, gr: GoodsReceipt | None, llm: LLM | 
     if gr and gr.notes.strip():
         reading = read_gr_notes(gr.notes, llm)
         how = "the AI model" if reading.used_llm else "keyword rules"
-        checked.append(f"GR notes {gr.notes!r} read by {how}: "
-                       f"{'shortfall reported' if reading.indicates_shortfall else 'no shortfall'}")
+        outcome = ("no shortfall, although the wording suggests one" if reading.disputed
+                   else "shortfall reported" if reading.indicates_shortfall else "no shortfall")
+        checked.append(f"GR notes {gr.notes!r} read by {how}: {outcome}")
         if reading.indicates_shortfall and not short_lines:
             # Failure taxonomy: notes and structured data conflict -> escalate, do not guess
             units = f"{reading.units} units" if reading.units else "units"
+            detail = (f"Goods receipt notes may report a shortfall ({gr.notes!r}): the AI model read them as a full "
+                      "delivery, but the wording suggests otherwise") if reading.disputed else (
+                f"Goods receipt notes report {units} not accepted ({gr.notes!r}), "
+                "but the structured GR quantities show full receipt")
             found.append(Discrepancy(
                 check="gr_notes", field="goods_receipt.notes", invoice_value=gr.notes,
-                detail=(f"Goods receipt notes report {units} not accepted ({gr.notes!r}), "
-                        "but the structured GR quantities show full receipt"),
-                suggested_code=EC.E03, confidence=0.85 if reading.used_llm else 0.75,
+                detail=detail,
+                suggested_code=EC.E03, confidence=0.85 if reading.used_llm and not reading.disputed else 0.75,
             ))
     return found
 

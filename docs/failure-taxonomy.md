@@ -15,7 +15,7 @@ but has not been exercised end to end · **Open** — accepted risk for the MVP.
 | False auto-approval | Critical | Low | An invoice that should have been escalated is approved | Conservative autonomy boundary (D-01); 95% threshold (D-06); rules applied after the model's answer, never by it | **Partly tested** — 0 false approvals on synthetic data, including 100% misread. An audit then found six kinds outside it; fixed and tested in `tests/test_payment_safety.py`. Others may remain |
 | Duplicate false positive | Medium | Medium | A legitimate monthly retainer flagged as a duplicate | Duplicate evidence is weighted: a different PO lowers confidence below the auto-reject bar, so it escalates rather than rejects | **Tested** — the 10 `recurring_similar_invoice` invoices |
 | Confidence miscalibration | Medium | Medium | "90% confident" is right only 70% of the time | Calibration measured every run; isotonic map fitted from results (D-04) | **Partly tested** — mechanism verified (0.4% cross-fitted); the real fit needs the live run |
-| GR notes misinterpretation | Medium | Medium | "returned 5 units" misread, wrong quantity validated | Notes are cross-checked against structured GR quantities; a conflict escalates rather than resolving | **Tested** with rule-based reading (the 5 `gr_notes_only` invoices); model reading untested |
+| GR notes misinterpretation | Medium | Medium | "returned 5 units" misread, wrong quantity validated | Notes are cross-checked against structured GR quantities; a conflict escalates rather than resolving. The model can add a warning but not clear one the keywords raise ([D-20](decision-log.md#d-20-the-model-can-raise-a-delivery-warning-but-not-clear-one)) | **Tested** with rule-based reading (the 5 `gr_notes_only` invoices); model reading untested |
 | Scope creep | Low | Low | The agent resolves an exception type it is not authorised to resolve | Autonomy rules run after classification; the model chooses only among findings that exist | **Tested** — `test_overlapping_discrepancies_use_llm_but_rules_decide_action`, `test_llm_root_cause_outside_findings_is_ignored` |
 | Adversarial invoice | High | Low | An invoice crafted to exploit extraction or matching | Out of scope for the MVP | **Open** — stated as a limitation |
 
@@ -40,6 +40,8 @@ The evaluation missed these because the generator and the agent share the same a
 | **Wrong currency paid** | Critical | Currency was stored and never compared | A different currency escalates | **Tested** |
 | **Inconsistent invoice paid** | High | Line arithmetic was only checked on documents, not structured input | Checked on every invoice | **Tested** |
 | **Reformatted duplicate paid** | Critical | `INV-001` and `INV001` were different numbers | Formatting is ignored; a match escalates | **Tested** |
+| **A delivery warning cleared by the model** | High | The model's "no shortfall" replaced the keyword rule | It can add a warning, not clear one | **Tested** |
+| **An invoice that crashed, then vanished** | High | A PO with a zero total stopped the checks, and failed invoices were left out of the queue and the audit | Zero totals escalate; any other error escalates too, and appears in both | **Tested** |
 | **Shadow mode switched off by a request** | High | The request overrode the server's setting | A request can turn it on, never off | **Tested** |
 
 ## Known weaknesses not yet mitigated
@@ -48,10 +50,9 @@ The evaluation missed these because the generator and the agent share the same a
   two batches is approved twice. Fixing it needs stored history (D-14).
 - **Compensating line prices.** If unit prices differ from the PO but the total is the same, the invoice
   is approved. The amount paid is right; the prices are not reported.
-- **A wrong reading of a delivery note.** The model's "no shortfall" replaces the keyword rule, so a
-  wrong reading can remove a genuine warning.
-- **A PO with a zero total** crashes that invoice, which is then missing from the results and the audit
-  export.
+- **A delivery note that reports a shortfall without any of the usual words.** "Only got ten of the
+  twelve" raises no keyword warning, so it depends on the model reading it correctly, and is missed when
+  there is no model.
 
 - **Supplier identity across a misread name.** Duplicate checks on unverified invoices match
   supplier names fuzzily (≥ 90% similarity). A badly misread supplier name plus a changed invoice

@@ -251,3 +251,69 @@ def test_vat_rounding_allowance_is_five_pence(pence, code):
 def test_two_equally_good_pos_are_never_chosen_between():
     r, = process(invoice(ref=None), pos=[po(), po(number="PO-2026-000002")])
     assert r.match.matched_po is None and len(r.match.candidates) == 2
+
+
+# DEF-24 -------------------------------------------------------------------------------------------
+
+
+def test_a_po_with_no_value_escalates_instead_of_crashing():
+    empty = po(lines=())
+    r, = process(invoice(), pos=[empty])
+    assert outcome(r) == (EC.E02, Action.ESCALATE)
+    assert "no agreed amount" in r.brief.summary and "update the PO" in r.brief.recommended_action
+
+
+def test_a_zero_value_invoice_without_a_po_does_not_crash():
+    nothing = invoice(lines=(), ref=None)
+    r, = process(nothing, pos=[po(lines=())])
+    assert r.classification.action == Action.ESCALATE
+
+
+def test_an_invoice_that_cannot_be_processed_is_escalated_not_lost(tmp_path):
+    """Any unexpected error. This date breaks the duplicate window; the case matters less than the outcome."""
+    client = TestClient(create_app(Settings(mode=RunMode.OFFLINE, review_log_path=tmp_path / "reviews.jsonl")))
+    body = {"purchase_orders": [po().model_dump(mode="json")], "goods_receipts": [receipt().model_dump(mode="json")],
+            "invoices": [{"doc_id": "BAD", "invoice": invoice(on=date.min).model_dump(mode="json")},
+                         {"doc_id": "RESENT", "invoice": invoice().model_dump(mode="json")}]}
+    bid = client.post("/batches", json=body).json()["id"]
+    summary = client.get(f"/batches/{bid}").json()
+    assert (summary["processed"], summary["failed"], summary["pending_review"]) == (2, 1, 2)
+
+    bad = client.get(f"/batches/{bid}/results/BAD").json()["result"]
+    assert bad["classification"]["action"] == "escalate" and "OverflowError" in bad["brief"]["what_i_found"][0]
+    assert "BAD" in client.get(f"/batches/{bid}/audit", params={"format": "csv"}).text
+    for view in ("dashboard", "feedback"):
+        assert client.get(f"/batches/{bid}/{view}").status_code == 200
+    sandbox = client.post(f"/batches/{bid}/simulate", json={"auto_approve_confidence": 0.85})
+    assert sandbox.status_code == 200 and sandbox.json()["changed"] == []
+    # It was still received, so the corrected copy is held rather than approved (D-09).
+    resent = client.get(f"/batches/{bid}/results/RESENT").json()["result"]["classification"]
+    assert (resent["code"], resent["action"]) == ("E04", "escalate")
+
+
+# DEF-25 -------------------------------------------------------------------------------------------
+
+
+def _with_note(note, **reading):
+    class Reads:
+        calls = []
+
+        def json(self, task, system, content, schema):
+            return reading if task == "gr_notes" else None
+    return process(invoice(), receipts=[receipt().model_copy(update={"notes": note})], llm=Reads())[0]
+
+
+def test_the_model_cannot_clear_a_warning_in_a_delivery_note():
+    r = _with_note("12 units rejected", indicates_shortfall=False, units_not_received=None, explanation="fine")
+    assert outcome(r) == (EC.E03, Action.ESCALATE)
+    assert any("12 units rejected" in f and "AI model" in f for f in r.brief.what_i_found)
+
+
+def test_the_model_can_still_add_a_warning_the_keywords_miss():
+    r = _with_note("Only got ten of the twelve", indicates_shortfall=True, units_not_received=2, explanation="two short")
+    assert outcome(r) == (EC.E03, Action.ESCALATE)
+
+
+def test_a_note_both_agree_is_fine_is_approved():
+    r = _with_note("Delivered in full", indicates_shortfall=False, units_not_received=None, explanation="fine")
+    assert outcome(r) == (EC.CLEAN, Action.AUTO_APPROVE)

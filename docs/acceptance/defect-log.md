@@ -32,6 +32,8 @@ found during that build are listed against the commit that contains the fix.
 | [DEF-21](#def-21) | Critical | A reformatted invoice number hid a duplicate | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
 | [DEF-22](#def-22) | High | A request could switch off the server's shadow mode | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
 | [DEF-23](#def-23) | Medium | A brief could quote a figure the model invented | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-24](#def-24) | High | An invoice that crashed disappeared from the queue and the audit | Audit by a separate AI agent, 18 Dec | PR #5 | Pass |
+| [DEF-25](#def-25) | High | The model could clear a genuine delivery warning | Audit by a separate AI agent, 18 Dec | PR #5 | Pass |
 
 Severity: **Critical** — money paid wrongly · **High** — wrong outcome or crash, or advice that would
 lead to one · **Medium** — misleading data or lost work · **Low** — cosmetic or test-data only.
@@ -325,3 +327,32 @@ audit run by a separate AI agent, using cases the synthetic data cannot contain.
 - **Fix.** A narrative quoting any number that is not in the facts is discarded for the template.
 - **Retest.** `test_a_brief_quoting_a_number_that_is_not_in_the_facts_is_discarded`,
   `test_a_brief_that_only_quotes_the_facts_is_kept`. All 23 recorded briefs are still accepted.
+
+### DEF-24
+
+**An invoice that crashed disappeared from the queue and the audit.** High.
+
+- **Steps.** Send an invoice against a PO with a total of £0.00, such as a blanket order.
+- **Expected.** It goes to a person.
+- **Actual.** The checks stopped on a division by zero. The batch said "complete, 1 failed", but the
+  invoice was in neither the review queue nor the audit export. A later copy could not be matched to it.
+- **Fix.** A PO with no value escalates with its own advice. Any other unexpected error also escalates,
+  appears in the queue and the audit, and is kept for duplicate checks. Evaluation runs still stop on an
+  error, so bugs are not hidden there.
+- **Retest.** `test_a_po_with_no_value_escalates_instead_of_crashing`,
+  `test_a_zero_value_invoice_without_a_po_does_not_crash`,
+  `test_an_invoice_that_cannot_be_processed_is_escalated_not_lost`.
+
+### DEF-25
+
+**The model could clear a genuine delivery warning.** High.
+
+- **Steps.** A receipt showing full quantities, with the note "12 units rejected". The model replies that
+  there is no shortfall.
+- **Expected.** Escalated, because the note and the quantities disagree.
+- **Actual.** Auto-approved at 100%. The model's answer replaced the keyword rule.
+- **Fix.** The model can add a warning but not clear one
+  ([D-20](../decision-log.md#d-20-the-model-can-raise-a-delivery-warning-but-not-clear-one)).
+- **Retest.** `test_the_model_cannot_clear_a_warning_in_a_delivery_note`,
+  `test_the_model_can_still_add_a_warning_the_keywords_miss`,
+  `test_gr_notes_model_cannot_clear_a_keyword_warning`.

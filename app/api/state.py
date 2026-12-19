@@ -62,17 +62,15 @@ class Batch:
             self._process(doc_id, source)
         self.status = BatchStatus.COMPLETE
 
-    def add(self, doc_id: str, source: Source) -> InvoiceResult | None:
+    def add(self, doc_id: str, source: Source) -> InvoiceResult:
         self.sources[doc_id] = source
         return self._process(doc_id, source)
 
-    def _process(self, doc_id: str, source: Source) -> InvoiceResult | None:
+    def _process(self, doc_id: str, source: Source) -> InvoiceResult:
         with self.lock:
-            try:
-                result = self.agent.process(source.content, doc_id)
-            except Exception as e:  # one bad invoice must not stop the batch
-                self.errors[doc_id] = f"{type(e).__name__}: {e}"
-                return None
+            result, error = self.agent.process_or_escalate(source.content, doc_id)
+            if error is not None:
+                self.errors[doc_id] = f"{type(error).__name__}: {error}"
             self.results[doc_id] = result
             return result
 

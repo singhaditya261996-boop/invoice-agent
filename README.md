@@ -24,7 +24,7 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
    explains why the agent can't give itself more authority, including the time the evidence pointed
    towards automating the wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md) list twenty-three defects so far. Most were found by
+   and the [defect log](docs/acceptance/defect-log.md) list twenty-five defects so far. Most were found by
    the evaluation or a live run, not by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·

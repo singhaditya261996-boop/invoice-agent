@@ -354,3 +354,20 @@ The evaluation could not show this, because D-07 gives every PO exactly one invo
 **What this is not.** Part-billing support. A first part-bill still escalates because it doesn't match the
 whole PO. Handling that properly means matching against what is left on the PO, line by line. The running
 total also covers one batch only, because nothing is stored between batches (D-14).
+
+## D-20: The model can raise a delivery warning, but not clear one
+
+**Decision.** Delivery notes are read by both the keyword rule and the model. If either sees a shortfall,
+the invoice goes to a person. When they disagree, the brief says so.
+
+**Evidence.** With the note "12 units rejected" and a model that answered "no shortfall", the invoice was
+approved at 100% ([DEF-25](acceptance/defect-log.md#def-25)). The model never touched the autonomy rules.
+It removed the finding before they ran, which had the same effect.
+
+**Rationale.** D-03 gives the model language, not authority. Deciding that a warning can be ignored is
+authority.
+
+**Cost.** Until now the model's best use here was clearing false alarms such as "nothing missing". Those
+notes now go to a person, with or without a model. That is the trade D-06 already makes: a review costs
+minutes, and paying for rejected goods costs money. None of the 284 notes in the synthetic data is
+affected, so the size of that cost on real notes is unknown.

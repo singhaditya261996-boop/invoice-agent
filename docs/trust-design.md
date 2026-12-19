@@ -44,8 +44,10 @@ not weakness; it is calibration.
 
 *As built.* The agent speaks in the first person and names its method and score: "Matched to
 PO-2026-801319 by supplier, amount and line items (match score 1.00); the invoice did not quote a
-valid PO reference." Every figure in a brief comes from a deterministic check — the model is only
-allowed to write the narrative sentences, never the numbers.
+valid PO reference." The factual sections are filled from deterministic checks. The model writes three
+narrative sentences, and if they quote any number that is not in the facts it was given, they are
+discarded for the template wording (DEF-23). It can still word things badly; it cannot introduce a
+figure.
 
 ### Degrade gracefully
 

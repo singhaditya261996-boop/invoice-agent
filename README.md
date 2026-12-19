@@ -24,7 +24,7 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
    explains why the agent can't give itself more authority, including the time the evidence pointed
    towards automating the wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md) list sixteen defects so far. Most were found by
+   and the [defect log](docs/acceptance/defect-log.md) list twenty-three defects so far. Most were found by
    the evaluation or a live run, not by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
@@ -126,7 +126,7 @@ The rest is ordinary code:
 | Read "Box 3 damaged, returned 5 units" | **Yes** | Free text needs language understanding |
 | Classify one clear discrepancy | No | A direct mapping from finding to category |
 | Choose between several discrepancies | **Yes** | Which one is the root cause takes judgement |
-| Produce the brief's figures | No | Every number traces to a check |
+| Produce the brief's figures | No | Every number traces to a check, and an explanation quoting any other number is discarded |
 | Write the brief's explanation | **Yes** | Explaining a finding to a person |
 
 Two rules apply throughout. **The model can't give itself more authority.** The autonomy rules run after
@@ -212,6 +212,12 @@ live pilot in which a model reads the invoice documents.
 high confidence an overconfident model would give. The arithmetic checks and three-way match caught
 **all 369 errors that could have changed a payment**, and none of those invoices was auto-approved.
 
+**What those numbers missed.** In December I had a separate AI agent audit the code, using cases the
+synthetic data never contains. InvoiceAgent approved one PO three times, goods missing from the receipt, a
+euro invoice against a sterling PO, and invoices whose lines didn't add up. These are fixed, with tests
+that don't rely on the generator ([DEF-17 to DEF-23](docs/acceptance/defect-log.md#def-17)). Zero wrong approvals on synthetic data was
+never proof that there were none.
+
 **How to read these numbers.** The synthetic data was generated from the same rules the agent applies, so
 the rule-based steps were bound to score close to 100%. Treat it as a regression and safety test, not an
 estimate of accuracy in production. The live pilot used **Gemini 3 Flash** because it was free, which is
@@ -239,12 +245,14 @@ Full results, including what each run does not show:
 - **It can't reach the auto-resolution target** with its current actions. It needs two new ones (D-18),
   which are on the [roadmap](docs/roadmap.md).
 - **It doesn't learn on its own.** Override rates produce recommendations, and a person applies them.
-- **Fraudulent invoices designed to fool it are out of scope**, as are multiple currencies and
-  non-standard VAT.
+- **Many ordinary invoices still go to a person, sometimes with the wrong reason:** part-bills, VAT other
+  than 20%, credit notes, delivery charges and PO numbers in other formats.
+- **Duplicates are only checked within a batch.** The same invoice in two batches isn't caught.
+- **Fraudulent invoices designed to fool it are out of scope.** Other currencies are escalated, not
+  converted.
 - Batches are held in memory, and there is no login or access control.
 
 See also the [model card](docs/model-card.md) and [how it fails](docs/failure-taxonomy.md).
-[docs/failure-taxonomy.md](docs/failure-taxonomy.md).
 
 ## What I would do next
 

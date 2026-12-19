@@ -41,12 +41,15 @@ all four.
 1. **The model never decides what the agent may do.** `apply_autonomy_rules()` runs after the
    model answers, and the model may only choose among findings the deterministic checks produced.
    Do not move an autonomy decision into a prompt.
-2. **No figure in a brief comes from the model.** Numbers are template-filled from checks; the model
-   writes only the narrative sentences.
+2. **No figure in a brief comes from the model.** The factual sections are template-filled from checks.
+   The model writes only the narrative sentences, and `reporter.py` discards them if they quote a
+   number that is not in the facts.
 3. **Every model step has a rule-based fallback.** A failed, refused or unavailable call degrades to
    rules and is recorded in the audit trail. It never raises to the user.
-4. **No false approvals.** Both CI gates assert zero. If a change makes either gate fail, the change
-   is wrong, not the gate.
+4. **No false approvals.** Both CI gates assert zero, and so does `tests/test_payment_safety.py` for
+   cases the synthetic data cannot contain. If a change makes either fail, the change is wrong. Passing
+   them is not proof: add hand-written cases there rather than relying on the generator, which shares
+   the agent's assumptions.
 5. **Thresholds live in `app/config.py` and nowhere else**, and each one names its decision.
 6. **The agent never widens its own autonomy.** The feedback loop recommends; a person applies.
 

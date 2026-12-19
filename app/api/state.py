@@ -94,7 +94,8 @@ class Registry:
     ) -> Batch:
         settings = self.settings.model_copy(update={
             "mode": mode or self.settings.mode,
-            "shadow_mode": self.settings.shadow_mode if shadow_mode is None else shadow_mode,
+            # A safety setting: a request may turn it on, but never off when the server has it on (D-17).
+            "shadow_mode": self.settings.shadow_mode or bool(shadow_mode),
         })
         batch_id = f"B-{uuid.uuid4().hex[:8]}"
         agent = InvoiceAgent(DataStore(purchase_orders, goods_receipts), settings, make_llm(settings))

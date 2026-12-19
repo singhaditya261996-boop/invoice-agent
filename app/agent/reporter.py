@@ -3,12 +3,14 @@
 The factual sections (what I found, what I checked, evidence) are always filled from a
 template, so every number shown to the analyst comes from deterministic checks. The LLM only
 writes the three narrative sections (summary, what I could not resolve, recommended action)
-from those facts. Without an LLM, template wording is used.
+from those facts, and a narrative that quotes any number not in them is discarded. Without an LLM,
+template wording is used.
 """
 
 from __future__ import annotations
 
 import json
+import re
 
 from app.agent.classifier import TAXONOMY
 from app.agent.llm import LLM
@@ -54,6 +56,26 @@ UNRESOLVED = {
 }
 
 
+# E02 covers several problems that need different advice from a plain price difference.
+E02_ADVICE = {
+    "currency": ("The invoice and the purchase order are in different currencies.",
+                 "Confirm the agreed currency with {approver} (PO approver), and request a corrected invoice if it is wrong."),
+    "line_arithmetic": ("The invoice's own lines and totals disagree, so I cannot tell which amount is right.",
+                        "Return it to the supplier for an invoice whose lines add up."),
+    "billed_to_date": ("This purchase order would be billed for more than its total.",
+                       "Compare with the earlier invoices on this PO, named above. Reject it if they cover the same goods, "
+                       "or ask {approver} (PO approver) to extend the PO if they do not."),
+}
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _numbers(text: str) -> set[str]:
+    """Every number in the text, ignoring thousands separators and trailing zeros."""
+    found = {n.replace(",", "") for n in _NUMBER.findall(text)}
+    return {n.rstrip("0").rstrip(".") if "." in n else n for n in found}
+
+
 def generate_escalation_brief(
     invoice: Invoice | None,
     extraction: ExtractionResult,
@@ -83,12 +105,14 @@ def generate_escalation_brief(
                  if d.check == "duplicate"]
 
     code = classification.code
+    # Lead with a finding behind the classification, not a lesser one that happened to be checked first.
+    lead = next((d.detail for d in validation.discrepancies if d.suggested_code == code), None) if validation else None
     brief = EscalationBrief(
         summary=f"Invoice {invoice.invoice_number} from {invoice.supplier_name}: "
-                + (found[0] if found else f"confidence {classification.confidence:.0%} below threshold"),
+                + (lead or f"confidence {classification.confidence:.0%} below threshold"),
         what_i_found=found or ["No discrepancies found."],
         what_i_checked=checked,
-        what_i_could_not_resolve=_unresolved(classification),
+        what_i_could_not_resolve=_unresolved(classification, validation),
         recommended_action=_recommendation(classification, invoice, match, validation),
         evidence=evidence,
     )
@@ -109,7 +133,9 @@ def generate_escalation_brief(
             "template_recommendation": brief.recommended_action,
         }
         data = llm.json("brief", BRIEF_SYSTEM, json.dumps(facts, indent=2), BRIEF_SCHEMA)
-        if data:
+        # Unescaped, because an escaped pound sign ends in digits that would join the amount.
+        known = _numbers(json.dumps(facts, ensure_ascii=False)) | _confidence_forms(classification)
+        if data and _numbers(" ".join(data.values())) <= known:
             brief = brief.model_copy(update=data)
     return brief
 
@@ -133,8 +159,20 @@ def _match_sentence(invoice: Invoice, match: MatchResult | None, settings: Setti
             f"and {settings.fuzzy_date_window_days} days of the invoice date")
 
 
-def _unresolved(classification: Classification) -> str:
+def _confidence_forms(classification: Classification) -> set[str]:
+    """Confidence is given to the model as 0.9312; quoting it as 93% or 93.12% is the same figure."""
+    return _numbers(f"{classification.confidence:.0%} {classification.confidence:.1%} {classification.confidence:.2%}")
+
+
+def _e02_advice(validation: ValidationResult | None) -> tuple[str, str] | None:
+    checks = {d.check for d in validation.discrepancies} if validation else set()
+    return next((advice for check, advice in E02_ADVICE.items() if check in checks), None)
+
+
+def _unresolved(classification: Classification, validation: ValidationResult | None) -> str:
     text = UNRESOLVED[classification.code]
+    if classification.code == EC.E02 and (advice := _e02_advice(validation)):
+        text = advice[0]
     if classification.code == EC.E04 and classification.action == Action.ESCALATE:
         text = "This looks like a duplicate, but the evidence is not strong enough to reject it automatically."
     return f"{text} Confidence {classification.confidence:.0%}."
@@ -147,6 +185,8 @@ def _recommendation(classification: Classification, invoice: Invoice, match: Mat
     gr = validation.goods_receipt if validation else None
     approver = po.approver if po else "the budget holder"
     receiver = gr.receiver if gr else "the receiving team"
+    if code == EC.E02 and (advice := _e02_advice(validation)):
+        return advice[1].format(approver=approver)
     if code == EC.E02:
         return f"Confirm the price change with {approver} (PO approver) or request a credit note for the difference."
     if code == EC.E03:

@@ -12,8 +12,9 @@ what I still haven't proved.
 - **Product:** an agent that matches each invoice to its purchase order and goods receipt, finds what is
   wrong, settles only the safest cases and passes the rest to an analyst with the evidence attached.
   [Try the demo](https://singhaditya261996-boop.github.io/invoice-agent/).
-- **Result:** no wrong approvals in any evaluation, even with reading errors added to every invoice, and a
-  third of exceptions settled without an analyst. I also made a set of decisions about how much an agent
+- **Result:** a third of exceptions settled without an analyst, and no wrong approvals on 500 synthetic
+  invoices, even with reading errors added to every one. A later audit used cases the synthetic data never
+  contained, found wrong approvals, and I fixed them (below). I also made a set of decisions about how much an agent
   should be allowed to do that I would be happy to defend to a finance controller.
 
 ## My role
@@ -32,7 +33,8 @@ and each one records the evidence that forced it.
    It needs 95% confidence to approve and 85% to reject a duplicate. Anything less goes to a person.
 3. **Being accurate doesn't give it authority** ([D-16](decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself)).
    The agent tracks how often analysts correct it and recommends changes to its limits, but never applies
-   them. It can never pay above a PO, or pay without one, however accurate it is.
+   them. However accurate it is, it doesn't approve an invoice with no PO, or one that takes a PO past its
+   total plus a small tolerance (1% or £50, whichever is smaller).
 4. **Shadow mode before autonomy** ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
    A customer can run the agent without letting it decide anything, and compare its suggestions with their
    own team's decisions on their own invoices.
@@ -66,6 +68,13 @@ than a PO allows.
 benchmarks put the average nearer 20% and the best teams nearer 10%, so the business case now uses 20% and
 tests both ends.
 
+**My evaluation had the same blind spots as my code.** Both assumed one invoice per PO, a complete goods
+receipt and pounds. In December I had a separate AI agent audit the code without those assumptions, and
+InvoiceAgent approved one £1,000 PO three times, goods that never arrived and a euro invoice against a
+sterling PO. All 101 tests were passing, and eight of the audit's 17 deliberate code changes broke
+nothing. The approvals are fixed, with tests that don't rely on the generator
+([DEF-17 to DEF-23](acceptance/defect-log.md#def-17)).
+
 **A live run found a problem that test stubs couldn't.** The client didn't retry when the model was
 overloaded, so three invoices went to manual entry that should have been read.
 
@@ -73,7 +82,8 @@ overloaded, so three invoices went to manual entry that should have been read.
 
 | | Result |
 |---|---|
-| Wrong approvals, across every evaluation run | **0** |
+| Wrong approvals on the synthetic data, in every evaluation run | **0** |
+| Kinds of wrong approval a later audit found outside that data | **6**, all fixed and tested |
 | Payment-affecting misreads caught, with misreads injected into every invoice | **369 of 369** |
 | Exceptions settled without an analyst | **32.5%** against a 40–60% target (on purpose, see above) |
 | Invoices decided without a human | 73% |

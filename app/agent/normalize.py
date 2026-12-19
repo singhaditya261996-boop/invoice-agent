@@ -33,6 +33,11 @@ def canonical_po_ref(ref: str | None) -> str | None:
     return ref.strip()
 
 
+def invoice_number_key(number: str) -> str:
+    """'INV-001', 'inv 001' and 'INV001' are the same number."""
+    return re.sub(r"[\W_]", "", number).upper()
+
+
 def supplier_key(name: str) -> str:
     """Formatting-insensitive supplier name: case, punctuation, '&', and legal suffixes ignored."""
     s = name.lower().replace("&", " and ")

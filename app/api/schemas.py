@@ -40,7 +40,7 @@ class InvoiceInput(BaseModel):
 class BatchCreate(BaseModel):
     name: str | None = None
     mode: RunMode | None = None  # defaults to the server's configured mode
-    shadow_mode: bool | None = None  # D-17; defaults to the server's setting
+    shadow_mode: bool | None = None  # D-17; can turn it on, not off
     purchase_orders: list[PurchaseOrder]
     goods_receipts: list[GoodsReceipt] = Field(default_factory=list)
     invoices: list[InvoiceInput] = Field(default_factory=list)
@@ -48,7 +48,7 @@ class BatchCreate(BaseModel):
 
 class DemoBatchCreate(BaseModel):
     mode: RunMode | None = None
-    shadow_mode: bool | None = None  # D-17; defaults to the server's setting
+    shadow_mode: bool | None = None  # D-17; can turn it on, not off
     input: Literal["structured", "documents"] = "structured"  # documents require an LLM (live or demo fixtures)
     limit: int | None = Field(default=None, ge=1)
 

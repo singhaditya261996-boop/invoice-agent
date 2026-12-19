@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from rapidfuzz import fuzz
 
-from app.agent.normalize import canonical_po_ref, description_key, money, supplier_key
+from app.agent.normalize import canonical_po_ref, description_key, invoice_number_key, money, supplier_key
 from app.models import GoodsReceipt, Invoice, InvoiceLineItem, POCandidate, PurchaseOrder
 
 # Composite fuzzy-match weights (Step 2). Amount and supplier dominate; line items break ties.
@@ -112,13 +112,14 @@ def check_duplicate(
     basis "amount": same supplier, same total, within the date window (the PRD rule).
     basis "po": same PO and same total on any date. A PO billed in full once should not be billed
     again for the same amount; this also survives a misread invoice date.
-    basis "invoice_number": same supplier and invoice number, any amount.
+    basis "invoice_number": same supplier and invoice number (ignoring formatting), any amount.
     basis "unverified": the prior awaits manual entry, so its fields may be misread; a similar supplier
     name plus any one of invoice number, PO reference, or amount-and-date is enough.
     Supplier identity uses the PO's supplier_id when both matched a PO, otherwise the
     formatting-insensitive supplier name.
     """
     name = supplier_key(supplier_name)
+    number = invoice_number_key(invoice_number or "")
     in_window = lambda d: date_range[0] <= d <= date_range[1]  # noqa: E731
     hits = []
     for prior in store.processed:
@@ -128,7 +129,7 @@ def check_duplicate(
             # Any field of an unverified prior may be misread, so any one strong link is enough to hold this
             # invoice for a human (never to auto-reject it).
             if fuzz.ratio(prior_name, name) >= 90 and (
-                    (invoice_number and p.invoice_number == invoice_number)
+                    (number and invoice_number_key(p.invoice_number) == number)
                     or (po_reference and (p.po_reference or "").strip() == po_reference.strip())
                     or (p.total_amount == amount and in_window(p.invoice_date))):
                 hits.append((prior, "unverified"))
@@ -140,9 +141,27 @@ def check_duplicate(
             hits.append((prior, "amount"))
         elif po_number and prior.po_number == po_number and p.total_amount == amount:
             hits.append((prior, "po"))
-        elif invoice_number and p.invoice_number == invoice_number:
+        elif number and invoice_number_key(p.invoice_number) == number:
             hits.append((prior, "invoice_number"))
     return hits
+
+
+def billed_to_date(store: DataStore, po_number: str) -> list[ProcessedInvoice]:
+    """Step 3: earlier invoices in this batch matched to the PO (D-19).
+
+    Includes ones that were escalated: the store does not know what an analyst later decided, and
+    counting a bill that was turned down costs a review, while missing one that was paid costs money.
+    """
+    return [p for p in store.processed if p.verified and p.po_number == po_number]
+
+
+def line_arithmetic_issues(invoice: Invoice) -> list[str]:
+    """Arithmetic an invoice must satisfy whatever its VAT: each line, and the lines against the subtotal."""
+    issues = [f"Line {i}: {l.quantity} x £{l.unit_price} != £{l.total}"
+              for i, l in enumerate(invoice.line_items, 1) if money(l.quantity * l.unit_price) != l.total]
+    if sum((l.total for l in invoice.line_items), Decimal(0)) != invoice.subtotal:
+        issues.append("Line totals do not sum to the subtotal")
+    return issues
 
 
 def recalculate_tax(line_items: list[InvoiceLineItem], vat_rate: Decimal) -> Decimal:

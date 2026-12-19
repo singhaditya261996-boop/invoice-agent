@@ -15,7 +15,8 @@ by hand in the UI.
 | 1.1 | Every invoice submitted gets an outcome; none is dropped | 500 invoices with POs and receipts in, 500 outcomes and 200 exceptions out | `test_demo_batch_processes_everything`, `test_dashboard_metrics` | Pass |
 | | | A batch submitted as JSON is processed | `test_create_batch_from_json` | Pass |
 | 1.2 | Malformed input is refused with a reason, not processed | Invoice given both or neither of structured data and a document | `test_invoice_input_needs_exactly_one_form` | Pass |
-| | | Structured invoice whose lines do not add up | `test_invalid_structured_invoice_is_not_processed` | Pass |
+| | | Structured invoice with missing fields | `test_invalid_structured_invoice_is_not_processed` | Pass |
+| | | Structured invoice whose lines do not add up is escalated | `test_structured_invoices_whose_lines_do_not_add_up_are_not_approved` | **Failed, then passed** — [DEF-20](defect-log.md#def-20). This row used to cite the test above, which never checked it |
 | | | Adding to a batch that is still processing | `test_cannot_add_to_a_batch_still_processing` | Pass |
 | 1.3 | Clean invoices and exceptions are told apart correctly | All 500 against ground truth | `test_offline_pipeline_matches_ground_truth`, Gate 1 | Pass (100%) |
 | 1.4 | The queue opens on what needs review, least confident first | API order and filters | `test_results_filtering_and_triage_order` | Pass |
@@ -29,6 +30,7 @@ by hand in the UI.
 | 2.1 | Every escalation has a brief: found, checked, unresolved, recommended action, evidence | Result detail via the API | `test_result_detail_and_evidence_links` | Pass |
 | | | E02 invoice DOC-0144 in the hosted demo shows all five sections and names the PO approver | Manual | Pass |
 | 2.2 | No figure in a brief comes from the model | Model writes the narrative; facts stay template-filled | `test_brief_narrative_from_llm_keeps_template_facts` | Pass |
+| | | A narrative quoting a number that is not in the facts is discarded | `test_a_brief_quoting_a_number_that_is_not_in_the_facts_is_discarded`, `test_a_brief_that_only_quotes_the_facts_is_kept` | **Failed, then passed** — [DEF-23](defect-log.md#def-23) |
 | 2.3 | Evidence links reach the source invoice, matched PO, goods receipt and competing POs | Links on a result resolve | `test_result_detail_and_evidence_links` | Pass |
 | 2.4 | An invoice that cannot be read reliably gets a manual-entry brief, not a guess | Misread amount | `test_misread_amount_triggers_manual_entry` | Pass |
 | | | Extracted but below the confidence bar | `test_low_confidence_extraction_escalates_without_classifying` | Pass |
@@ -78,6 +80,7 @@ by hand in the UI.
 | 6.1 | No invoice with a problem is approved automatically | All 500, rules only | `test_never_auto_approves_a_problem_invoice`, Gate 1 | Pass (0 false approvals) |
 | | | Every invoice misread | `test_simulated_misreads_never_lead_to_unsafe_approval` | Pass |
 | | | Half the invoices misread | Gate 2 | Pass (186 of 186 caught) |
+| | | Cases the synthetic data cannot contain: repeat billing, goods missing from the receipt, another currency, a reformatted invoice number | `test_a_po_is_not_approved_again_once_it_has_been_billed`, `test_one_penny_does_not_hide_a_second_full_bill`, `test_goods_missing_from_the_receipt_count_as_not_received`, `test_a_different_currency_is_never_approved`, `test_invoice_number_formatting_does_not_hide_a_duplicate` | **Failed, then passed** — [DEF-17](defect-log.md#def-17) to [DEF-21](defect-log.md#def-21) |
 | 6.2 | The model cannot widen its own authority | Model picks the root cause; rules pick the action | `test_overlapping_discrepancies_use_llm_but_rules_decide_action` | Pass |
 | | | Model names a cause the checks did not find | `test_llm_root_cause_outside_findings_is_ignored` | Pass |
 | 6.3 | Model failures fall back to rules; transient errors are retried first | Refusal, failure, retry, no model | `test_claude_llm_refusal_falls_back`, `test_gemini_failure_falls_back_to_rules`, `test_gemini_retries_transient_errors_then_succeeds`, `test_document_without_llm_escalates_for_manual_entry` | Pass |
@@ -97,6 +100,7 @@ analysts decide, and the two are compared before any autonomy is switched on.
 | | | All 500 invoices in shadow mode | `test_shadow_mode_over_the_full_dataset_proposes_the_expected_actions` | Pass |
 | S.3 | The agent's proposal and confidence are kept and labelled as a proposal, including in the audit trail | Proposals match what the same batch decides with shadow mode off | `test_shadow_proposals_match_what_the_agent_would_have_done` | Pass |
 | | | Invoice screen shows "The agent would have approved this" with its confidence | Manual | Pass |
+| | | A request can turn shadow mode on, but not off when the server has it on | `test_a_request_can_turn_shadow_mode_on_but_not_off` | **Failed, then passed** — [DEF-22](defect-log.md#def-22) |
 | 3a | Invoices that could not be read have no proposal | Documents with no model, in shadow mode | `test_unreadable_invoices_have_no_proposal_and_are_counted_separately` | Pass |
 | S.4 | An analyst decision is recorded as agreement or disagreement, and needs a reason code only if the classification changes (D-12, D-17) | Approve a proposed approval; reject one; reclassify one | `test_shadow_reviews_record_agreement_without_becoming_overrides` | Pass |
 | | | In the UI: no decision is pre-selected, and the saved review says whether it agreed | Manual | Pass |
@@ -192,3 +196,23 @@ sandbox, allowing tax errors names the five invoices (£14,199.04) and says that
 exactly as billed, with the bill being what is wrong. Both README screenshots were retaken.
 
 **Decision.** Accepted for merge.
+
+## Sign-off — payment safety, 19 December 2026
+
+Checks run with Claude Code, for review by the repo owner in the pull request.
+
+| Check | Result |
+|---|---|
+| `pytest` | 133 passed, 32 of them in the new `tests/test_payment_safety.py` |
+| Wrong approvals reproduced in the audit | All now escalate |
+| Deliberate code changes | The 8 that no test caught in the audit, and 5 that remove the new checks: all 13 caught |
+| Gate 1 and Gate 2 | Unchanged: all thresholds pass; 0 false approvals; 186 of 186 misreads caught |
+| Every invoice misread | Unchanged: 369 of 369 caught |
+| Hosted demo | All 27 recorded results and 48 policy scenarios identical to before |
+| Frontend type-check and both builds | Pass |
+
+**Correction to earlier sign-offs.** They reported "0 false approvals" without saying that the test data
+could not contain several obvious cases. Row 1.2 also cited a test that did not check what it claimed.
+
+**Not fixed here.** Duplicates across batches, a PO with a zero total, and ordinary invoices that
+escalate with the wrong reason. See the [failure taxonomy](../failure-taxonomy.md#known-weaknesses-not-yet-mitigated).

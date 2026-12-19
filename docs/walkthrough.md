@@ -113,8 +113,9 @@ rules run *after* classification and cannot be overridden by the model.
 > into the system.
 
 Every figure in that brief — 30, 23, the PO number, the GR number, the receiver's name — came from
-the deterministic checks and was handed to the model as facts. The model chose the wording. It is
-not permitted to produce the numbers, so it cannot invent one.
+the deterministic checks and was handed to the model as facts. The model chose the wording. Its text
+is then checked: if it quotes a number that is not in those facts, it is discarded and the template
+wording is used instead.
 
 The analyst gets this with the full check list, the evidence links, and a one-click decision. If
 they disagree, a reason code is required and recorded

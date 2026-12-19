@@ -237,8 +237,8 @@ function Comparison({ r, po, gr, onEvidence }: {
                     (not on PO)</span>}</td>
                   <Cell value={Number(l.quantity)} />
                   <Cell value={p ? Number(p.quantity) : "—"} mismatch={!!p && Number(p.quantity) !== Number(l.quantity)} />
-                  <Cell value={g ? Number(g.quantity_received) : "—"}
-                    mismatch={!!g && Number(g.quantity_received) < Number(l.quantity)} />
+                  <Cell value={g ? Number(g.quantity_received) : gr ? "not listed" : "—"}
+                    mismatch={!!gr && (!g || Number(g.quantity_received) < Number(l.quantity))} />
                   <Cell value={gbp(l.unit_price)} />
                   <Cell value={p ? gbp(p.unit_price) : "—"} mismatch={!!p && p.unit_price !== l.unit_price} />
                   <Cell value={gbp(l.total)} className="pr-5" />

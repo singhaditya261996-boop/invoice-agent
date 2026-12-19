@@ -1,7 +1,8 @@
 """Step 3: Validate (three-way match). Deterministic rules, plus the LLM for free-text GR notes.
 
-Checks: PO reference, PO status, supplier name, amount vs tolerance, line items and
-quantities vs PO and goods receipt, GR notes, tax recalculation, and duplicates.
+Checks: PO reference, PO status, supplier name, currency, amount vs tolerance, line items and
+quantities vs PO and goods receipt, GR notes, line arithmetic, tax recalculation, duplicates, and
+what has already been billed against the PO.
 Each finding is a field-level Discrepancy carrying its own evidence strength.
 """
 
@@ -16,7 +17,9 @@ from rapidfuzz import fuzz
 
 from app.agent.llm import LLM
 from app.agent.normalize import description_key, gbp, money, supplier_key
-from app.agent.tools import DataStore, check_duplicate, lookup_goods_receipt, recalculate_tax
+from app.agent.tools import (
+    DataStore, billed_to_date, check_duplicate, line_arithmetic_issues, lookup_goods_receipt, recalculate_tax,
+)
 from app.config import Settings
 from app.models import (
     Discrepancy,
@@ -113,6 +116,9 @@ def validate(
         # Supplier name (E08)
         found += _check_supplier(invoice, po.supplier_name, checked)
 
+        # Currency: the amounts below are only comparable in the same one (E02)
+        found += _check_currency(invoice, po)
+
         # Amount vs tolerance (E01 / E02)
         found += _check_amount(invoice, po, settings, checked)
 
@@ -120,11 +126,20 @@ def validate(
         gr = lookup_goods_receipt(store, po.po_number)
         found += _check_quantities(invoice, po, gr, llm, checked)
 
+    # Line arithmetic (E02): documents that fail this never get here, but structured input does
+    found += _check_line_arithmetic(invoice)
+
     # Tax (E07): independent of the PO
     found += _check_tax(invoice, settings, checked)
 
     # Duplicates (E04)
-    found += _check_duplicate(invoice, po, store, settings, checked)
+    duplicates = _check_duplicate(invoice, po, store, settings, checked)
+    found += duplicates
+
+    # Already billed (E02). A duplicate is the better explanation when there is one, and a second finding
+    # for the same fact would lower the confidence of a clear duplicate below the auto-reject bar.
+    if po and not duplicates:
+        found += _check_billed_to_date(invoice, po, store, settings)
 
     return ValidationResult(discrepancies=found, checks_performed=checked, goods_receipt=gr)
 
@@ -140,6 +155,48 @@ def _check_supplier(invoice: Invoice, po_name: str, checked: list[str]) -> list[
         check="supplier_name", field="supplier_name", invoice_value=invoice.supplier_name, reference_value=po_name,
         detail=f"Invoice supplier {invoice.supplier_name!r} vs PO supplier {po_name!r} (similarity {similarity:.2f})",
         suggested_code=EC.E08, confidence=0.85 if similarity >= 0.85 else 0.95,
+    )]
+
+
+def _check_currency(invoice: Invoice, po) -> list[Discrepancy]:
+    billed, ordered = invoice.currency.strip().upper(), po.currency.strip().upper()
+    if billed == ordered:
+        return []
+    return [Discrepancy(
+        check="currency", field="currency", invoice_value=invoice.currency, reference_value=po.currency,
+        detail=f"Invoice is in {billed or 'no stated currency'} but PO {po.po_number} is in {ordered}, so the amounts are not comparable",
+        suggested_code=EC.E02, confidence=0.98,
+    )]
+
+
+def _check_line_arithmetic(invoice: Invoice) -> list[Discrepancy]:
+    issues = line_arithmetic_issues(invoice)
+    if not issues:
+        return []
+    return [Discrepancy(
+        check="line_arithmetic", field="line_items", invoice_value=str(invoice.subtotal),
+        reference_value=str(sum((l.total for l in invoice.line_items), Decimal(0))),
+        detail="The invoice's own figures do not add up: " + "; ".join(issues),
+        suggested_code=EC.E02, confidence=0.98,
+    )]
+
+
+def _check_billed_to_date(invoice: Invoice, po, store: DataStore, settings: Settings) -> list[Discrepancy]:
+    """D-19: earlier bills plus this one must fit inside the PO. Each can look fine on its own."""
+    prior = billed_to_date(store, po.po_number)
+    if not prior:
+        return []
+    billed = sum((p.invoice.subtotal for p in prior), Decimal(0))
+    limit = money(settings.tolerance_for(po.supplier_id, po.cost_centre).limit_for(po.total_amount))
+    if billed + invoice.subtotal <= po.total_amount + limit:
+        return []
+    numbers = ", ".join(p.invoice.invoice_number for p in prior)
+    return [Discrepancy(
+        check="billed_to_date", field="subtotal", invoice_value=str(billed + invoice.subtotal),
+        reference_value=str(po.total_amount),
+        detail=(f"{po.po_number} was already billed {gbp(billed)} by {numbers}; this invoice takes it to "
+                f"{gbp(billed + invoice.subtotal)} against a PO total of {gbp(po.total_amount)}"),
+        suggested_code=EC.E02, confidence=0.97,
     )]
 
 
@@ -188,7 +245,15 @@ def _check_quantities(invoice: Invoice, po, gr: GoodsReceipt | None, llm: LLM | 
                 suggested_code=EC.E03, confidence=0.95,
             ))
         gr_line = gr_lines.get(key)
-        if gr and gr_line is not None and line.quantity > gr_line.quantity_received:
+        if gr and gr_line is None and line.quantity > 0:  # not on the receipt means not received
+            short_lines += 1
+            found.append(Discrepancy(
+                check="quantity", field=f"quantity: {line.description}", invoice_value=str(line.quantity),
+                reference_value="0",
+                detail=f"{line.description}: invoiced {line.quantity}, goods receipt {gr.gr_number} does not list it",
+                suggested_code=EC.E03, confidence=0.95,
+            ))
+        elif gr and gr_line is not None and line.quantity > gr_line.quantity_received:
             short_lines += 1
             found.append(Discrepancy(
                 check="quantity", field=f"quantity: {line.description}", invoice_value=str(line.quantity),

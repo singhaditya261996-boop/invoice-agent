@@ -330,3 +330,27 @@ against the goods receipt, which depends on the ERP. See the [roadmap](roadmap.m
 **What would change this.** A customer whose policy is to pay short deliveries in full and claim a
 credit note afterwards. That is a real practice, and per-customer configuration could express it —
 but the decision would then belong to that customer, on the record, not to a default.
+
+## D-19: A PO remembers what has been billed, and anything past its total escalates
+
+**Decision.** Every invoice matched to a PO counts towards it. If the bills so far plus this one exceed
+the PO total plus tolerance, the invoice goes to a person as E02, naming the earlier invoices. When the
+same invoice also looks like a duplicate, only the duplicate is reported.
+
+**Evidence.** An audit in December billed a £1,000 PO at £1,000, £1,005 and £995, and all three were
+approved ([DEF-17](acceptance/defect-log.md#def-17)). D-10 only catches a repeat of the *same* amount.
+The evaluation could not show this, because D-07 gives every PO exactly one invoice.
+
+**Rationale.**
+
+- *Escalated bills count too.* The agent doesn't know what an analyst later decided. Counting a bill that
+  was turned down costs a review. Missing one that was paid costs money (D-06).
+- *The duplicate finding wins.* Two findings for one fact would lower the confidence of a clear duplicate
+  from 98% to 83%, below the 85% needed to reject it automatically.
+- *E02, not a new code.* The PO would be overspent, which is what E02 means, and E02 is never settled
+  automatically (D-16). Currency differences and lines that don't add up use E02 for the same reason, each
+  with its own advice.
+
+**What this is not.** Part-billing support. A first part-bill still escalates because it doesn't match the
+whole PO. Handling that properly means matching against what is left on the PO, line by line. The running
+total also covers one batch only, because nothing is stored between batches (D-14).

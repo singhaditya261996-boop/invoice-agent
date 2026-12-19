@@ -17,7 +17,7 @@ from decimal import Decimal, InvalidOperation
 from pydantic import ValidationError
 
 from app.agent.llm import LLM
-from app.agent.normalize import money
+from app.agent.tools import line_arithmetic_issues
 from app.config import Settings
 from app.models import ExtractionResult, Invoice, InvoiceLineItem
 
@@ -147,10 +147,7 @@ def _dec(value: str) -> Decimal:
 
 def _consistency_issues(inv: Invoice) -> list[str]:
     """Arithmetic the document must satisfy regardless of any tax error. A failure means a misread."""
-    issues = [f"Line {i + 1}: {l.quantity} x £{l.unit_price} != £{l.total}"
-              for i, l in enumerate(inv.line_items) if money(l.quantity * l.unit_price) != l.total]
-    if sum((l.total for l in inv.line_items), Decimal(0)) != inv.subtotal:
-        issues.append("Line totals do not sum to the subtotal")
+    issues = line_arithmetic_issues(inv)
     if inv.subtotal + inv.tax_amount != inv.total_amount:
         issues.append("Subtotal + VAT does not equal the total")
     return issues

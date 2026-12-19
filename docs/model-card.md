@@ -90,6 +90,11 @@ Measured on the synthetic set; full results in [eval/results/SUMMARY.md](../eval
 of 369 payment-affecting misreads were caught** by the arithmetic checks or the three-way match, and
 no unsafe invoice was auto-approved.
 
+**What this did not show.** The synthetic data has one invoice per PO, complete receipts and one
+currency, so it could not reveal approvals that depend on breaking those assumptions. A December audit
+found six kinds, now fixed (DEF-17 to DEF-21 in the [defect log](acceptance/defect-log.md#def-17)). The figures
+above are unchanged by those fixes, which is itself a measure of how little they cover.
+
 ## Limitations and risks
 
 1. **Not validated on real invoices.** Every number above comes from synthetic data.
@@ -102,7 +107,12 @@ no unsafe invoice was auto-approved.
    ([D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
 5. **Adversarial invoices are out of scope.** Nothing here resists an invoice crafted to exploit
    extraction or matching.
-6. **Single currency, standard-rated VAT only.** Zero-rated and exempt items are not modelled.
+6. **Single currency, standard-rated VAT only.** An invoice in another currency is escalated. Correct
+   zero-rated, reduced-rate and exempt invoices are also escalated, with wrong advice to request VAT at
+   the standard rate.
+   **One invoice per PO.** Part-bills, instalments, credit notes and several receipts for one PO are not
+   modelled. They escalate, often with the wrong reason.
+   **Duplicates are checked within one batch only.** The same invoice in two batches is not caught.
 7. **The feedback loop recommends but does not adapt.** Override rates per category drive explicit
    recommendations to widen or narrow autonomy (D-16), with a minimum sample and a confidence bound
    behind each one. Applying a recommendation is a human act by design. Nothing is learned

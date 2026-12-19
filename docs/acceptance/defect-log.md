@@ -25,6 +25,13 @@ found during that build are listed against the commit that contains the fix.
 | [DEF-14](#def-14) | Low | Dashboard claimed accuracy on too little evidence; hosted demo showed stale wording | Acceptance pass, 10 Dec | This release | Pass |
 | [DEF-15](#def-15) | Low | Hosted dashboard reported 0 ms processing time | Acceptance pass, 10 Dec | This release | Pass |
 | [DEF-16](#def-16) | High | Feedback loop recommended letting the agent pay short deliveries in full | Working through the auto-resolution decision, 10 Dec | This release | Pass |
+| [DEF-17](#def-17) | Critical | One PO could be approved several times | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-18](#def-18) | Critical | Goods missing from the receipt were treated as delivered | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-19](#def-19) | Critical | Invoice in another currency approved against the PO | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-20](#def-20) | High | Structured invoice approved although its lines did not add up | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-21](#def-21) | Critical | A reformatted invoice number hid a duplicate | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-22](#def-22) | High | A request could switch off the server's shadow mode | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
+| [DEF-23](#def-23) | Medium | A brief could quote a figure the model invented | Audit by a separate AI agent, 18 Dec | PR #4 | Pass |
 
 Severity: **Critical** — money paid wrongly · **High** — wrong outcome or crash, or advice that would
 lead to one · **Medium** — misleading data or lost work · **Low** — cosmetic or test-data only.
@@ -237,3 +244,84 @@ Found 10 December.
 - **Retest.** `test_accuracy_does_not_unlock_categories_whose_bill_is_wrong`,
   `test_sandbox_says_when_resolving_means_paying_the_wrong_amount`. The widening mechanism is still
   tested, as it would behave once the actions exist. Hosted demo regenerated and re-checked.
+
+### DEF-17
+
+**One PO could be approved several times.** Critical. Found 18 December, like DEF-18 to DEF-23, in an
+audit run by a separate AI agent, using cases the synthetic data cannot contain.
+
+- **Steps.** A £1,000 PO is billed at £1,000, then £1,005 ten days later, then £995.
+- **Expected.** The second and third go to a person.
+- **Actual.** All three were auto-approved. Each was compared with the whole PO on its own, and the
+  duplicate check needs an exact amount or invoice number.
+- **Fix.** Earlier bills on the PO count towards it
+  ([D-19](../decision-log.md#d-19-a-po-remembers-what-has-been-billed-and-anything-past-its-total-escalates)).
+- **Retest.** `test_a_po_is_not_approved_again_once_it_has_been_billed`,
+  `test_one_penny_does_not_hide_a_second_full_bill`,
+  `test_the_model_cannot_explain_away_an_overbilled_po`. Clear duplicates are still rejected:
+  `test_an_exact_resubmission_is_still_rejected_as_a_duplicate`.
+
+### DEF-18
+
+**Goods missing from the receipt were treated as delivered.** Critical.
+
+- **Steps.** A goods receipt that is empty, or leaves out a line the invoice bills for.
+- **Expected.** E03, escalated.
+- **Actual.** Auto-approved at 100%: the quantity check skipped lines it could not find.
+- **Fix.** Not listed means not received. The invoice screen shows "not listed" and marks the mismatch.
+- **Retest.** `test_goods_missing_from_the_receipt_count_as_not_received`.
+
+### DEF-19
+
+**Invoice in another currency approved against the PO.** Critical.
+
+- **Steps.** A EUR invoice with the same numbers as a GBP PO.
+- **Expected.** Escalated.
+- **Actual.** Auto-approved at 100%. Currency was stored and never compared.
+- **Fix.** A different currency escalates, with its own advice. Nothing is converted.
+- **Retest.** `test_a_different_currency_is_never_approved`, `test_currency_formatting_is_not_a_difference`.
+
+### DEF-20
+
+**Structured invoice approved although its lines did not add up.** High.
+
+- **Steps.** Submit JSON whose lines do not match the subtotal, or where quantity × price is not the
+  line total.
+- **Expected.** Escalated. The acceptance scenarios said this was tested.
+- **Actual.** Auto-approved at 100%. The arithmetic check ran only on documents read by the model, and
+  the cited test only checked for missing fields.
+- **Fix.** The same check runs on every invoice. The scenario now cites a test that covers it.
+- **Retest.** `test_structured_invoices_whose_lines_do_not_add_up_are_not_approved`.
+
+### DEF-21
+
+**A reformatted invoice number hid a duplicate.** Critical.
+
+- **Steps.** `INV-001`, then `INV001` for a slightly different amount.
+- **Expected.** Escalated as a possible duplicate.
+- **Actual.** Auto-approved at 97%.
+- **Fix.** Spaces, punctuation and case are ignored when comparing numbers. A match found only that way
+  escalates and never causes an automatic rejection.
+- **Retest.** `test_invoice_number_formatting_does_not_hide_a_duplicate`,
+  `test_a_reformatted_number_alone_never_causes_an_automatic_rejection`.
+
+### DEF-22
+
+**A request could switch off the server's shadow mode.** High.
+
+- **Steps.** Run the server with shadow mode on. Create a batch with `"shadow_mode": false`.
+- **Expected.** The batch is still shadowed.
+- **Actual.** It ran with automatic decisions on.
+- **Fix.** A request can turn shadow mode on, never off.
+- **Retest.** `test_a_request_can_turn_shadow_mode_on_but_not_off`.
+
+### DEF-23
+
+**A brief could quote a figure the model invented.** Medium. Several documents said this was impossible.
+
+- **Steps.** A model reply to the brief prompt that contains an amount not in the facts.
+- **Expected.** The invented figure never reaches the analyst.
+- **Actual.** It was shown unchanged. No recorded brief contained one, but nothing prevented it.
+- **Fix.** A narrative quoting any number that is not in the facts is discarded for the template.
+- **Retest.** `test_a_brief_quoting_a_number_that_is_not_in_the_facts_is_discarded`,
+  `test_a_brief_that_only_quotes_the_facts_is_kept`. All 23 recorded briefs are still accepted.

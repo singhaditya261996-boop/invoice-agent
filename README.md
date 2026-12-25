@@ -24,8 +24,8 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
    explains why the agent can't give itself more authority, including the time the evidence pointed
    towards automating the wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md) list twenty-five defects so far. Most were found by
-   the evaluation or a live run, not by unit tests.
+   and the [defect log](docs/acceptance/defect-log.md) list twenty-nine defects so far. Most were found by
+   the evaluation, an independent held-out set or a live run, not by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
 [model card](docs/model-card.md).
@@ -193,7 +193,22 @@ The [decision log](docs/decision-log.md) has the rest, including questions still
 
 ## Evaluation results
 
-I ran two kinds of test. One runs all 500 synthetic invoices using only the rules. The other is a small
+**Start with the independent set.** I had a separate AI agent write 124 test scenarios (141 invoices) from the
+data schema and a written AP policy alone, never seeing the code. They are split into a development half and a
+held-out half ([report](eval/v2/REPORT.md)).
+
+| Version | Held-out wrong approvals (72 invoices) | Held-out recall | Wrong rejections |
+|---|---|---|---|
+| Original | 7 | 0.83 | 0 |
+| After the December safety fixes | 5 | 0.88 | 0 |
+| After the portfolio upgrade, scored before looking (unbiased) | **4** | 0.90 | 0 |
+| After fixing three of those four (post-hoc, not unbiased) | 1 | 0.98 | 0 |
+
+The development half had already reached zero wrong approvals when the held-out half found four more.
+The one left is VAT charged on zero-rated books. Rules cannot know what the goods are, so that is
+recorded as a limit ([D-22](docs/decision-log.md#d-22-certainty-is-shown-as-a-band-and-correct-reduced-rate-vat-still-goes-to-a-person)), not patched with a keyword.
+
+Two older kinds of test are below. One runs all 500 synthetic invoices using only the rules. The other is a small
 live pilot in which a model reads the invoice documents.
 
 | | Rules only, 500 invoices | Live pilot, 27 invoices |
@@ -288,7 +303,9 @@ make setup    # Python venv + frontend dependencies
 make demo     # API on :8000, UI on :5173
 ```
 
-In the UI choose **Demo** and **Documents** with 24 invoices to replay the recorded pilot (27 once
+The start page offers two one-click samples: **40 AP invoices**, and a hand-built **property-management**
+example (cleaning and maintenance invoices against rate cards and completed tasks). Or choose **Demo**
+and **Documents** with 24 invoices to replay the recorded pilot (27 once
 the originals of sampled duplicates are added), or
 **Rules only** with **Structured** input to run all 500 with no model at all.
 
@@ -301,7 +318,11 @@ Evaluation runs:
 python -m eval.run_eval --mode offline                       # all 500, rules only, free
 python -m eval.run_eval --simulate-extraction-errors 0.3     # robustness, free
 python -m eval.run_eval --estimate --input documents         # projected live cost, free
+PYTHONPATH=. python eval/v2/run_v2.py --split dev             # independent suite, free
 ```
+
+End-to-end browser journeys (needs `make demo` running and Playwright installed separately):
+`PLAYWRIGHT=<path to playwright/index.mjs> node app/frontend/e2e/journeys.mjs`.
 
 For a live run, put `ANTHROPIC_API_KEY` in `.env` and add
 `--mode live --input documents --limit 40 --max-cost-usd 5`. Live runs stop at the spending cap.

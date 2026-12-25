@@ -8,6 +8,7 @@ guessing at scope.
 |---|---|
 | [001 — Retry transient model errors](001-retry-transient-model-errors.md) | Shipped in `b465779` (written up afterwards as a worked example) |
 | [002 — Shadow mode](002-shadow-mode.md) | Built, in review |
+| [003 — Review workflow](003-review-workflow.md) | Built on `portfolio/upgrade` |
 
 ## Template
 

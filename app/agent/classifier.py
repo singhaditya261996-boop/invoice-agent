@@ -78,12 +78,17 @@ def confidence_band(confidence: float, settings: Settings) -> ConfidenceBand:
     return ConfidenceBand.RED
 
 
-def apply_autonomy_rules(code: EC, confidence: float, settings: Settings) -> Action:
-    """Hard-coded guardrail. Anything uncertain or outside the autonomy boundary escalates."""
+def apply_autonomy_rules(code: EC, confidence: float, settings: Settings, unchecked: tuple[str, ...] = ()) -> Action:
+    """Hard-coded guardrail. Anything uncertain or outside the autonomy boundary escalates.
+
+    `unchecked` names checks required for approval that did not run. Approval is then refused at any
+    threshold: a missing goods receipt must never be paid because a policy lowered the bar (D-25)."""
     if code != EC.CLEAN and code not in settings.auto_resolvable:
         return Action.ESCALATE
     if code == EC.E04:
         return Action.AUTO_REJECT if confidence >= settings.auto_reject_duplicate_confidence else Action.ESCALATE
+    if unchecked:
+        return Action.ESCALATE
     return Action.AUTO_APPROVE if confidence >= settings.auto_approve_confidence else Action.ESCALATE
 
 
@@ -121,12 +126,15 @@ def classify(
                 d.detail for d in found if d.suggested_code == code)
 
     confidence = round(calibrator(raw), 4)
+    unchecked = tuple(s.label for s in validation.checks_not_performed if s.required_for_approval)
+    if unchecked and code in (EC.CLEAN, EC.E01):
+        rationale += f" Not approved automatically: {len(unchecked)} required check(s) could not run."
     return Classification(
         code=code,
         confidence=confidence,
         raw_confidence=round(raw, 4),
         band=confidence_band(confidence, settings),
-        action=apply_autonomy_rules(code, confidence, settings),  # always last; the LLM cannot bypass it
+        action=apply_autonomy_rules(code, confidence, settings, unchecked),  # always last; the LLM cannot bypass it
         rationale=rationale,
         used_llm=used_llm,
     )

@@ -44,6 +44,10 @@ class Dashboard(BaseModel):
     override_rate: float  # PRD target < 15%: classifications changed by an analyst
     reversed_autonomous_decisions: int  # auto-approvals/rejections an analyst undid
     override_reasons: dict[str, int]
+    # D-26: how often the duplicate warning was right, so its noise is visible (research AP-003 to AP-005)
+    duplicate_flags: int = 0
+    duplicate_flags_confirmed: int = 0  # a person rejected it, or the agent's auto-reject stood
+    duplicate_flags_dismissed: int = 0  # a person approved it anyway
     top_suppliers: list[SupplierExceptions]
     median_latency_ms: int | None  # None when every invoice's model calls were replayed or retried
     llm: LLMUsage
@@ -116,6 +120,12 @@ def summarize(results: list[InvoiceResult], reviews: dict[str, Review], settings
         override_rate=len(overrides) / n if n else 0.0,
         reversed_autonomous_decisions=sum(reverses_autonomous_decision(rv) for rv in reviews.values()),
         override_reasons=dict(Counter(rv.reason.value for rv in overrides if rv.reason)),
+        duplicate_flags=len(flagged := [r for r in results if r.validation and any(
+            d.check == "duplicate" for d in r.validation.discrepancies)]),
+        duplicate_flags_confirmed=sum(1 for r in flagged if (rv := reviews.get(r.doc_id)) is not None
+                                      and rv.decision == Decision.REJECT),
+        duplicate_flags_dismissed=sum(1 for r in flagged if (rv := reviews.get(r.doc_id)) is not None
+                                      and rv.decision == Decision.APPROVE),
         top_suppliers=[SupplierExceptions(supplier=s, invoices=totals[s], exceptions=sum(c.values()), codes=dict(c))
                        for s, c in top],
         median_latency_ms=int(median(timed)) if (timed := [

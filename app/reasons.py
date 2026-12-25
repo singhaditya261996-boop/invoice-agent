@@ -117,7 +117,7 @@ def checks(result: InvoiceResult) -> list[dict]:
         out.append({"label": d.detail, "outcome": "failed", "source": SOURCE.get(d.check, "calculated")})
     for line in v.checks_performed:
         if line.startswith("Goods receipt: none on file"):
-            out.append({"label": line, "outcome": "not_checked", "source": "goods receipt"})
+            continue  # listed below from checks_not_performed, with its reason
         elif line.startswith("GR notes"):
             if "gr_notes" in failed_checks:
                 continue
@@ -127,6 +127,8 @@ def checks(result: InvoiceResult) -> list[dict]:
             source = ("purchase order" if line.startswith(("PO status", "Supplier")) else
                       "goods receipt" if line.startswith("Goods receipt") else "calculated")
             out.append({"label": line, "outcome": "passed", "source": source})
+    for s in v.checks_not_performed:
+        out.append({"label": s.label, "outcome": "not_checked", "source": s.reason})
     return out
 
 

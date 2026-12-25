@@ -223,6 +223,7 @@ export interface AgentConfig {
   llm_replayed?: boolean;
   live_allowed?: boolean;
   analyst_approval_limit?: string;
+  property_demo_enabled?: boolean;
   tolerance: { pct: string; absolute_gbp: string; rule: string };
   auto_approve_confidence: number;
   auto_reject_duplicate_confidence: number;

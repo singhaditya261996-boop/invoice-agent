@@ -7,6 +7,12 @@ projection, simulated extraction errors, and a 27-invoice live pilot on an alter
 
 Per-run reports: `<run>/report.md`. Machine-readable metrics: `<run>/metrics.json`.
 
+> **Read this first (D-24).** These runs use the generated 500-invoice dataset, which shares the agent's
+> assumptions, so 100% here is a regression check, not a measure of quality. Every version scores 100%,
+> including versions later shown to approve wrongly. Product quality is measured on the independently
+> written suite in [`eval/v2/REPORT.md`](../v2/REPORT.md). Its held-out split found 4 wrong approvals in
+> the upgraded engine that this benchmark could not see.
+
 ## Runs
 
 | Run | What it tests | Classification | Auto-approve precision | Escalation recall | Auto-resolution rate | Straight-through |
@@ -18,6 +24,7 @@ Per-run reports: `<run>/report.md`. Machine-readable metrics: `<run>/metrics.jso
 | `live-gemini3-documents-n8` | First live pilot, 11 invoices (`--limit 8` plus the originals of sampled duplicates), Gemini 3 Flash | 90.9% | 100% | 100% | 42.9% | 54.5% |
 | `live-gemini3-documents-n19` | Second sitting, 19 invoices | 94.7% | 100% | 100% | 26.7% | 36.8% |
 | `live-gemini3-documents-n27` | **Real extraction**, 27 invoices, final sitting | 100% | 100% | 100% | 16.7% | 25.9% |
+| `upgrade-3b5e06f-offline` | Same as `offline-structured`, after the December upgrade (new checks for offsetting prices, early receipts, delivery holds) | 100% | 100% | 100% | 32.5% | 73.0% |
 
 PRD targets: classification > 90%, auto-approve precision > 99.5%, escalation recall > 99%,
 auto-resolution 40–60%. Classification accuracy is expected to fall when fields are misread,

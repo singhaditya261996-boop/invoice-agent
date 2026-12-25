@@ -126,8 +126,9 @@ def test_config_names_the_model_that_actually_answers(tmp_path):
 
 def test_a_missing_goods_receipt_is_not_shown_as_a_passed_check():
     r, = process(invoice(), receipts=[])
-    outcomes = {c["label"].split(":")[0]: c["outcome"] for c in reasons.checks(r)}
-    assert outcomes["Goods receipt"] == "not_checked"
+    receipt_checks = [c for c in reasons.checks(r) if c["source"] == "no goods receipt found"]
+    assert receipt_checks and all(c["outcome"] == "not_checked" for c in receipt_checks)
+    assert not any(c["outcome"] == "passed" and "receipt" in c["label"].lower() for c in reasons.checks(r))
 
 
 def test_a_uniform_price_rise_is_named():
@@ -167,3 +168,10 @@ def test_the_suggested_next_step_comes_from_rules_and_fits_the_problem(client):
     # A sole trader charging no VAT may be right: hold and check, don't demand a corrected invoice.
     assert suggested == {"PM-01": "approve", "PM-02": "request_credit_note", "PM-07": "reject",
                          "PM-08": "hold", "PM-09": "hold"}
+
+
+def test_the_property_example_can_be_switched_off(tmp_path):
+    off = Settings(mode=RunMode.OFFLINE, review_log_path=tmp_path / "r.jsonl", property_demo_enabled=False)
+    c = TestClient(create_app(off))
+    assert c.post("/batches/demo", json={"dataset": "property"}).status_code == 404
+    assert c.get("/config").json()["property_demo_enabled"] is False

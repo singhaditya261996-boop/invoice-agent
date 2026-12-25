@@ -67,6 +67,9 @@ class Batch:
     agent: InvoiceAgent
     pending: list[tuple[str, Source]]
     domain: str = "ap"  # "ap" or "property": which words the interface uses (rate card for PO, and so on)
+    # D-26: uploaded batches share one invoice history, so a resent invoice is caught in a later batch.
+    # Demo replays do not: they re-run the same fixed sample, so every invoice would be its own duplicate.
+    shared_history: bool = False
     sources: dict[str, Source] = field(default_factory=dict)
     results: dict[str, InvoiceResult] = field(default_factory=dict)  # insertion = processing order
     history: dict[str, list[Review]] = field(default_factory=dict)  # every decision, oldest first
@@ -120,6 +123,7 @@ class Batch:
         store = self.agent.store
         return {
             "id": self.id, "name": self.name, "mode": self.mode.value, "domain": self.domain,
+            "shared_history": self.shared_history,
             "shadow_mode": self.shadow_mode, "created_at": self.created_at.isoformat(),
             "purchase_orders": [p.model_dump(mode="json") for p in store.pos.values()],
             "goods_receipts": [g.model_dump(mode="json") for g in store.goods_receipts.values()],
@@ -147,16 +151,30 @@ class Registry:
         items: list[tuple[str, Source]],
         shadow_mode: bool | None = None,
         domain: str = "ap",
+        shared_history: bool = False,
     ) -> Batch:
         batch_id = f"B-{uuid.uuid4().hex[:8]}"
         batch = Batch(
             id=batch_id, name=name or batch_id, mode=mode or self.settings.mode, domain=domain,
             created_at=datetime.now(timezone.utc),
             agent=self._agent(purchase_orders, goods_receipts, mode, shadow_mode),
-            pending=list(items), sources=dict(items), on_change=self.save,
+            pending=list(items), sources=dict(items), on_change=self.save, shared_history=shared_history,
         )
+        self._seed_history(batch)
         self.batches[batch_id] = batch
         return batch
+
+    def _seed_history(self, batch: Batch) -> None:
+        """D-26: give a shared batch every invoice processed by earlier shared batches, for duplicate checks."""
+        if not (batch.shared_history and self.settings.cross_batch_duplicates):
+            return
+        earlier = sorted((b for b in self.batches.values() if b.shared_history and b.created_at < batch.created_at
+                          and b.id != batch.id), key=lambda b: b.created_at)
+        for other in earlier:
+            for doc_id, r in list(other.results.items()):
+                if r.extraction.invoice is not None:
+                    batch.agent.store.record(f"{other.id}/{doc_id}", r.extraction.invoice,
+                                             r.match.matched_po if r.match else None, verified=r.match is not None)
 
     def _agent(self, pos, grs, mode: RunMode | None, shadow_mode: bool | None) -> InvoiceAgent:
         settings = self.settings.model_copy(update={
@@ -190,11 +208,17 @@ class Registry:
         directory = self.settings.batches_dir
         if not directory.is_dir():
             return
-        for path in sorted(directory.glob("*.json")):
+        saved = []
+        for path in directory.glob("*.json"):
             try:
-                self.batches[path.stem] = self._restore(json.loads(path.read_text()))
+                saved.append(json.loads(path.read_text()))
             except Exception as e:  # one unreadable file must not stop the service starting
-                log.error("could not load saved batch %s: %s", path.name, e)
+                log.error("could not read saved batch %s: %s", path.name, e)
+        for data in sorted(saved, key=lambda d: d["created_at"]):  # oldest first, so shared history rebuilds in order
+            try:
+                self.batches[data["id"]] = self._restore(data)
+            except Exception as e:
+                log.error("could not load saved batch %s: %s", data.get("id"), e)
 
     def _restore(self, data: dict) -> Batch:
         pos = [PurchaseOrder.model_validate(p) for p in data["purchase_orders"]]
@@ -202,6 +226,9 @@ class Registry:
         mode = RunMode(data["mode"])
         agent = self._agent(pos, grs, mode, data["shadow_mode"])
         results = [InvoiceResult.model_validate(r) for r in data["results"]]
+        probe = Batch(id=data["id"], name="", mode=mode, created_at=datetime.fromisoformat(data["created_at"]),
+                      agent=agent, pending=[], shared_history=data.get("shared_history", False))
+        self._seed_history(probe)
         for r in results:  # rebuild the duplicate history exactly as processing left it
             if r.extraction.invoice is not None:
                 agent.store.record(r.doc_id, r.extraction.invoice, r.match.matched_po if r.match else None,
@@ -210,6 +237,7 @@ class Registry:
         done = {r.doc_id for r in results}
         batch = Batch(
             id=data["id"], name=data["name"], mode=mode, domain=data.get("domain", "ap"),
+            shared_history=data.get("shared_history", False),
             created_at=datetime.fromisoformat(data["created_at"]), agent=agent,
             pending=[(d, s) for d, s in sources.items() if d not in done], sources=sources,
             results={r.doc_id: r for r in results}, errors=data.get("errors", {}),

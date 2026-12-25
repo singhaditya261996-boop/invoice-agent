@@ -206,32 +206,42 @@ function Reconciliation({ r, po, gr, difference, cur, domain }: {
 // ------------------------------------------------------------------------ checks and findings
 
 function Checks({ d, domain }: { d: ResultDetail; domain?: string }) {
-  const icon = { passed: "✓", failed: "✕", not_checked: "–" } as const;
-  const tone = { passed: "text-ok", failed: "text-bad", not_checked: "text-muted" } as const;
-  const failed = d.checks.filter((c) => c.outcome === "failed").length;
+  const groups: { key: "failed" | "not_checked" | "passed"; title: string; icon: string; tone: string }[] = [
+    { key: "failed", title: "Found a problem", icon: "✕", tone: "text-bad" },
+    { key: "not_checked", title: "Not checked", icon: "–", tone: "text-wait" },
+    { key: "passed", title: "Passed", icon: "✓", tone: "text-ok" },
+  ];
   return (
     <section aria-label="Checks">
-      <h2 className="section-title flex justify-between">
-        <span>Checks</span>
-        <span className="normal-case tracking-normal">
-          {failed ? `${failed} failed` : "none failed"} · {d.checks.length} run
-        </span>
-      </h2>
-      <ul className="space-y-1.5">
-        {d.checks.map((c, i) => (
-          <li key={i} className="flex gap-2.5">
-            <span aria-hidden className={`w-3 shrink-0 text-center font-semibold ${tone[c.outcome]}`}>{icon[c.outcome]}</span>
-            <span className="min-w-0 flex-1">
-              <span className={c.outcome === "failed" ? "font-medium" : c.outcome === "not_checked" ? "text-ink-2" : ""}>
-                {localise(c.label, domain)}
-              </span>
-              <span className="sr-only"> ({c.outcome.replace("_", " ")})</span>
-              {c.outcome === "not_checked" && <span className="text-ink-2"> · not checked</span>}
-              <span className="block text-xs text-muted">{localise(c.source, domain)}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <h2 className="section-title">Checks</h2>
+      <div className="space-y-4">
+        {groups.map((g) => {
+          const items = d.checks.filter((c) => c.outcome === g.key);
+          if (!items.length) return null;
+          return (
+            <div key={g.key}>
+              <h3 className={`mb-1 text-xs font-semibold ${g.tone}`}>{g.title} · {items.length}</h3>
+              <ul className="space-y-1.5">
+                {items.map((c, i) => (
+                  <li key={i} className="flex gap-2.5">
+                    <span aria-hidden className={`w-3 shrink-0 text-center font-semibold ${g.tone}`}>{g.icon}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className={g.key === "failed" ? "font-medium" : ""}>{localise(c.label, domain)}</span>
+                      <span className="block text-xs text-muted">
+                        {g.key === "not_checked" ? `Could not run: ${c.source}. Verify by hand.` : localise(c.source, domain)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+      {d.checks.some((c) => c.outcome === "not_checked") && (
+        <p className="mt-2 text-xs text-ink-2">A check that could not run never counts towards approval. The agent will not
+          approve this on its own.</p>
+      )}
     </section>
   );
 }

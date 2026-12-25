@@ -113,6 +113,56 @@ analysts decide, and the two are compared before any autonomy is switched on.
 
 ---
 
+## Research-driven controls: [brief 004](../briefs/004-research-driven-controls.md)
+
+Written before the code.
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| R.1 | An invoice with no matched PO lists every PO-dependent check as not checked, reason "no purchase order matched" | `test_no_po_lists_po_checks_as_not_checked` | Pass |
+| R.2 | A matched PO with no goods receipt lists the receipt checks as not checked, reason "no goods receipt found" | `test_no_goods_receipt_lists_receipt_checks_as_not_checked` | Pass |
+| R.3 | No auto-approval when a required check did not run, at any threshold | `test_no_auto_approval_when_a_required_check_did_not_run_even_with_loose_thresholds` | Pass |
+| R.4 | Every audit row carries the not-checked list (empty when all ran) | `test_audit_rows_carry_not_checked_actor_and_versions` | Pass |
+| R.5 | The review screen shows Passed, Found a problem and Not checked as separate groups | Screenshot review | Pass (manual) |
+| R.6 | Same settings give the same `settings_version`; different tolerance gives a different one | `test_settings_version_is_stable_and_changes_with_settings` | Pass |
+| R.7 | A human row records the agent's proposal and the person's decision, with both actors | `test_audit_rows_carry_not_checked_actor_and_versions` | Pass |
+| R.8 | Controller summary totals match the dashboard | `test_controller_summary_matches_the_dashboard` | Pass |
+| R.9 | A resent invoice in a later batch is caught and never auto-approved | `test_a_resent_invoice_in_a_later_batch_is_caught` | Pass |
+| R.10 | A monthly bill with a new invoice number each month is not flagged | `test_recurring_monthly_bills_are_not_duplicates` | Pass |
+| R.11 | Reliance experiment builds offline, logs seeded wrong recommendations, randomises condition per tester | `test_reliance_experiment_is_offline_seeded_and_randomised` | Pass |
+| R.12 | The scoring script works on a committed sample run | `test_reliance_report_scores_the_sample_run` | Pass |
+
+## Review workflow — [brief 003](../briefs/003-review-workflow.md)
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| W.1 | Discrepancy stated in money first | `test_property_demo_shows_the_headline_discrepancy`; e2e "verdict states the discrepancy in money" | Pass |
+| W.2 | Every figure and sentence labelled with its source | Screenshot review (`docs/upgrade/screens/`) | Pass (manual) |
+| W.3 | No percentage confidence where a person decides | Screenshot review; `_unresolved` no longer appends a score | Pass, except AI-written text recorded before the change may still quote one |
+| W.4 | Notes required where payment stops | `test_decisions_that_stop_payment_need_a_note`; e2e "confirm is disabled until a note is written" | Pass |
+| W.5 | Approver rule and segregation of duties | `test_an_analyst_cannot_approve_above_the_po_but_an_approver_can`, `test_the_person_who_sent_it_cannot_approve_it`, `test_large_invoices_need_an_approver_even_when_clean`; e2e checks 7–9 | Pass |
+| W.6 | History kept, exported, survives restart | `test_every_decision_is_kept_and_exported`, `test_batches_and_decisions_survive_a_restart`; e2e "history shows after a reload" | Pass |
+| W.7 | Nothing carries over between invoices; drafts survive | Investigation is keyed per invoice; e2e "unsaved note restored after navigating away" | **Failed, then passed**: [DEF-26](defect-log.md#def-26) |
+| W.8 | Double submission recorded once | `test_a_double_click_records_one_decision`; e2e "a double confirm records one decision" | Pass |
+| W.9 | Phone: no horizontal scrolling | e2e "no horizontal scrolling on a phone" | Pass |
+| W.10 | No new false approvals | Gate 1, Gate 2, `tests/test_payment_safety.py` | Pass. v2 held-out found 3 more gaps, fixed: [DEF-27–29](defect-log.md#def-27) |
+
+---
+
+## Sign-off — portfolio upgrade, 25 December 2026
+
+Checks run with Claude Code, for review by the repo owner.
+
+| Check | Result |
+|---|---|
+| `pytest` | 166 passed |
+| Gate 1 and Gate 2 | Pass: 0 false approvals, 186 of 186 misreads caught |
+| v2 held-out, `4e4f7be` (unbiased) | 4 false approvals, 0 false rejections |
+| v2 held-out, `3b5e06f` (post-hoc) | 1 false approval (zero-rated books charged VAT; D-22) |
+| E2E journeys (`app/frontend/e2e/journeys.mjs`) | 15 of 15 |
+| Frontend type-check and both builds | Pass |
+| Hosted demo | Rebuilt. 5 VAT briefs fall back to template text: the advice they were recorded against was corrected |
+
 ## Sign-off — 10 December 2026
 
 Checks run with Claude Code and reviewed by the repo owner. The release under test is this commit:

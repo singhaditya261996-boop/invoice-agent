@@ -28,6 +28,7 @@ from app.models import (
     Invoice,
     MatchResult,
     POStatus,
+    SkippedCheck,
     ValidationResult,
 )
 
@@ -157,7 +158,28 @@ def validate(
     if po and not duplicates:
         found += _check_billed_to_date(invoice, po, store, settings)
 
-    return ValidationResult(discrepancies=found, checks_performed=checked, goods_receipt=gr)
+    return ValidationResult(discrepancies=found, checks_performed=checked, goods_receipt=gr,
+                            checks_not_performed=_skipped(po, gr))
+
+
+# What each check needs, so a check that cannot run is listed, not silently left out (D-25).
+_PO_CHECKS = [
+    ("po_status", "PO is open"), ("supplier_name", "Supplier matches the PO"), ("currency", "Currency matches the PO"),
+    ("amount", "Amount within tolerance of the PO"), ("offsetting_prices", "Line prices match the PO"),
+    ("quantity", "Quantities match the PO"), ("billed_to_date", "PO not already fully billed"),
+]
+_GR_CHECKS = [
+    ("goods_receipt", "Billed quantities were received"), ("gr_notes", "Delivery notes report no problem"),
+    ("receipt_date", "Receipt dated after the PO"),
+]
+
+
+def _skipped(po, gr: GoodsReceipt | None) -> list[SkippedCheck]:
+    if po is None:
+        return [SkippedCheck(check=c, label=l, reason="no purchase order matched") for c, l in _PO_CHECKS + _GR_CHECKS]
+    if gr is None:
+        return [SkippedCheck(check=c, label=l, reason="no goods receipt found") for c, l in _GR_CHECKS]
+    return []
 
 
 def _check_supplier(invoice: Invoice, po_name: str, checked: list[str]) -> list[Discrepancy]:
@@ -397,11 +419,19 @@ def _check_duplicate(invoice: Invoice, po, store: DataStore, settings: Settings,
                   "data entry (same supplier and invoice number, PO reference, or amount); this may be a "
                   "resubmission of it")
     elif basis == "po":
-        # Could be a resubmission (or a misread date); could be a legitimate equal instalment. A human decides.
+        # Could be a resubmission (or a misread date); could be a legitimate equal instalment. A human decides,
+        # unless the pattern is a recurring bill and that recognition is switched on (D-26).
         days = abs((invoice.invoice_date - prior.invoice.invoice_date).days)
+        recurring = not same_number and days >= settings.recurring_bill_min_days
+        if recurring and settings.recognise_recurring_bills:
+            checked.append(f"Same PO {po.po_number} and amount as {prior.invoice.invoice_number}, {days} days earlier, "
+                           "with a new invoice number: treated as a recurring bill, not a duplicate")
+            return []
         confidence = 0.8
         detail = (f"Same PO {po.po_number} and amount ({gbp(invoice.total_amount)}) as prior invoice "
-                  f"{prior.invoice.invoice_number}, dated {days} days apart")
+                  f"{prior.invoice.invoice_number}, dated {days} days apart"
+                  + (" with a new invoice number: probably a recurring bill; check the service period" if recurring
+                     else ""))
     elif basis == "invoice_number":
         confidence = 0.8
         detail = (f"Same supplier and invoice number as prior invoice {prior.invoice.invoice_number} "

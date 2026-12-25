@@ -356,3 +356,37 @@ audit run by a separate AI agent, using cases the synthetic data cannot contain.
 - **Retest.** `test_the_model_cannot_clear_a_warning_in_a_delivery_note`,
   `test_the_model_can_still_add_a_warning_the_keywords_miss`,
   `test_gr_notes_model_cannot_clear_a_keyword_warning`.
+
+### DEF-26
+
+**The review form kept the previous invoice's choices.** High.
+
+- **Steps.** Pick a decision and exception type on one invoice, then open the next from the queue.
+- **Expected.** A blank form for the new invoice.
+- **Actual.** The previous selections stayed, because the page was not re-created per invoice. Visible in baseline screenshots 05–09, which show "E02" preselected on unrelated invoices. Found by two upgrade reviewers.
+- **Fix.** The investigation is keyed by invoice. Unsaved drafts are stored per invoice, not per page.
+- **Retest.** e2e "after deciding, the next invoice opens"; "unsaved note restored after navigating away".
+
+### DEF-27
+
+**Line prices that offset each other were approved.** High. Found by v2 held-out `price-10`.
+
+- **Steps.** Both lines are off the PO price in opposite directions, and the total equals the PO.
+- **Expected.** Escalated: the invoice does not match what was ordered.
+- **Actual.** Auto-approved. Only the total was compared.
+- **Fix.** New `offsetting_prices` check (E02).
+- **Retest.** `test_line_prices_that_offset_each_other_are_not_approved`.
+
+### DEF-28
+
+**Goods received before they were ordered were approved.** Medium. Found by v2 held-out `conflicting_evidence-05`.
+
+- **Fix.** New `receipt_date` check.
+- **Retest.** `test_goods_received_before_they_were_ordered_are_not_approved`.
+
+### DEF-29
+
+**A delivery note saying "Quarantined… do not pay" was approved.** High. Found by v2 held-out `conflicting_evidence-03`.
+
+- **Fix.** The keyword rule now covers quarantine, hold, awaiting, disputed, "do not pay" and "pending inspection/sign-off".
+- **Retest.** `test_delivery_notes_that_say_not_to_pay_are_not_approved`.

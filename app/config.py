@@ -76,6 +76,9 @@ class Settings(BaseModel):
 
     # D-21: an analyst may approve up to this invoice total; above it, or above the PO, needs an approver.
     analyst_approval_limit: Decimal = Decimal("10000")
+    # Speculative industry example (docs/upgrade/research/property-management-scenario.md). Off removes it from
+    # the API and the UI; nothing else depends on it. Removal steps: docs/upgrade/property-module.md.
+    property_demo_enabled: bool = True
 
     # Failure taxonomy: "False match" mitigation
     min_match_score: float = 0.95
@@ -90,6 +93,12 @@ class Settings(BaseModel):
 
     # Duplicate detection window (PRD §2.3: same or ±1 day)
     duplicate_date_window_days: int = 1
+    # D-26: invoices are also checked against every earlier uploaded batch, not only their own
+    cross_batch_duplicates: bool = True
+    # D-26: same PO and amount, new invoice number, at least this many days later reads as a recurring bill.
+    # Off by default: turning it on lets such bills be approved without a duplicate warning (CLAUDE.md rule 3).
+    recognise_recurring_bills: bool = False
+    recurring_bill_min_days: int = 25
 
     # UK VAT (PRD §2.3)
     vat_rate: Decimal = Decimal("0.20")
@@ -117,6 +126,29 @@ class Settings(BaseModel):
     # API
     review_log_path: Path = Path(__file__).resolve().parents[1] / "var" / "reviews.jsonl"
     state_dir: Path | None = None  # where batches are saved; defaults to a "batches" folder beside the review log
+
+    # Not part of how an invoice is decided, so not part of the version (brief 004).
+    _UNVERSIONED = {"fixtures_path", "review_log_path", "state_dir", "cors_origins", "record_fixtures", "reuse_recorded",
+                    "llm_prices_usd_per_mtok", "gbp_per_usd", "property_demo_enabled", "llm_max_tokens"}
+    _POLICY = {"default_tolerance", "supplier_tolerances", "cost_centre_tolerances", "auto_approve_confidence",
+               "auto_reject_duplicate_confidence", "auto_resolvable", "shadow_mode", "analyst_approval_limit"}
+
+    def _digest(self, fields: set[str] | None, exclude: set[str] = frozenset()) -> str:
+        import hashlib
+        import json
+        data = self.model_dump(mode="json", include=fields, exclude=exclude or None)
+        canonical = json.dumps(data, sort_keys=True, default=lambda v: sorted(v) if isinstance(v, (set, frozenset)) else str(v))
+        return hashlib.sha256(canonical.encode()).hexdigest()[:12]
+
+    @property
+    def settings_version(self) -> str:
+        """Stable fingerprint of every setting that can change a decision. Same settings, same value."""
+        return self._digest(None, self._UNVERSIONED)
+
+    @property
+    def policy_version(self) -> str:
+        """Fingerprint of the autonomy policy alone: tolerances, thresholds, what may be settled alone, who may approve."""
+        return self._digest(self._POLICY)
 
     @property
     def batches_dir(self) -> Path:
@@ -154,5 +186,6 @@ def load_settings() -> Settings:
     return Settings(
         mode=RunMode(os.getenv("INVOICE_AGENT_MODE", RunMode.DEMO.value)),
         llm_provider=provider,
+        property_demo_enabled=os.getenv("INVOICE_AGENT_PROPERTY_DEMO", "1").lower() not in ("0", "false", "no"),
         **({"google_model" if provider == "google" else "llm_model": model} if model else {}),
     )

@@ -163,11 +163,21 @@ class Discrepancy(BaseModel):
     confidence: float = Field(default=0.95, ge=0, le=1)  # strength of the evidence for this finding
 
 
+class SkippedCheck(BaseModel):
+    """A check that could not run, and why. Never shown or counted as a pass (brief 004, D-25)."""
+
+    check: str
+    label: str
+    reason: str
+    required_for_approval: bool = True
+
+
 class ValidationResult(BaseModel):
     """Step 3."""
 
     discrepancies: list[Discrepancy] = Field(default_factory=list)
     checks_performed: list[str] = Field(default_factory=list)
+    checks_not_performed: list[SkippedCheck] = Field(default_factory=list)
     goods_receipt: GoodsReceipt | None = None
 
 

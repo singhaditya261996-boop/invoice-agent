@@ -193,6 +193,8 @@ be revisited with measurements.
 
 ## D-14: Batches are in-memory; only reviews persist
 
+*Superseded by [D-23](#d-23-batches-and-every-decision-are-saved-to-disk).*
+
 **Decision.** Batch results live in the API process. Analyst reviews are appended to a JSONL log.
 
 **Rationale.** MVP scope: the demo dataset reprocesses in about a second, so losing batches on
@@ -371,3 +373,76 @@ authority.
 notes now go to a person, with or without a model. That is the trade D-06 already makes: a review costs
 minutes, and paying for rejected goods costs money. None of the 284 notes in the synthetic data is
 affected, so the size of that cost on real notes is unknown.
+
+## D-21: Paying more than the PO needs an approver, and a person cannot check their own work
+
+**Decision.** People now have five decisions instead of three:
+- approve;
+- reject;
+- hold;
+- send to approver;
+- request credit note.
+
+Some decisions are restricted:
+- **Approving above the PO needs the approver role.** This covers an invoice above its PO on amount, billed-to-date, PO value, an unordered line, currency or offsetting line prices.
+- **So does any invoice over £10,000** (`analyst_approval_limit`).
+- **The person who sent an invoice to the approver cannot approve it.**
+- **Reject, hold and request credit note each need a note.**
+- **A repeat submission within ten seconds is recorded once.**
+
+**Evidence.**
+- The upgrade audit's AP review: approve/reject/hold does not match how exceptions are actually resolved. The usual outcomes are a credit note, waiting for a receipt, or the budget holder's sign-off (`docs/upgrade/audit/reviewer-b-ap-and-finance-ops.md`).
+- The competitor research: approval routing and segregation of duties are standard in AP tools (`docs/upgrade/research/`).
+- The previous screen let anyone approve an invoice £2,000 above its PO with a typed name.
+
+**Rationale.** D-06 says a wrong approval costs money and a wrong escalation costs minutes. An analyst approving spend the PO never authorised is a wrong approval, made by a person instead of the agent. The rule sits on the server, so the UI cannot be bypassed.
+
+**Cost and limits.**
+- Identity is a name and a role picked in the browser. That is a demo stand-in for sign-in: the server enforces the rules for whatever role is claimed. A real deployment needs authentication.
+- The £10,000 limit is a placeholder, not a researched figure.
+
+## D-22: Certainty is shown as a band, and correct reduced-rate VAT still goes to a person
+
+**Decision.**
+- **No percentages.** The classification score is no longer shown as a percentage anywhere a person decides: not in the queue, the investigation screen or the brief text. The UI shows high, medium or low, labelled as a rule score, not a probability.
+- **Reduced-rate VAT escalates.** Invoices whose VAT is not 20% on every line still escalate, even when 0% or 5% is correct for the goods. The advice and the suggested next step now say to confirm the rate, not to demand a corrected invoice.
+
+**Evidence.**
+- *Certainty.* D-04 already found the score uncalibrated. The live pilot measured 10.2% calibration error. The baseline screens showed "97% High" on invoices that needed a person, which reads as "97% likely fine".
+- *VAT.* The v2 suite labels correct zero-rated and reduced-rate invoices as safe to approve: dev tax-03, held-out tax-04 and tax-05. The old advice told analysts to request a corrected invoice, which is wrong for zero-rated books or food.
+
+**Rationale.**
+- *Certainty.* A number that looks like a probability but isn't one misleads the person making the decision.
+- *VAT.* Approving reduced-rate lines needs to know what the goods are. Rules can't know that, and letting the agent approve them would widen its autonomy, which needs evidence (D-16). The cost is three deliberate misses on v2 and a higher review rate.
+
+**Not done.** A model-assisted VAT check that may only add an escalation, following the D-20 pattern. It would catch zero-rated goods charged 20%, the one wrong approval still open on the v2 held-out set.
+
+## D-23: Batches and every decision are saved to disk
+
+**Decision.**
+- Each batch is written atomically to `var/batches/<id>.json` when it finishes and after every decision, and is restored on start.
+- The restore rebuilds the duplicate history, so a resubmitted invoice is still caught after a restart.
+- Every decision is kept in order. The latest one sets the invoice's status.
+
+**Evidence.**
+- The upgrade audit: a restart lost every batch and its decisions.
+- An audit trail that keeps only the last decision cannot show that an invoice was held, then sent for approval, then approved.
+
+**Rationale.**
+- *History.* D-14 kept only reviews on disk because batches could be regenerated. With holds and approvals spread over days, a batch's state is the work itself.
+- *Files.* A JSON file per batch is enough for one process and avoids adding a database (a project rule: no unnecessary infrastructure).
+
+**Limit.** One process, no locking. Concurrent writers would need a database.
+
+## D-24: Quality is measured on an independently written held-out set; the 500-invoice benchmark is a regression gate
+
+**Decision.**
+- Product quality is reported on `eval/v2`, cases written by an agent that saw only the data schema and the policy, split into dev and held-out.
+- The 500-invoice generated benchmark stays as a CI gate, but is no longer quoted as accuracy.
+- A held-out figure is quoted as unbiased only for the commit that was scored before anyone looked at the held-out cases.
+
+**Evidence.**
+- Every version scores 100% on the generated benchmark, including versions later shown to approve wrongly.
+- On v2, development work took dev to zero wrong approvals while held-out still found 4 (`eval/v2/REPORT.md`).
+
+**Rationale.** The generator shares the agent's assumptions, so it cannot find what both get wrong. A held-out set only stays honest if fixes made after reading it are labelled as post-hoc.

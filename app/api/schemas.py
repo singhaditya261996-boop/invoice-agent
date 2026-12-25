@@ -149,6 +149,14 @@ class AuditRecord(BaseModel):
     reviewed_by: str | None
     review_reason: str | None
     is_override: bool
+    # Brief 004: who acted, under which rules, and what could not be checked
+    actor_type: Literal["agent", "person", "system"] = "agent"
+    agent_decision: str = ""          # what the agent did or, in shadow mode, proposed
+    person_decision: str | None = None
+    person_role: str | None = None
+    settings_version: str = ""
+    policy_version: str = ""
+    checks_not_performed: str = ""
 
 
 # --------------------------------------------------------------------------- policy sandbox

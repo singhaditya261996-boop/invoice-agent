@@ -344,3 +344,31 @@ def test_delivery_notes_that_say_not_to_pay_are_not_approved(note):
     """v2 conflicting_evidence-03."""
     r, = process(invoice(), receipts=[receipt().model_copy(update={"notes": note})])
     assert outcome(r)[1] == Action.ESCALATE
+
+
+# ------------------------------------------------------------------ brief 004: checks that did not run (D-25)
+
+
+def test_no_po_lists_po_checks_as_not_checked():
+    r, = process(invoice(ref=None, supplier_name="Unrelated Trading Ltd"))
+    assert r.match.matched_po is None
+    skipped = {s.check: s.reason for s in r.validation.checks_not_performed}
+    assert {"po_status", "amount", "quantity", "goods_receipt"} <= skipped.keys()
+    assert set(skipped.values()) == {"no purchase order matched"}
+
+
+def test_no_goods_receipt_lists_receipt_checks_as_not_checked():
+    r, = process(invoice(), receipts=[])
+    skipped = {s.check: s.reason for s in r.validation.checks_not_performed}
+    assert skipped["goods_receipt"] == "no goods receipt found" and "amount" not in skipped
+    full, = process(invoice())
+    assert full.validation.checks_not_performed == []
+
+
+@pytest.mark.parametrize("threshold", [0.95, 0.85, 0.5, 0.0])
+def test_no_auto_approval_when_a_required_check_did_not_run_even_with_loose_thresholds(threshold):
+    """Before D-25 a lowered threshold (the sandbox offers 85%) approved an invoice nobody had received."""
+    loose = S.model_copy(update={"auto_approve_confidence": threshold})
+    r, = process(invoice(), receipts=[], settings=loose)
+    assert outcome(r)[1] == Action.ESCALATE
+    assert "could not run" in r.classification.rationale

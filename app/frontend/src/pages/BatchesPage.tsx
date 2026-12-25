@@ -60,7 +60,7 @@ export function BatchesPage() {
       {error && <ErrorNote message={error} />}
 
       {!STATIC_DEMO && (
-        <section className="grid gap-4 border-y border-ink py-4 md:grid-cols-2">
+        <section className={`grid gap-4 border-y border-ink py-4 ${config.data?.property_demo_enabled ? "md:grid-cols-2" : ""}`}>
           <div>
             <h2 className="font-semibold">Accounts payable: 40 invoices</h2>
             <p className="mb-3 text-ink-2">A sample of the synthetic UK dataset: price rises, short deliveries, duplicates,
@@ -69,7 +69,7 @@ export function BatchesPage() {
               Open the AP sample
             </Button>
           </div>
-          <div className="md:border-l md:border-line md:pl-4">
+          {config.data?.property_demo_enabled && <div className="md:border-l md:border-line md:pl-4">
             <h2 className="font-semibold">Property management: 9 supplier invoices</h2>
             <p className="mb-3 text-ink-2">Cleaning and maintenance for short-term rentals, checked against rate cards and
               completed tasks instead of POs. Hand-built and fictional; an illustration, not a validated market.</p>
@@ -77,7 +77,7 @@ export function BatchesPage() {
               onClick={() => start(() => api.createDemo({ mode: "offline", input: "structured", dataset: "property" }))}>
               Open the property example
             </Button>
-          </div>
+          </div>}
         </section>
       )}
 

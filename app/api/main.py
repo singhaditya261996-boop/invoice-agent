@@ -36,6 +36,7 @@ from app.shadow import report as shadow_report
 from app.feedback import FeedbackReport, analyse
 from app.api.state import Batch, BatchStatus, Registry, Source
 from app.config import Settings, load_settings
+from app.controls import ControllerSummary, controller_summary, summary_rows
 from app.metrics import Dashboard, summarize
 from app.models import (
     Action,
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "llm_replayed": s.mode == RunMode.DEMO,
             "live_allowed": s.mode == RunMode.LIVE,
             "analyst_approval_limit": str(s.analyst_approval_limit),
+            "property_demo_enabled": s.property_demo_enabled,
             "tolerance": {"pct": str(s.default_tolerance.pct), "absolute_gbp": str(s.default_tolerance.absolute),
                           "rule": "whichever is smaller (D-02)"},
             "auto_approve_confidence": s.auto_approve_confidence,
@@ -111,7 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def create_batch(body: BatchCreate, background: BackgroundTasks) -> BatchSummary:
         _allowed_mode(body.mode)
         items = _items(body.invoices)
-        batch = registry.create(body.name, body.mode, body.purchase_orders, body.goods_receipts, items,
+        batch = registry.create(body.name, body.mode, body.purchase_orders, body.goods_receipts, items, shared_history=True,
                                 shadow_mode=body.shadow_mode)
         background.add_task(batch.run)
         return _summary(batch)
@@ -124,6 +126,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         _allowed_mode(body.mode)
         if body.dataset == "property":
+            if not settings.property_demo_enabled:
+                raise HTTPException(status.HTTP_404_NOT_FOUND, "the property-management example is switched off")
             return _summary(_property_batch(body, background))
 
         if not (DEFAULT_OUT / "invoices.json").exists():
@@ -352,6 +356,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return Response(buf.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="audit-{batch.id}.csv"'})
 
+    @app.get("/batches/{batch_id}/controller-summary", response_model=None)
+    def controller(batch_id: str, format: Literal["json", "csv"] = "json") -> ControllerSummary | Response:
+        """B09: the pack a controller signs: totals that match the dashboard, rule versions, and what is not covered."""
+        batch = get_batch(batch_id)
+        results = list(batch.results.values())
+        s = controller_summary(batch.id, results, batch.history, batch.agent.settings,
+                               summarize(results, batch.reviews, batch.agent.settings),
+                               shadow_report(results, batch.reviews) if batch.shadow_mode else None)
+        if format == "json":
+            return s
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=["section", "item", "value"])
+        writer.writeheader()
+        writer.writerows({k: _cell(v) for k, v in row.items()} for row in summary_rows(s))
+        return Response(buf.getvalue(), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="controller-summary-{batch.id}.csv"'})
+
     @app.get("/batches/{batch_id}/decisions", response_model=None)
     def decisions(batch_id: str, format: Literal["json", "csv"] = "json") -> list[Review] | Response:
         """Every decision ever recorded on this batch, oldest first: the full audit history."""
@@ -449,6 +470,13 @@ def _audit_record(batch: Batch, doc_id: str, r: InvoiceResult) -> AuditRecord:
         review_decision=review.decision.value if review else None, reviewed_by=review.analyst if review else None,
         review_reason=review.reason.value if review and review.reason else None,
         is_override=bool(review and review.is_override),
+        actor_type="person" if review else ("system" if c.code is None and r.validation is None else "agent"),
+        agent_decision=(c.proposed_action or c.action).value,
+        person_decision=review.decision.value if review else None,
+        person_role=review.role.value if review else None,
+        settings_version=batch.agent.settings.settings_version, policy_version=batch.agent.settings.policy_version,
+        checks_not_performed=" | ".join(f"{s.label} ({s.reason})" for s in r.validation.checks_not_performed)
+        if r.validation else "all checks: processing stopped",
     )
 
 

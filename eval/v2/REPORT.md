@@ -21,6 +21,9 @@ Positive class for detection = "approving would be wrong".
 | `5c7c659` PR #5 | held-out | 0.819 | 0.903 | 5 | 0 | 0.778 | 0.875 | 0.824 | 0.583 |
 | **`4e4f7be` upgrade** | **held-out (unbiased)** | **0.833** | **0.917** | **4** | 0 | 0.783 | 0.900 | 0.837 | 0.597 |
 | `3b5e06f` post-hoc fixes | held-out (**post-hoc, not unbiased**) | 0.875 | 0.958 | 1 | 0 | 0.796 | 0.975 | 0.876 | 0.639 |
+| `49fde20` after the research-driven controls (D-25, D-26) | held-out (post-hoc) | 0.875 | 0.958 | 1 | 0 | 0.796 | 0.975 | 0.876 | 0.639 |
+
+The not-checked block, cross-batch history and recurring-bill wording changed no v2 outcome: dev and held-out are identical for `49fde20` (results in `eval/v2/results/final-49fde20-*.json`).
 
 ## What this shows
 

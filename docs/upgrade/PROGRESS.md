@@ -93,18 +93,35 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 - Log of what was accepted, rejected and deferred: `docs/research/research-to-implementation-log.md`.
 - Results: 191 tests pass, both gates pass, the frontend builds, 19 of 19 e2e journeys pass. Default outcomes on all 500 invoices are unchanged.
 
-### Next
+### 25 Dec: final review and fixes
 
-1. Final independent review by fresh reviewers (six perspectives), then fixes and a re-test.
-2. Portfolio materials:
-   - case study refresh;
-   - architecture diagram;
-   - demo scripts;
-   - commercial assumptions;
-   - interview preparation (private folder).
-3. Owner decisions:
-   - re-record 5 VAT briefs (paid live run);
-   - add Playwright as a dev dependency;
-   - turn on `recognise_recurring_bills`;
-   - merge PR #5;
-   - push.
+- Three fresh reviewers covered six perspectives. Reports are in `review-final/`. They are simulated perspectives, not people.
+- **Verdict.** The hiring manager and senior PM would progress the candidate to a first interview. Main reservations: no real users, and too much documentation.
+- **Fixed from the reviews:**
+  - approval authority for no-PO, closed-PO and undelivered spend, with a note required to approve any exception (D-28, DEF-30);
+  - resubmissions after rejection (DEF-31);
+  - a double auto-approval across batches, now a shared live history;
+  - billback explanations going stale after a correction, and edits lost on approval;
+  - an exact resend losing its flag under recurring recognition;
+  - decision-time rule versions in the audit;
+  - misleading analytics ticks;
+  - the reliance harness: visible seeded errors, the tested assignment, no answers in the browser;
+  - stale case study and README claims;
+  - public mentions of the target employer.
+- **Final results.**
+  - 202 tests pass.
+  - Both gates pass.
+  - 21 of 21 browser checks pass on a fresh state.
+  - v2 dev has 0 wrong approvals; held-out has 1, post-hoc (tax-02).
+  - Default outcomes on the 500-invoice benchmark are unchanged.
+
+### Owner decisions outstanding
+
+1. **Agent approval limit.** Turn on `agent_approval_limit` (for example £10,000)? It removes 103 of 340 automatic approvals on the synthetic set.
+2. **Recurring bills.** Turn on `recognise_recurring_bills`?
+3. **VAT briefs.** Re-record 5 VAT briefs for the hosted demo with a paid live run (a few pence).
+4. **Playwright.** Add it as a dev dependency so the browser journeys run in CI.
+5. **Merging and deploying.**
+   - Merge PR #5 and this branch.
+   - Redeploy the hosted demo, which still serves the old interface from `main`.
+   - Pushing again, merging and deploying all need approval.

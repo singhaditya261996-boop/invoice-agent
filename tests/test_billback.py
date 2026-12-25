@@ -107,3 +107,19 @@ def test_the_scenario_is_separate_and_can_be_switched_off(tmp_path):
         tree = ast.parse(f.read_text())
         mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
         assert not any(m.startswith("app.agent") for m in mods), f
+
+
+def test_a_correction_makes_the_owner_explanation_stale_until_edited(client):
+    """Final review: after correcting £1,200 to £950 the explanation still said £1,320 and could be approved."""
+    client.post("/billback/items/E-019/review", json={"decision": "correct", "analyst": "M", "note": "Pay the quote",
+                                                       "corrected_amount": "950"})
+    charge = next(c for c in client.get("/billback").json()["owner_charges"] if c["itemId"] == "E-019")
+    assert any("edit the explanation" in u for u in charge["unresolved"])
+    assert client.post(f"/billback/charges/{charge['chargeId']}/explanation",
+                       json={"decision": "approve", "analyst": "M"}).status_code == 409
+    text = "Boiler repair at The Old Mill, at the agreed quote of £950.00 plus a 10% markup of £95.00: £1,045.00."
+    client.post(f"/billback/charges/{charge['chargeId']}/explanation", json={"decision": "edit", "analyst": "M", "text": text})
+    assert client.post(f"/billback/charges/{charge['chargeId']}/explanation",
+                       json={"decision": "approve", "analyst": "N"}).status_code == 201
+    after = next(c for c in client.get("/billback").json()["owner_charges"] if c["itemId"] == "E-019")
+    assert after["state"] == "approve" and after["text"] == text and after["edited_by"] == "M"

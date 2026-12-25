@@ -479,7 +479,10 @@ def _audit_record(batch: Batch, doc_id: str, r: InvoiceResult) -> AuditRecord:
         agent_decision=(c.proposed_action or c.action).value,
         person_decision=review.decision.value if review else None,
         person_role=review.role.value if review else None,
-        settings_version=batch.agent.settings.settings_version, policy_version=batch.agent.settings.policy_version,
+        settings_version=(review.settings_version if review and review.settings_version
+                          else batch.agent.settings.settings_version),
+        policy_version=(review.policy_version if review and review.policy_version
+                        else batch.agent.settings.policy_version),
         checks_not_performed=" | ".join(f"{s.label} ({s.reason})" for s in r.validation.checks_not_performed)
         if r.validation else "all checks: processing stopped",
     )

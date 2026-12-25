@@ -5,7 +5,8 @@
 //   PLAYWRIGHT=$(npm root -g)/playwright/index.mjs node app/frontend/e2e/journeys.mjs
 //
 // Playwright is not a project dependency (adding one needs agreement, see CLAUDE.md), so the module
-// path is passed in. UI and API addresses default to the `make demo` ports.
+// path is passed in. UI and API addresses default to the `make demo` ports. The billback steps record decisions
+// that persist, so run against a fresh var/ folder (or a fresh review_log_path) for a clean result.
 
 const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright");
 const UI = process.env.UI_URL ?? "http://localhost:5173";
@@ -146,7 +147,13 @@ await page.getByRole("button", { name: "Correct" }).click();
 await page.getByPlaceholder("What was wrong and what you changed").fill("Agreement says 10 percent");
 await page.getByRole("button", { name: "Record decision" }).click();
 await page.getByText("corrected it").first().waitFor();
-check("after resolving, the explanation can be approved",
+check("after a correction, the old explanation cannot be approved until edited",
+  await page.getByRole("button", { name: "Approve for the statement" }).isDisabled());
+await page.getByRole("button", { name: "Edit", exact: true }).click();
+await page.locator('section[aria-label="Owner charge"] textarea').fill("Turnover clean at The Old Mill: £110.00 plus the agreed 10% markup of £11.00, £121.00 in total.");
+await page.getByRole("button", { name: "Save edit" }).click();
+await page.getByText(/Edited by/).first().waitFor();
+check("once edited, the explanation can be approved",
   !(await page.getByRole("button", { name: "Approve for the statement" }).isDisabled()));
 await page.close();
 

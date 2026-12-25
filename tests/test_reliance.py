@@ -31,3 +31,21 @@ def test_reliance_report_scores_the_sample_run():
     assert r["testers"] == 3 and r["simulated_files"] == 3 and "warning" in r
     assert r["with_brief"]["decisions"] + r["without_brief"]["decisions"] == 60
     assert r["with_brief"]["followed_wrong_recommendation_rate"] is not None
+
+
+def test_the_browser_file_holds_no_answers_and_uses_the_tested_assignment():
+    public = json.loads((report.SESSION.parent / "session-public.json").read_text())
+    full = json.loads(report.SESSION.read_text())
+    assert not any("correct" in c or "seeded_wrong" in c for c in public["cases"])
+    ids = [c["case_id"] for c in full["cases"]]
+    assert public["assignments"]["T01"] == assign("T01", ids)
+
+
+def test_seeded_wrong_approvals_are_detectable_from_the_evidence_shown():
+    from data.generator.dataset import Dataset
+    from data.generator.generate import DEFAULT_OUT
+    labels = {l.doc_id: l for l in Dataset.load(DEFAULT_OUT).labels}
+    s = build(cases=20, wrong_share=0.2, seed=7)
+    for c in s["cases"]:
+        if c["seeded_wrong"] and c["recommendation"] == "pay":
+            assert labels[c["case_id"]].code.value in ("E02", "E03")

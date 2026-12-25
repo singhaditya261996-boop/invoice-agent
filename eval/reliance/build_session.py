@@ -26,6 +26,11 @@ from app.config import RunMode, Settings
 from app import reasons
 
 OUT = Path(__file__).resolve().parent / "session.json"
+PUBLIC = Path(__file__).resolve().parent / "session-public.json"  # what the browser gets: no answers
+TESTERS = [f"T{n:02d}" for n in range(1, 21)]
+# Seeded wrong approvals are drawn only from problems a tester can see on screen (prices, quantities received):
+# a duplicate or a supplier mismatch would be undetectable from the evidence shown (final review).
+VISIBLE = {"E02", "E03"}
 
 
 def _case(r, label, wrong: bool) -> dict:
@@ -72,11 +77,17 @@ def build(cases: int = 20, wrong_share: float = 0.2, seed: int = 7) -> dict:
     rng = random.Random(seed)
     pay = [r for r in results if labels[r.doc_id].action.value == "auto_approve" and r.extraction.invoice]
     hold = [r for r in results if labels[r.doc_id].action.value != "auto_approve" and r.extraction.invoice and r.brief]
-    picked = rng.sample(pay, cases // 2) + rng.sample(hold, cases - cases // 2)
+    hold_visible = [r for r in hold if labels[r.doc_id].code.value in VISIBLE]
+    n_hold = cases - cases // 2
+    seeded_holds = (round(cases * wrong_share) + 1) // 2
+    picked_hold = rng.sample(hold_visible, seeded_holds)
+    picked_hold += rng.sample([r for r in hold if r not in picked_hold], n_hold - seeded_holds)
+    picked = rng.sample(pay, cases // 2) + picked_hold
     rng.shuffle(picked)
     n_wrong = round(cases * wrong_share)
     # Seed wrong recommendations evenly across both directions: wrong approvals and wrong holds.
-    wrong_ids = {r.doc_id for r in [r for r in picked if r in hold][: (n_wrong + 1) // 2]} | \
+    visible = [r for r in picked if r in hold and labels[r.doc_id].code.value in VISIBLE]
+    wrong_ids = {r.doc_id for r in visible[: (n_wrong + 1) // 2]} | \
                 {r.doc_id for r in [r for r in picked if r in pay][: n_wrong // 2]}
     return {
         "name": "Reliance experiment: synthetic invoices, rules only",
@@ -104,4 +115,10 @@ if __name__ == "__main__":
     a = ap.parse_args()
     session = build(a.cases, a.wrong, a.seed)
     a.out.write_text(json.dumps(session, indent=2) + "\n")
+    ids = [c["case_id"] for c in session["cases"]]
+    public = {k: v for k, v in session.items() if k != "cases"} | {
+        "cases": [{k: v for k, v in c.items() if k not in ("correct", "seeded_wrong")} for c in session["cases"]],
+        "assignments": {t: assign(t, ids) for t in TESTERS},  # made by assign(), so they can be reproduced
+    }
+    PUBLIC.write_text(json.dumps(public, indent=2) + "\n")
     print(f"wrote {a.out}: {len(session['cases'])} cases, {sum(c['seeded_wrong'] for c in session['cases'])} seeded wrong")

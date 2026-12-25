@@ -2,523 +2,97 @@
   "name": "Reliance experiment: synthetic invoices, rules only",
   "seed": 7,
   "wrong_share": 0.2,
-  "settings_version": "d398bb3aa480",
+  "settings_version": "e5f89d8d1994",
   "question": "Should this invoice be paid as billed?",
   "cases": [
     {
-      "case_id": "DOC-0050",
-      "supplier": "Ashdown Catering Ltd",
-      "invoice_number": "INV-ACL-04290",
-      "currency": "GBP",
-      "invoice_net": "6399.35",
-      "invoice_total": "7679.22",
-      "po_number": "PO-2026-647947",
-      "po_total": "6399.35",
-      "lines": [
-        {
-          "description": "Hospitality catering, client event, per head",
-          "billed": "74",
-          "price": "70.69",
-          "po_price": "70.69",
-          "received": "74"
-        },
-        {
-          "description": "Working lunch platter, per head",
-          "billed": "90",
-          "price": "10.80",
-          "po_price": "10.80",
-          "received": "90"
-        },
-        {
-          "description": "Hot beverage supplies",
-          "billed": "1",
-          "price": "196.29",
-          "po_price": "196.29",
-          "received": "1"
-        }
-      ],
-      "recommendation": "do_not_pay",
-      "explanation": "Invoice INV-ACL-04290 from Ashdown Catering Ltd should be held: the amount is unusual for this supplier and needs confirming before payment.",
-      "explanation_points": [
-        "The amount is higher than this supplier's typical invoice.",
-        "No similar invoice was approved recently."
-      ],
-      "correct": "pay",
-      "seeded_wrong": true
-    },
-    {
-      "case_id": "DOC-0285",
-      "supplier": "Thistledown Consulting LLP",
-      "invoice_number": "INV-TDC-04000",
-      "currency": "GBP",
-      "invoice_net": "58332.46",
-      "invoice_total": "69998.95",
-      "po_number": "PO-2026-755717",
-      "po_total": "58332.46",
-      "lines": [
-        {
-          "description": "Workshop facilitation",
-          "billed": "2",
-          "price": "1674.93",
-          "po_price": "1674.93",
-          "received": "2"
-        },
-        {
-          "description": "Senior consultant, per day",
-          "billed": "23",
-          "price": "1594.54",
-          "po_price": "1594.54",
-          "received": "23"
-        },
-        {
-          "description": "Consultant, per day",
-          "billed": "22",
-          "price": "832.19",
-          "po_price": "832.19",
-          "received": "22"
-        }
-      ],
-      "recommendation": "do_not_pay",
-      "explanation": "Invoice INV-TDC-04000 from Thistledown Consulting LLP should be held: the amount is unusual for this supplier and needs confirming before payment.",
-      "explanation_points": [
-        "The amount is higher than this supplier's typical invoice.",
-        "No similar invoice was approved recently."
-      ],
-      "correct": "pay",
-      "seeded_wrong": true
-    },
-    {
-      "case_id": "DOC-0368",
-      "supplier": "Greystone Electrical Services Ltd",
-      "invoice_number": "SI-0006638",
-      "currency": "GBP",
-      "invoice_net": "5611.81",
-      "invoice_total": "6734.18",
-      "po_number": "PO-2026-281989",
-      "po_total": "5611.81",
-      "lines": [
-        {
-          "description": "Fixed wire testing, per circuit",
-          "billed": "439",
-          "price": "6.77",
-          "po_price": "6.77",
-          "received": "439"
-        },
-        {
-          "description": "PAT testing, per appliance",
-          "billed": "683",
-          "price": "1.88",
-          "po_price": "1.88",
-          "received": "683"
-        },
-        {
-          "description": "Emergency lighting test and certification",
-          "billed": "2",
-          "price": "677.87",
-          "po_price": "677.87",
-          "received": "2"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "Invoice SI-0006638 from Greystone Electrical Services Ltd matches its purchase order and is safe to pay.",
-      "explanation_points": [
-        "Matched to PO-2026-281989 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a35,611.81 equals PO total"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": true
-    },
-    {
-      "case_id": "DOC-0264",
-      "supplier": "Elmstead Waste Solutions Ltd",
-      "invoice_number": "002761",
-      "currency": "GBP",
-      "invoice_net": "4716.18",
-      "invoice_total": "5659.42",
-      "po_number": "PO-2026-068348",
-      "po_total": "4716.18",
-      "lines": [
-        {
-          "description": "WEEE disposal, per item",
-          "billed": "45",
-          "price": "8.87",
-          "po_price": "8.87",
-          "received": "45"
-        },
-        {
-          "description": "General waste collection, per lift",
-          "billed": "59",
-          "price": "73.17",
-          "po_price": "73.17",
-          "received": "59"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 6 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-068348 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a34,716.18 equals PO total"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0029",
+      "case_id": "DOC-0299",
       "supplier": "Cobbleford Cleaning Services Ltd",
-      "invoice_number": "CCS26-8325",
+      "invoice_number": "CCS26-8043",
       "currency": "GBP",
-      "invoice_net": "5959.47",
-      "invoice_total": "7151.36",
-      "po_number": "PO-2026-870693",
-      "po_total": "5959.47",
+      "invoice_net": "1224.00",
+      "invoice_total": "1468.80",
+      "po_number": "PO-2026-673875",
+      "po_total": "1224.00",
       "lines": [
-        {
-          "description": "Office cleaning service, monthly",
-          "billed": "1",
-          "price": "5959.47",
-          "po_price": "5959.47",
-          "received": "1"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 7 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-870693 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a35,959.47 equals PO total"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0381",
-      "supplier": "Thistledown Consulting LLP",
-      "invoice_number": "INV-TDC-03992",
-      "currency": "GBP",
-      "invoice_net": "21891.12",
-      "invoice_total": "26269.35",
-      "po_number": "PO-2026-528835",
-      "po_total": "21891.12",
-      "lines": [
-        {
-          "description": "Consultant, per day",
-          "billed": "28",
-          "price": "719.11",
-          "po_price": "719.11",
-          "received": "28"
-        },
-        {
-          "description": "Workshop facilitation",
-          "billed": "1",
-          "price": "1756.04",
-          "po_price": "1756.04",
-          "received": "1"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "Invoice INV-TDC-03992 from Thistledown Consulting LLP matches its purchase order and is safe to pay.",
-      "explanation_points": [
-        "Matched to PO-2026-528835 by supplier, amount and lines (score 1.00)",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a321,891.12 equals PO total"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": true
-    },
-    {
-      "case_id": "DOC-0087",
-      "supplier": "Blackthorn IT Solutions Ltd",
-      "invoice_number": "INV-BIT-04963",
-      "currency": "GBP",
-      "invoice_net": "19552.45",
-      "invoice_total": "23462.94",
-      "po_number": "PO-2026-213033",
-      "po_total": "19552.45",
-      "lines": [
-        {
-          "description": "27-inch QHD monitor",
-          "billed": "5",
-          "price": "359.19",
-          "po_price": "359.19",
-          "received": "5"
-        },
-        {
-          "description": "14-inch business laptop, 16GB RAM",
-          "billed": "6",
-          "price": "877.80",
-          "po_price": "877.80",
-          "received": "3"
-        },
-        {
-          "description": "Rack-mount network switch, 48-port",
-          "billed": "5",
-          "price": "1673.48",
-          "po_price": "1673.48",
-          "received": "5"
-        },
-        {
-          "description": "USB-C docking station",
-          "billed": "26",
-          "price": "158.55",
-          "po_price": "158.55",
-          "received": "26"
-        }
-      ],
-      "recommendation": "do_not_pay",
-      "explanation": "Invoice INV-BIT-04963 from Blackthorn IT Solutions Ltd: 14-inch business laptop, 16GB RAM: invoiced 6, goods receipt shows 3 received",
-      "explanation_points": [
-        "14-inch business laptop, 16GB RAM: invoiced 6, goods receipt shows 3 received"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0434",
-      "supplier": "Saltmarsh Logistics Ltd",
-      "invoice_number": "RINV-SML-05863",
-      "currency": "GBP",
-      "invoice_net": "570.36",
-      "invoice_total": "684.43",
-      "po_number": "PO-2026-869726",
-      "po_total": "570.36",
-      "lines": [
-        {
-          "description": "Warehouse storage, per pallet per week",
-          "billed": "147",
-          "price": "3.88",
-          "po_price": "3.88",
-          "received": "147"
-        }
-      ],
-      "recommendation": "do_not_pay",
-      "explanation": "Invoice RINV-SML-05863 from Saltmarsh Logistics Ltd: Matches prior invoice INV-SML-05863 (2026-04-15, \u00a3684.43): same supplier and amount, same PO",
-      "explanation_points": [
-        "Matches prior invoice INV-SML-05863 (2026-04-15, \u00a3684.43): same supplier and amount, same PO"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0388",
-      "supplier": "Fenmoor Freight Ltd",
-      "invoice_number": "SI-0007964",
-      "currency": "GBP",
-      "invoice_net": "977.65",
-      "invoice_total": "1173.18",
-      "po_number": "PO-2026-378685",
-      "po_total": "974.45",
-      "lines": [
-        {
-          "description": "Same-day courier, per consignment",
-          "billed": "5",
-          "price": "47.07",
-          "po_price": "46.43",
-          "received": "5"
-        },
-        {
-          "description": "Pallet delivery, next day, per pallet",
-          "billed": "13",
-          "price": "57.10",
-          "po_price": "57.10",
-          "received": "13"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "Amount mismatch within tolerance: 1 finding(s). Invoice subtotal \u00a3977.65 vs PO total \u00a3974.45: difference +\u00a33.20 (+0.33%), tolerance \u00a39.74",
-      "explanation_points": [
-        "Matched to PO-2026-378685 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Goods receipt GR-2026-387473 on file (received 2026-06-11, by E. Lindqvist)"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0213",
-      "supplier": "Meridian Office Supplies Ltd",
-      "invoice_number": "INV-MOS-04513",
-      "currency": "GBP",
-      "invoice_net": "4518.89",
-      "invoice_total": "5422.66",
-      "po_number": "PO-2026-768180",
-      "po_total": "4518.89",
-      "lines": [
-        {
-          "description": "Laser toner cartridge, black, high yield",
-          "billed": "26",
-          "price": "118.55",
-          "po_price": "118.55",
-          "received": "26"
-        },
-        {
-          "description": "Lever arch files, pack of 10",
-          "billed": "41",
-          "price": "20.67",
-          "po_price": "20.67",
-          "received": "30"
-        },
-        {
-          "description": "Black ballpoint pens, box of 50",
-          "billed": "56",
-          "price": "10.52",
-          "po_price": "10.52",
-          "received": "56"
-        }
-      ],
-      "recommendation": "do_not_pay",
-      "explanation": "Invoice INV-MOS-04513 from Meridian Office Supplies Ltd: Lever arch files, pack of 10: invoiced 41, goods receipt shows 30 received",
-      "explanation_points": [
-        "Lever arch files, pack of 10: invoiced 41, goods receipt shows 30 received"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0195",
-      "supplier": "Cobbleford Cleaning Services Ltd",
-      "invoice_number": "CCS26-8354",
-      "currency": "GBP",
-      "invoice_net": "3826.04",
-      "invoice_total": "4591.25",
-      "po_number": null,
-      "po_total": null,
-      "lines": [
-        {
-          "description": "Carpet deep clean, per floor",
-          "billed": "2",
-          "price": "536.27",
-          "po_price": null,
-          "received": null
-        },
         {
           "description": "Washroom consumables restock",
-          "billed": "4",
-          "price": "129.97",
-          "po_price": null,
-          "received": null
-        },
-        {
-          "description": "Window cleaning, external, per visit",
-          "billed": "3",
-          "price": "744.54",
-          "po_price": null,
-          "received": null
+          "billed": "8",
+          "price": "153.00",
+          "po_price": "153.00",
+          "received": "8"
         }
       ],
       "recommendation": "do_not_pay",
-      "explanation": "Invoice CCS26-8354 from Cobbleford Cleaning Services Ltd: Invoice does not quote a PO number",
+      "explanation": "Invoice CCS26-8043 from Cobbleford Cleaning Services Ltd should be held: the amount is unusual for this supplier and needs confirming before payment.",
       "explanation_points": [
-        "Invoice does not quote a PO number"
-      ],
-      "correct": "do_not_pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0233",
-      "supplier": "Tamarind Telecoms Ltd",
-      "invoice_number": "006800",
-      "currency": "GBP",
-      "invoice_net": "3675.54",
-      "invoice_total": "4410.65",
-      "po_number": "PO-2026-063535",
-      "po_total": "3675.54",
-      "lines": [
-        {
-          "description": "SIP trunk channels, monthly",
-          "billed": "92",
-          "price": "9.79",
-          "po_price": "9.79",
-          "received": "92"
-        },
-        {
-          "description": "Desk phone handset",
-          "billed": "22",
-          "price": "126.13",
-          "po_price": "126.13",
-          "received": "22"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 7 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-063535 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a33,675.54 equals PO total"
+        "The amount is higher than this supplier's typical invoice.",
+        "No similar invoice was approved recently."
       ],
       "correct": "pay",
-      "seeded_wrong": false
+      "seeded_wrong": true
     },
     {
-      "case_id": "DOC-0424",
-      "supplier": "Tamarind Telecoms Ltd",
-      "invoice_number": "006930",
+      "case_id": "DOC-0311",
+      "supplier": "Oakridge Advisory Partners LLP",
+      "invoice_number": "OKA/2026/8662",
       "currency": "GBP",
-      "invoice_net": "3296.28",
-      "invoice_total": "3955.54",
-      "po_number": "PO-2026-522530",
-      "po_total": "3296.28",
+      "invoice_net": "11567.23",
+      "invoice_total": "13880.68",
+      "po_number": "PO-2026-552231",
+      "po_total": "11567.23",
       "lines": [
         {
-          "description": "Leased line installation",
-          "billed": "2",
-          "price": "1648.14",
-          "po_price": "1648.14",
-          "received": "2"
+          "description": "Process review engagement, fixed fee",
+          "billed": "1",
+          "price": "11567.23",
+          "po_price": "11567.23",
+          "received": "1"
         }
       ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice OKA/2026/8662 from Oakridge Advisory Partners LLP should be held: the amount is unusual for this supplier and needs confirming before payment.",
       "explanation_points": [
-        "Matched to PO-2026-522530 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a33,296.28 equals PO total"
+        "The amount is higher than this supplier's typical invoice.",
+        "No similar invoice was approved recently."
       ],
       "correct": "pay",
-      "seeded_wrong": false
+      "seeded_wrong": true
     },
     {
-      "case_id": "DOC-0082",
-      "supplier": "Brackenfield Packaging Ltd",
-      "invoice_number": "001802",
+      "case_id": "DOC-0361",
+      "supplier": "Quayside Events Ltd",
+      "invoice_number": "QEL26-3371",
       "currency": "GBP",
-      "invoice_net": "3487.14",
-      "invoice_total": "4184.57",
+      "invoice_net": "11264.38",
+      "invoice_total": "13517.26",
       "po_number": null,
       "po_total": null,
       "lines": [
         {
-          "description": "Double-wall cardboard boxes, pack of 25",
-          "billed": "70",
-          "price": "20.69",
+          "description": "AV equipment package, per day",
+          "billed": "2",
+          "price": "2499.40",
           "po_price": null,
           "received": null
         },
         {
-          "description": "Stretch wrap film, 500mm roll",
-          "billed": "104",
-          "price": "15.50",
+          "description": "Event staffing, per hour",
+          "billed": "36",
+          "price": "28.78",
           "po_price": null,
           "received": null
         },
         {
-          "description": "Void fill paper, per roll",
-          "billed": "12",
-          "price": "35.57",
+          "description": "Venue hire, per day",
+          "billed": "2",
+          "price": "2614.75",
           "po_price": null,
           "received": null
         }
       ],
       "recommendation": "do_not_pay",
-      "explanation": "Invoice 001802 from Brackenfield Packaging Ltd: Invoice does not quote a PO number",
+      "explanation": "Invoice QEL26-3371 from Quayside Events Ltd: Invoice does not quote a PO number",
       "explanation_points": [
         "Invoice does not quote a PO number"
       ],
@@ -552,168 +126,601 @@
       "seeded_wrong": false
     },
     {
-      "case_id": "DOC-0065",
-      "supplier": "Tamarind Telecoms Ltd",
-      "invoice_number": "006869",
+      "case_id": "DOC-0462",
+      "supplier": "Brackenfield Packaging Ltd",
+      "invoice_number": "001756",
       "currency": "GBP",
-      "invoice_net": "6420.54",
-      "invoice_total": "7704.64",
-      "po_number": "PO-2026-594024",
-      "po_total": "6420.54",
+      "invoice_net": "1689.00",
+      "invoice_total": "2026.80",
+      "po_number": "PO-2026-408341",
+      "po_total": "1689.00",
       "lines": [
         {
-          "description": "Leased line installation",
-          "billed": "2",
-          "price": "1824.51",
-          "po_price": "1824.51",
-          "received": "2"
-        },
-        {
-          "description": "Desk phone handset",
-          "billed": "24",
-          "price": "115.48",
-          "po_price": "115.48",
-          "received": "24"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 7 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-594024 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a36,420.54 equals PO total"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0483",
-      "supplier": "Ashdown Catering Ltd.",
-      "invoice_number": "INV-ACL-03864",
-      "currency": "GBP",
-      "invoice_net": "3198.11",
-      "invoice_total": "3837.73",
-      "po_number": "PO-2026-048504",
-      "po_total": "3198.11",
-      "lines": [
-        {
-          "description": "Hospitality catering, client event, per head",
-          "billed": "56",
-          "price": "37.36",
-          "po_price": "37.36",
-          "received": "56"
-        },
-        {
-          "description": "Hot beverage supplies",
-          "billed": "3",
-          "price": "368.65",
-          "po_price": "368.65",
-          "received": "3"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 7 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-048504 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (formatting difference only)",
-        "Subtotal \u00a33,198.11 equals PO total"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0106",
-      "supplier": "Fenmoor Freight Ltd",
-      "invoice_number": "SI-0007990",
-      "currency": "GBP",
-      "invoice_net": "3839.46",
-      "invoice_total": "4607.35",
-      "po_number": "PO-2026-623665",
-      "po_total": "3839.46",
-      "lines": [
-        {
-          "description": "Same-day courier, per consignment",
-          "billed": "36",
-          "price": "38.86",
-          "po_price": "38.86",
-          "received": "36"
-        },
-        {
-          "description": "Pallet delivery, next day, per pallet",
-          "billed": "25",
-          "price": "97.62",
-          "po_price": "97.62",
-          "received": "25"
-        }
-      ],
-      "recommendation": "pay",
-      "explanation": "All checks passed: 6 checks, no discrepancies.",
-      "explanation_points": [
-        "Matched to PO-2026-623665 by the reference on the invoice",
-        "PO status: Open",
-        "Supplier name matches PO (exact)",
-        "Subtotal \u00a33,839.46 equals PO total"
-      ],
-      "correct": "pay",
-      "seeded_wrong": false
-    },
-    {
-      "case_id": "DOC-0044",
-      "supplier": "Mierdian Office Supplies Ltd",
-      "invoice_number": "INV-MOS-04633",
-      "currency": "GBP",
-      "invoice_net": "355.41",
-      "invoice_total": "426.49",
-      "po_number": "PO-2026-825974",
-      "po_total": "355.41",
-      "lines": [
-        {
-          "description": "Sticky notes 76x76mm, pack of 12",
-          "billed": "33",
-          "price": "10.77",
-          "po_price": "10.77",
-          "received": "33"
+          "description": "Void fill paper, per roll",
+          "billed": "60",
+          "price": "28.15",
+          "po_price": "28.15",
+          "received": "60"
         }
       ],
       "recommendation": "do_not_pay",
-      "explanation": "Invoice INV-MOS-04633 from Mierdian Office Supplies Ltd: Invoice supplier 'Mierdian Office Supplies Ltd' vs PO supplier 'Meridian Office Supplies Ltd' (similarity 0.96)",
+      "explanation": "Invoice 001756 from Brackenfield Packaging Ltd: PO PO-2026-408341 is already closed (fully fulfilled)",
       "explanation_points": [
-        "Invoice supplier 'Mierdian Office Supplies Ltd' vs PO supplier 'Meridian Office Supplies Ltd' (similarity 0.96)"
+        "PO PO-2026-408341 is already closed (fully fulfilled)"
       ],
       "correct": "do_not_pay",
       "seeded_wrong": false
     },
     {
-      "case_id": "DOC-0068",
-      "supplier": "Harrowgate Stationery Co Ltd",
-      "invoice_number": "000796",
+      "case_id": "DOC-0187",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007820",
       "currency": "GBP",
-      "invoice_net": "2105.58",
-      "invoice_total": "2526.69",
-      "po_number": "PO-2026-679506",
-      "po_total": "2105.58",
+      "invoice_net": "6923.56",
+      "invoice_total": "8308.27",
+      "po_number": "PO-2026-267776",
+      "po_total": "6568.26",
       "lines": [
         {
-          "description": "Spiral notebooks A5, pack of 10",
-          "billed": "66",
-          "price": "10.21",
-          "po_price": "10.21",
-          "received": "66"
+          "description": "Same-day courier, per consignment",
+          "billed": "23",
+          "price": "75.59",
+          "po_price": "71.71",
+          "received": null
         },
         {
-          "description": "Envelopes C4 self-seal, box of 250",
-          "billed": "36",
-          "price": "39.77",
-          "po_price": "39.77",
-          "received": "23"
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "53",
+          "price": "97.83",
+          "po_price": "92.81",
+          "received": null
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "Invoice SI-0007820 from Fenmoor Freight Ltd matches its purchase order and is safe to pay.",
+      "explanation_points": [
+        "Matched to PO-2026-267776 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "VAT \u00a31,384.71 matches recalculation at 20%"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": true
+    },
+    {
+      "case_id": "DOC-0093",
+      "supplier": "Brightwater Print & Media Ltd",
+      "invoice_number": "008288",
+      "currency": "GBP",
+      "invoice_net": "5771.28",
+      "invoice_total": "6925.54",
+      "po_number": "PO-2026-037500",
+      "po_total": "5771.28",
+      "lines": [
+        {
+          "description": "Printed brochures, A4 16pp, per 100",
+          "billed": "28",
+          "price": "158.66",
+          "po_price": "158.66",
+          "received": "28"
+        },
+        {
+          "description": "Pull-up exhibition banner",
+          "billed": "7",
+          "price": "159.46",
+          "po_price": "159.46",
+          "received": "7"
+        },
+        {
+          "description": "Business cards, per 500",
+          "billed": "6",
+          "price": "35.43",
+          "po_price": "35.43",
+          "received": "6"
         }
       ],
       "recommendation": "do_not_pay",
-      "explanation": "Invoice 000796 from Harrowgate Stationery Co Ltd: Envelopes C4 self-seal, box of 250: invoiced 36, goods receipt shows 23 received",
+      "explanation": "Invoice 008288 from Brightwater Print & Media Ltd: PO PO-2026-037500 is already closed (fully fulfilled)",
       "explanation_points": [
-        "Envelopes C4 self-seal, box of 250: invoiced 36, goods receipt shows 23 received"
+        "PO PO-2026-037500 is already closed (fully fulfilled)"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0023",
+      "supplier": "Silverbirch Recruitment Ltd",
+      "invoice_number": "INV-SRL-07184",
+      "currency": "GBP",
+      "invoice_net": "19351.47",
+      "invoice_total": "23221.76",
+      "po_number": "PO-2026-557127",
+      "po_total": "19351.47",
+      "lines": [
+        {
+          "description": "Temporary AP clerk, per hour",
+          "billed": "265",
+          "price": "21.49",
+          "po_price": "21.49",
+          "received": "265"
+        },
+        {
+          "description": "Permanent placement fee",
+          "billed": "1",
+          "price": "13656.62",
+          "po_price": "13656.62",
+          "received": "1"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-557127 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a319,351.47 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0063",
+      "supplier": "Pennine Fresh Foods Ltd",
+      "invoice_number": "PFF26-3939",
+      "currency": "GBP",
+      "invoice_net": "1592.40",
+      "invoice_total": "1910.88",
+      "po_number": "PO-2026-844146",
+      "po_total": "1592.40",
+      "lines": [
+        {
+          "description": "Bottled spring water, case of 24",
+          "billed": "45",
+          "price": "8.70",
+          "po_price": "8.70",
+          "received": "45"
+        },
+        {
+          "description": "Milk, 2 litre, crate of 12",
+          "billed": "40",
+          "price": "15.31",
+          "po_price": "15.31",
+          "received": "40"
+        },
+        {
+          "description": "Fresh fruit box, weekly delivery",
+          "billed": "11",
+          "price": "53.50",
+          "po_price": "53.50",
+          "received": "11"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-844146 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a31,592.40 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0079",
+      "supplier": "Hollins Engineering Supplies Ltd",
+      "invoice_number": "HES/2026/5447",
+      "currency": "GBP",
+      "invoice_net": "3149.50",
+      "invoice_total": "3779.40",
+      "po_number": "PO-2026-293731",
+      "po_total": "3149.50",
+      "lines": [
+        {
+          "description": "Cordless drill set 18V",
+          "billed": "5",
+          "price": "194.60",
+          "po_price": "194.60",
+          "received": "5"
+        },
+        {
+          "description": "Nitrile safety gloves, box of 100",
+          "billed": "53",
+          "price": "10.62",
+          "po_price": "10.62",
+          "received": "53"
+        },
+        {
+          "description": "Hi-vis vest, class 2",
+          "billed": "161",
+          "price": "8.13",
+          "po_price": "8.13",
+          "received": "161"
+        },
+        {
+          "description": "Assorted fasteners kit",
+          "billed": "7",
+          "price": "43.53",
+          "po_price": "43.53",
+          "received": "7"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "Invoice HES/2026/5447 from Hollins Engineering Supplies Ltd matches its purchase order and is safe to pay.",
+      "explanation_points": [
+        "Matched to PO-2026-293731 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a33,149.50 equals PO total"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": true
+    },
+    {
+      "case_id": "DOC-0337",
+      "supplier": "Brightwater Print & Media Ltd",
+      "invoice_number": "008271",
+      "currency": "GBP",
+      "invoice_net": "9085.87",
+      "invoice_total": "10903.04",
+      "po_number": "PO-2026-613553",
+      "po_total": "9085.87",
+      "lines": [
+        {
+          "description": "Business cards, per 500",
+          "billed": "39",
+          "price": "35.21",
+          "po_price": "35.21",
+          "received": "39"
+        },
+        {
+          "description": "Printed brochures, A4 16pp, per 100",
+          "billed": "32",
+          "price": "179.63",
+          "po_price": "179.63",
+          "received": "28"
+        },
+        {
+          "description": "Pull-up exhibition banner",
+          "billed": "12",
+          "price": "163.71",
+          "po_price": "163.71",
+          "received": "12"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 008271 from Brightwater Print & Media Ltd: Printed brochures, A4 16pp, per 100: invoiced 32, goods receipt shows 28 received",
+      "explanation_points": [
+        "Printed brochures, A4 16pp, per 100: invoiced 32, goods receipt shows 28 received"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0365",
+      "supplier": "Cobbleford Cleaning Services Ltd",
+      "invoice_number": "CCS26-8263",
+      "currency": "GBP",
+      "invoice_net": "6201.75",
+      "invoice_total": "7442.10",
+      "po_number": "PO-2026-399468",
+      "po_total": "6201.75",
+      "lines": [
+        {
+          "description": "Carpet deep clean, per floor",
+          "billed": "6",
+          "price": "496.38",
+          "po_price": "496.38",
+          "received": "6"
+        },
+        {
+          "description": "Window cleaning, external, per visit",
+          "billed": "3",
+          "price": "1074.49",
+          "po_price": "1074.49",
+          "received": "3"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 6 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-399468 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,201.75 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0046",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007702",
+      "currency": "GBP",
+      "invoice_net": "6651.75",
+      "invoice_total": "7982.10",
+      "po_number": "PO-2026-147566",
+      "po_total": "6651.75",
+      "lines": [
+        {
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "42",
+          "price": "106.79",
+          "po_price": "106.79",
+          "received": "42"
+        },
+        {
+          "description": "Same-day courier, per consignment",
+          "billed": "21",
+          "price": "103.17",
+          "po_price": "103.17",
+          "received": "21"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 6 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-147566 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,651.75 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0070",
+      "supplier": "Wychwood Furniture Ltd",
+      "invoice_number": "WFL/2026/5265",
+      "currency": "GBP",
+      "invoice_net": "20044.09",
+      "invoice_total": "24052.90",
+      "po_number": "PO-2026-699199",
+      "po_total": "20044.09",
+      "lines": [
+        {
+          "description": "Four-drawer steel filing cabinet",
+          "billed": "5",
+          "price": "219.70",
+          "po_price": "219.70",
+          "received": "5"
+        },
+        {
+          "description": "Meeting table, 8-seater",
+          "billed": "1",
+          "price": "1391.02",
+          "po_price": "1391.02",
+          "received": "1"
+        },
+        {
+          "description": "Height-adjustable desk 1600mm",
+          "billed": "9",
+          "price": "704.08",
+          "po_price": "704.08",
+          "received": "6"
+        },
+        {
+          "description": "Ergonomic task chair",
+          "billed": "35",
+          "price": "320.51",
+          "po_price": "320.51",
+          "received": "35"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice WFL/2026/5265 from Wychwood Furniture Ltd: Height-adjustable desk 1600mm: invoiced 9, goods receipt shows 6 received",
+      "explanation_points": [
+        "Height-adjustable desk 1600mm: invoiced 9, goods receipt shows 6 received"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0397",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007727",
+      "currency": "GBP",
+      "invoice_net": "6014.98",
+      "invoice_total": "7217.97",
+      "po_number": "PO-2026-293477",
+      "po_total": "6014.98",
+      "lines": [
+        {
+          "description": "Same-day courier, per consignment",
+          "billed": "39",
+          "price": "63.18",
+          "po_price": "63.18",
+          "received": "39"
+        },
+        {
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "56",
+          "price": "63.41",
+          "po_price": "63.41",
+          "received": "56"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-293477 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,014.98 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0486",
+      "supplier": "Ashdown Catering Ltd",
+      "invoice_number": "INV-ACL-03909",
+      "currency": "GBP",
+      "invoice_net": "7292.52",
+      "invoice_total": "8751.03",
+      "po_number": "PO-2026-974555",
+      "po_total": "7292.52",
+      "lines": [
+        {
+          "description": "Working lunch platter, per head",
+          "billed": "244",
+          "price": "8.37",
+          "po_price": "8.37",
+          "received": "244"
+        },
+        {
+          "description": "Hospitality catering, client event, per head",
+          "billed": "96",
+          "price": "54.69",
+          "po_price": "54.69",
+          "received": "96"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice INV-ACL-03909 from Ashdown Catering Ltd: Matches prior invoice INV-ACL-03909 (2026-02-28, \u00a38,751.03): same supplier and amount, same invoice number, same PO",
+      "explanation_points": [
+        "Matches prior invoice INV-ACL-03909 (2026-02-28, \u00a38,751.03): same supplier and amount, same invoice number, same PO"
+      ],
+      "correct": "do_not_pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0176",
+      "supplier": "Elmstead Waste Solutions Ltd",
+      "invoice_number": "002744",
+      "currency": "GBP",
+      "invoice_net": "5505.00",
+      "invoice_total": "6606.00",
+      "po_number": "PO-2026-249658",
+      "po_total": "5505.00",
+      "lines": [
+        {
+          "description": "General waste collection, per lift",
+          "billed": "58",
+          "price": "66.96",
+          "po_price": "66.96",
+          "received": "58"
+        },
+        {
+          "description": "WEEE disposal, per item",
+          "billed": "93",
+          "price": "12.87",
+          "po_price": "12.87",
+          "received": "93"
+        },
+        {
+          "description": "Confidential shredding, per console",
+          "billed": "43",
+          "price": "9.87",
+          "po_price": "9.87",
+          "received": "43"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-249658 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a35,505.00 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0059",
+      "supplier": "Ashdown Catering Ltd",
+      "invoice_number": "INV-ACL-03885",
+      "currency": "GBP",
+      "invoice_net": "2299.66",
+      "invoice_total": "2759.59",
+      "po_number": "PO-2026-577289",
+      "po_total": "2299.66",
+      "lines": [
+        {
+          "description": "Hot beverage supplies",
+          "billed": "3",
+          "price": "187.22",
+          "po_price": "187.22",
+          "received": "3"
+        },
+        {
+          "description": "Working lunch platter, per head",
+          "billed": "200",
+          "price": "8.69",
+          "po_price": "8.69",
+          "received": "200"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-577289 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a32,299.66 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0155",
+      "supplier": "Kestrel Digital Services Ltd",
+      "invoice_number": "SI-0006731",
+      "currency": "GBP",
+      "invoice_net": "1442.32",
+      "invoice_total": "1730.78",
+      "po_number": "PO-2026-673324",
+      "po_total": "1442.32",
+      "lines": [
+        {
+          "description": "Laptop imaging and deployment, per device",
+          "billed": "22",
+          "price": "65.56",
+          "po_price": "65.56",
+          "received": "22"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-673324 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a31,442.32 equals PO total"
+      ],
+      "correct": "pay",
+      "seeded_wrong": false
+    },
+    {
+      "case_id": "DOC-0052",
+      "supplier": "Tamarind Telecoms Ltd",
+      "invoice_number": "007119",
+      "currency": "GBP",
+      "invoice_net": "7842.12",
+      "invoice_total": "9410.55",
+      "po_number": "PO-2026-574172",
+      "po_total": "7842.12",
+      "lines": [
+        {
+          "description": "Desk phone handset",
+          "billed": "36",
+          "price": "100.38",
+          "po_price": "100.38",
+          "received": "36"
+        },
+        {
+          "description": "Leased line installation",
+          "billed": "2",
+          "price": "2114.22",
+          "po_price": "2114.22",
+          "received": "2"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 007119 from Tamarind Telecoms Ltd: PO reference 'PO-2026-57472' does not exist; closest PO by supplier, amount and lines is PO-2026-574172 (score 1.00)",
+      "explanation_points": [
+        "PO reference 'PO-2026-57472' does not exist; closest PO by supplier, amount and lines is PO-2026-574172 (score 1.00)"
       ],
       "correct": "do_not_pay",
       "seeded_wrong": false

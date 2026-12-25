@@ -1,7 +1,7 @@
 section,item,value
-batch,batch_id,B-10cae398
-batch,settings_version,09e64b2578de
-batch,policy_version,57937058abf8
+batch,batch_id,B-f7b1329f
+batch,settings_version,f300949ff3c2
+batch,policy_version,024883075eb1
 batch,shadow_mode,False
 batch,invoices,27
 batch,decided_by_agent,7
@@ -13,6 +13,13 @@ batch,overrides,0
 batch,reversed_agent_decisions,0
 batch,approved_by_approver_role,0
 batch,not_auto_approved_because_checks_did_not_run,0
+batch,value_auto_approved,28404.38
+batch,value_auto_rejected,27274.84
+batch,value_escalated,125777.26
+batch,value_approved_by_people,0
+batch,analyst_approval_limit,10000
+batch,agent_approval_limit,none: the agent may approve invoices above the analyst limit
+batch,prepared_at,2026-12-25T23:42:22+00:00
 batch,shadow_agreement_rate,None
 decisions by code and action,E01 / auto_approve,1
 decisions by code and action,E02 / escalate,2
@@ -29,3 +36,5 @@ not covered by this log,3,"Duplicate history covers invoices processed by this t
 not covered by this log,4,"In demo mode, AI model answers are recorded responses replayed, not live calls."
 not covered by this log,5,Changes made to purchase orders or goods receipts after processing are not tracked.
 not covered by this log,6,"Confidence is a rule-based score, not a calibrated probability."
+not covered by this log,7,Saved batch files on disk can be edited outside the tool without leaving a trace; there is no tamper-evident log.
+not covered by this log,8,"There is no preparer or reviewer sign-off on this summary; it is a report, not an attestation."

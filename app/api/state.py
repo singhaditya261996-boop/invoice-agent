@@ -140,6 +140,10 @@ class Registry:
         self.batches: dict[str, Batch] = {}
         self._log_lock = threading.Lock()
         self._save_lock = threading.Lock()
+        # D-26: uploaded batches share one live invoice history and one processing lock, so every duplicate check
+        # sees every invoice processed so far, in whichever batch and whenever it was added.
+        self._shared_processed: list = []
+        self._shared_lock = threading.Lock()
         self._load()
 
     def create(
@@ -160,25 +164,23 @@ class Registry:
             agent=self._agent(purchase_orders, goods_receipts, mode, shadow_mode),
             pending=list(items), sources=dict(items), on_change=self.save, shared_history=shared_history,
         )
-        self._seed_history(batch)
+        self._share(batch)
         self.batches[batch_id] = batch
         return batch
 
-    def _seed_history(self, batch: Batch) -> None:
-        """D-26: give a shared batch every invoice processed by earlier shared batches, for duplicate checks."""
-        if not (batch.shared_history and self.settings.cross_batch_duplicates):
-            return
-        earlier = sorted((b for b in self.batches.values() if b.shared_history and b.created_at < batch.created_at
-                          and b.id != batch.id), key=lambda b: b.created_at)
-        for other in earlier:
-            reviews = other.reviews
-            for doc_id, r in list(other.results.items()):
-                if r.extraction.invoice is not None:
-                    batch.agent.store.record(f"{other.id}/{doc_id}", r.extraction.invoice,
-                                             r.match.matched_po if r.match else None, verified=r.match is not None)
-                    review = reviews.get(doc_id)
-                    batch.agent.store.processed[-1].rejected_by_person = bool(
-                        review and review.decision.value == "reject")
+    def _share(self, batch: Batch) -> None:
+        if batch.shared_history and self.settings.cross_batch_duplicates:
+            batch.agent.store.processed = self._shared_processed
+            batch.agent.store.label = batch.id
+            batch.lock = self._shared_lock
+
+    def _mark_rejected(self, batch: Batch, doc_id: str) -> None:
+        """D-28: a later copy of an invoice a person rejected may be its corrected resubmission."""
+        store = batch.agent.store
+        ref = f"{store.label}/{doc_id}" if store.label else doc_id
+        for p in store.processed:
+            if p.doc_id == ref:
+                p.rejected_by_person = True
 
     def _agent(self, pos, grs, mode: RunMode | None, shadow_mode: bool | None) -> InvoiceAgent:
         settings = self.settings.model_copy(update={
@@ -190,6 +192,8 @@ class Registry:
 
     def record_review(self, batch: Batch, review: Review) -> None:
         batch.history.setdefault(review.doc_id, []).append(review)
+        if review.decision.value == "reject":
+            self._mark_rejected(batch, review.doc_id)
         path = self.settings.review_log_path
         with self._log_lock:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -232,7 +236,7 @@ class Registry:
         results = [InvoiceResult.model_validate(r) for r in data["results"]]
         probe = Batch(id=data["id"], name="", mode=mode, created_at=datetime.fromisoformat(data["created_at"]),
                       agent=agent, pending=[], shared_history=data.get("shared_history", False))
-        self._seed_history(probe)
+        self._share(probe)
         for r in results:  # rebuild the duplicate history exactly as processing left it
             if r.extraction.invoice is not None:
                 agent.store.record(r.doc_id, r.extraction.invoice, r.match.matched_po if r.match else None,
@@ -246,8 +250,11 @@ class Registry:
             pending=[(d, s) for d, s in sources.items() if d not in done], sources=sources,
             results={r.doc_id: r for r in results}, errors=data.get("errors", {}),
             history={d: [Review.model_validate(r) for r in rs] for d, rs in data.get("history", {}).items()},
-            status=BatchStatus.COMPLETE, on_change=self.save,
+            status=BatchStatus.COMPLETE, on_change=self.save, lock=probe.lock,
         )
+        for doc_id, review in batch.reviews.items():
+            if review.decision.value == "reject":
+                self._mark_rejected(batch, doc_id)
         if batch.pending:  # interrupted while processing: finish the rest
             threading.Thread(target=batch.run, daemon=True).start()
         return batch

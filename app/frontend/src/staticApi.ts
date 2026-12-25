@@ -179,12 +179,18 @@ export const staticApi = {
       const history = [...i.history, ...events.filter((e) => e.kind === "item" && e.subject === i.id)];
       return { ...i, history, resolution: history.at(-1) ?? null };
     });
-    const resolved = new Set(items.filter((i) => i.resolution).map((i) => i.id));
+    const resolution = new Map(items.filter((i) => i.resolution).map((i) => [i.id, i.resolution!]));
     const charges = v.owner_charges.map((c) => {
-      const last = events.filter((e) => e.kind === "explanation" && e.subject === c.chargeId).at(-1);
-      return { ...c, unresolved: resolved.has(c.itemId) ? [] : c.unresolved,
-        state: (last?.decision ?? c.state) as typeof c.state, text: last?.text ?? c.text,
-        edited_by: last?.decision === "edit" ? last.analyst : c.edited_by };
+      const mine = events.filter((e) => e.kind === "explanation" && e.subject === c.chargeId);
+      const last = mine.at(-1);
+      const edit = [...mine].reverse().find((e) => e.decision === "edit");
+      const res = resolution.get(c.itemId);
+      const unresolved = res ? [] : c.unresolved;  // mirrors scenarios/str_billback/api.py
+      if (res?.decision === "correct" && !(edit && edit.created_at > res.created_at)) {
+        unresolved.push("the record was corrected; edit the explanation to match before approving");
+      }
+      return { ...c, unresolved, state: (last?.decision ?? c.state) as typeof c.state, text: edit?.text ?? c.text,
+        edited_by: edit ? edit.analyst : c.edited_by };
     });
     return { ...v, items, owner_charges: charges,
       summary: { ...v.summary, resolved: items.filter((i) => i.status !== "clean" && i.resolution).length } };

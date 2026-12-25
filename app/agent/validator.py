@@ -408,6 +408,8 @@ def _check_duplicate(invoice: Invoice, po, store: DataStore, settings: Settings,
         checked.append(f"No prior invoice from this supplier for {gbp(invoice.total_amount)} "
                        f"within ±{settings.duplicate_date_window_days} day(s), or with the same invoice number")
         return []
+    # An exact resend (same invoice number) outranks any other reading, such as a recurring bill (final review).
+    hits = sorted(hits, key=lambda h: h[0].invoice.invoice_number != invoice.invoice_number)
     prior, basis = hits[0]
     same_number = prior.invoice.invoice_number == invoice.invoice_number
     same_po = po is not None and prior.po_number == po.po_number

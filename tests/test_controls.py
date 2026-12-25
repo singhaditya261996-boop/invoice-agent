@@ -115,7 +115,7 @@ def test_recurring_monthly_bills_are_not_duplicates(tmp_path):
     # They still go to a person: each bill is a part of a blanket PO, which the engine does not settle alone (D-19).
     assert all(r["action"] == "escalate" for r in rows)
     # Off (the default), the warning stays but says what it probably is.
-    default = Settings(mode=RunMode.OFFLINE, review_log_path=tmp_path / "d.jsonl")
+    default = Settings(mode=RunMode.OFFLINE, review_log_path=tmp_path / "default" / "d.jsonl")
     c = TestClient(create_app(default))
     bid, rows = upload(c, *bills, pos=[monthly], receipts=[service])
     assert rows[1]["code"] == "E04" and rows[1]["action"] == "escalate"
@@ -135,3 +135,33 @@ def test_dashboard_counts_duplicate_flags_and_what_people_did(client):
         client.post(f"/batches/{bid}/results/{dup['doc_id']}/review",
                     json={"decision": "reject", "analyst": "A. Analyst", "note": "Resent copy"})
         assert client.get(f"/batches/{bid}/dashboard").json()["duplicate_flags_confirmed"] == 1
+
+
+def test_an_invoice_added_to_an_older_batch_is_checked_against_newer_ones(client):
+    """Final review: B approved INV-900, then INV-900 added to the older batch A was approved again."""
+    a, _ = upload(client, invoice("INV-899", supplier_name="Unrelated Trading Ltd", ref=None))
+    b, rows = upload(client, invoice("INV-900"))
+    assert rows[0]["action"] == "auto_approve"
+    added = client.post(f"/batches/{a}/invoices", json={"invoice": invoice("INV-900").model_dump(mode="json")}).json()
+    assert added["result"]["classification"]["code"] == "E04"
+    assert added["result"]["classification"]["action"] != "auto_approve"
+
+
+def test_a_person_rejecting_an_invoice_protects_its_resubmission_in_a_later_batch(client):
+    a, rows = upload(client, invoice("INV-910", ref=None))
+    client.post(f"/batches/{a}/results/{rows[0]['doc_id']}/review",
+                json={"decision": "reject", "analyst": "A. Analyst", "note": "No PO quoted"})
+    _, rows = upload(client, invoice("INV-910"))
+    assert rows[0]["code"] == "E04" and rows[0]["action"] == "escalate"
+
+
+def test_an_exact_resend_stays_a_duplicate_with_recurring_recognition_on(tmp_path):
+    """Final review: with recognition on, an exact resend lost its flag because only the first match was read."""
+    from datetime import date
+    monthly = po(lines=(("Cleaning service, monthly", 1, 400),), number="PO-1").model_copy(update={"total_amount": D(4800)})
+    service = receipt((("Cleaning service, monthly", 1),))
+    jan = invoice("CLN-1", lines=(("Cleaning service, monthly", 1, 400),), on=date(2026, 1, 1), ref="PO-1")
+    feb = invoice("CLN-2", lines=(("Cleaning service, monthly", 1, 400),), on=date(2026, 2, 1), ref="PO-1")
+    on = Settings(mode=RunMode.OFFLINE, review_log_path=tmp_path / "r.jsonl", recognise_recurring_bills=True)
+    _, rows = upload(TestClient(create_app(on)), jan, feb, feb, pos=[monthly], receipts=[service])
+    assert rows[2]["code"] == "E04"

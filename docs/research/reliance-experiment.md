@@ -22,18 +22,19 @@ Each is compared with and without the explanation. This was assumption AS05 and 
   - The ground truth comes from the generator's labels.
   - `python -m eval.reliance.build_session` builds them with the rules only, so no model is called and nothing is spent.
 - **Evidence.** Every case shows the same figures in both conditions: invoice and PO totals, and each line's billed and received quantities and prices.
-- **Seeded errors.** On 4 of the 20 cases (20%) the recommendation is deliberately wrong:
+- **Seeded errors.** On 4 of the 20 cases (20%) the recommendation is deliberately wrong. Wrong approvals are drawn only from problems visible on screen (prices, quantities received), so a careful tester can catch them:
   - 2 are wrong approvals and 2 are wrong holds;
   - their explanations argue for the wrong answer, as a persuasive but mistaken agent would;
   - the session file records which cases are seeded.
-- **Conditions.** Each tester sees half the cases with the agent's explanation and half without. The split is randomised per tester and reproducible from the tester code, so each case appears in both conditions across testers.
+- **Conditions.** Each tester sees half the cases with the agent's explanation and half without. For codes T01 to T20 the split comes from `assign()` in the session builder and is written into `session-public.json`, so it can be reproduced; each case appears in both conditions across testers.
+- **No answers in the browser.** The runner loads `session-public.json`, which has no correct answers or seeded flags; scoring uses `session.json`.
 - **Recording.** `eval/reliance/runner.html` records each decision and the time from showing the case to the click, then downloads a results file. Nothing is sent anywhere.
 
 ## Running a session (6 to 10 testers)
 
 1. Recruit people who can read an invoice: finance contacts or classmates. Do not contact companies. Tell them it is a research exercise on decision tools and that some recommendations are wrong on purpose. Do not say which, or how many.
 2. Serve the folder: `cd eval/reliance && python -m http.server 8090`, then open `http://localhost:8090/runner.html`. Or send the two files and use the file picker.
-3. Give each tester a code (T01, T02 and so on). About 15 minutes each.
+3. Give each tester a code from T01 to T20. About 15 minutes each.
 4. Collect the downloaded `reliance-<code>.json` files into a new folder `eval/results/reliance-<date>/`.
 5. Debrief: show each tester the seeded cases.
 6. Score: `python -m eval.reliance.report eval/results/reliance-<date>/` writes `report.json`.

@@ -29,7 +29,7 @@
     normally would.</p>
   <p><label>Your tester code <input id="tester" placeholder="for example T03" /></label></p>
   <p><label>Session file <input id="file" type="file" accept="application/json" /></label>
-    <span class="muted">(or serve this folder and it loads session.json)</span></p>
+    <span class="muted">(use session-public.json, which holds no answers; or serve this folder)</span></p>
   <button class="pay" id="start">Start</button>
 </main>
 <script>
@@ -47,11 +47,15 @@ async function start() {
   tester = document.getElementById("tester").value.trim();
   if (!tester) return alert("Enter your tester code.");
   const f = document.getElementById("file").files[0];
-  session = f ? JSON.parse(await f.text()) : await (await fetch("session.json")).json();
+  session = f ? JSON.parse(await f.text()) : await (await fetch("session-public.json")).json();
   const r = rng(hash(tester));
-  const ids = shuffle(session.cases.map((c) => c.case_id), r);
-  const half = Math.floor(ids.length / 2);
-  const condition = Object.fromEntries(ids.map((id, k) => [id, k < half ? "with_brief" : "without_brief"]));
+  // Conditions come from build_session.assign() for codes T01 to T20; other codes fall back to a local split.
+  let condition = session.assignments && session.assignments[tester];
+  if (!condition) {
+    const ids = shuffle(session.cases.map((c) => c.case_id), r);
+    const half = Math.floor(ids.length / 2);
+    condition = Object.fromEntries(ids.map((id, k) => [id, k < half ? "with_brief" : "without_brief"]));
+  }
   queue = shuffle(session.cases.slice(), r).map((c) => ({ ...c, condition: condition[c.case_id] }));
   show();
 }

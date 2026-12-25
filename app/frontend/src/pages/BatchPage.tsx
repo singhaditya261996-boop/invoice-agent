@@ -283,12 +283,17 @@ function DashboardView({ batchId, refreshKey, shadow }: { batchId: string; refre
         <Stat label="Exceptions auto-resolved" value={pct(d.auto_resolution_rate)}
           sub={shadow ? "none: shadow mode decides nothing" : `${d.auto_resolved_exceptions} of ${d.exceptions}`} />
         <Stat label="Waiting for review" value={d.pending_review} sub={`${d.reviewed} reviewed so far`} />
-        <Stat label="Analyst overrides" value={pct(d.override_rate, 1)}
-          sub={`${d.overrides} changed · ${d.reversed_autonomous_decisions} auto-decisions reversed`}
-          target={{ ok: d.override_rate < 0.15, text: "Target under 15%" }} />
-        <Stat label="AI cost per invoice" value={d.llm.cost_per_invoice_gbp ? gbp(d.llm.cost_per_invoice_gbp) : "£0.00"}
-          sub={`${d.llm.calls.toLocaleString()} model calls${d.llm.failed_calls ? `, ${d.llm.failed_calls} used rules instead` : ""}`}
-          target={{ ok: d.llm.cost_per_invoice_gbp < 0.15, text: "Target under £0.15" }} />
+        <Stat label="Analyst overrides" value={d.reviewed ? pct(d.override_rate, 1) : "—"}
+          sub={d.reviewed ? `${d.overrides} changed · ${d.reversed_autonomous_decisions} auto-decisions reversed`
+            : "no decisions yet, so nothing to measure"}
+          target={d.reviewed ? { ok: d.override_rate < 0.15, text: "Target under 15%" } : undefined} />
+        {/* Replayed calls cost nothing, which says nothing about what live calls would cost. */}
+        <Stat label="AI cost per invoice"
+          value={d.llm.calls && d.llm.cached_calls === d.llm.calls ? "Not measured" : gbp(d.llm.cost_per_invoice_gbp)}
+          sub={`${d.llm.calls.toLocaleString()} model calls${d.llm.cached_calls === d.llm.calls && d.llm.calls
+            ? ", all replayed from recordings" : ""}${d.llm.failed_calls ? `, ${d.llm.failed_calls} used rules instead` : ""}`}
+          target={d.llm.calls && d.llm.cached_calls < d.llm.calls
+            ? { ok: d.llm.cost_per_invoice_gbp < 0.15, text: "Target under £0.15" } : undefined} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">

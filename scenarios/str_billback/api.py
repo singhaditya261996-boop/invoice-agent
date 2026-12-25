@@ -82,13 +82,19 @@ def router(settings: Settings) -> APIRouter:
             x = explain_charge(data, i)
             if x is None:
                 continue
-            last = latest("explanation", x.chargeId)
-            unresolved = [f for f in x.blocked_by] if x.blocked_by and not latest("item", i.id) else []
+            mine = [e for e in events if e.kind == "explanation" and e.subject == x.chargeId]
+            last, edit = (mine[-1] if mine else None), next((e for e in reversed(mine) if e.decision == "edit"), None)
+            resolution = latest("item", i.id)
+            unresolved = list(x.blocked_by) if x.blocked_by and not resolution else []
+            # A correction changes the figures, so the generated text is stale until a person rewrites it.
+            if resolution and resolution.decision == "correct" and not (edit and edit.created_at > resolution.created_at):
+                unresolved.append(f"the record was corrected{f' to £{resolution.corrected_amount:,.2f}' if resolution.corrected_amount else ''}; "
+                                  "edit the explanation to match before approving")
             charges.append(x.model_dump(mode="json") | {
                 "itemId": i.id, "unresolved": unresolved,
                 "state": last.decision if last else "draft",
-                "text": last.text if last and last.text else x.text,
-                "edited_by": last.analyst if last and last.decision == "edit" else None,
+                "text": edit.text if edit else x.text,          # an approval never discards an edit
+                "edited_by": edit.analyst if edit else None,
             })
         flagged = [i for i in items if i.status == "flagged"]
         return {

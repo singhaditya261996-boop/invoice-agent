@@ -169,3 +169,17 @@ def test_the_suggested_next_step_comes_from_rules_and_fits_the_problem(client):
                          "FM-08": "hold", "FM-09": "hold"}
 
 
+
+
+@pytest.mark.parametrize("doc,why", [("FM-08", "no purchase order"), ("FM-03", "not been received")])
+def test_unauthorised_or_unreceived_spend_needs_an_approver(client, doc, why):
+    bid = sample_batch(client)
+    denied = decide(client, bid, doc, decision="approve", note="Looks fine")
+    assert denied.status_code == 403 and why in denied.json()["detail"]
+
+
+def test_approving_an_exception_needs_a_note(client):
+    bid = sample_batch(client)
+    assert decide(client, bid, "FM-09", decision="approve", analyst="R. Patel", role="approver").status_code == 422
+    ok = decide(client, bid, "FM-09", decision="approve", analyst="R. Patel", role="approver", note="Not VAT registered")
+    assert ok.status_code == 201 and ok.json()["settings_version"]

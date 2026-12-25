@@ -108,6 +108,8 @@ await open(page, "FM-05", "£340.00 above the PO");
 await page.keyboard.press("a");
 check("approval states what will be paid",
   (await page.getByText("Releases £768.00 to Harbour Property Maintenance Ltd for payment.").count()) === 1);
+check("approving an exception needs a note", await page.getByRole("button", { name: /Confirm: approve/ }).isDisabled());
+await page.getByPlaceholder("Why it is acceptable to pay as billed").fill("Repair cost agreed with the site owner");
 await page.getByRole("button", { name: /Confirm: approve/ }).click();
 await page.waitForTimeout(600);
 d = await detail(bid, "FM-05");

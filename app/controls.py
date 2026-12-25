@@ -22,6 +22,8 @@ NOT_COVERED = [
     "In demo mode, AI model answers are recorded responses replayed, not live calls.",
     "Changes made to purchase orders or goods receipts after processing are not tracked.",
     "Confidence is a rule-based score, not a calibrated probability.",
+    "Saved batch files on disk can be edited outside the tool without leaving a trace; there is no tamper-evident log.",
+    "There is no preparer or reviewer sign-off on this summary; it is a report, not an attestation.",
 ]
 
 
@@ -40,6 +42,13 @@ class ControllerSummary(BaseModel):
     reversed_agent_decisions: int
     approved_by_approver_role: int
     not_auto_approved_because_checks_did_not_run: int
+    value_auto_approved: str            # £ totals, so the controller sees money as well as counts
+    value_auto_rejected: str
+    value_escalated: str
+    value_approved_by_people: str
+    analyst_approval_limit: str
+    agent_approval_limit: str           # "none" when the agent may approve any size of invoice
+    prepared_at: str
     by_code_and_action: dict[str, int]
     overrides_by_reason: dict[str, int]
     shadow_agreement_rate: float | None
@@ -48,8 +57,12 @@ class ControllerSummary(BaseModel):
 
 def controller_summary(batch_id: str, results: list[InvoiceResult], history: dict[str, list[Review]],
                        settings: Settings, dashboard: Dashboard, shadow: ShadowReport | None) -> ControllerSummary:
+    from datetime import datetime, timezone
+    from decimal import Decimal
     by_action = dashboard.by_action
     latest = [h[-1] for h in history.values() if h]
+    total = lambda rs: str(sum((r.extraction.invoice.total_amount for r in rs if r.extraction.invoice), Decimal(0)))  # noqa: E731
+    approved_by_people = {r.doc_id for r in latest if r.decision.value == "approve"}
     return ControllerSummary(
         batch_id=batch_id, settings_version=settings.settings_version, policy_version=settings.policy_version,
         shadow_mode=settings.shadow_mode, invoices=dashboard.invoices,
@@ -66,6 +79,14 @@ def controller_summary(batch_id: str, results: list[InvoiceResult], history: dic
             f"{r.classification.code.value if r.classification.code else 'unclassified'} / {r.classification.action.value}"
             for r in results).items())),
         overrides_by_reason=dashboard.override_reasons,
+        value_auto_approved=total([r for r in results if r.classification.action.value == "auto_approve"]),
+        value_auto_rejected=total([r for r in results if r.classification.action.value == "auto_reject"]),
+        value_escalated=total([r for r in results if r.classification.action.value == "escalate"]),
+        value_approved_by_people=total([r for r in results if r.doc_id in approved_by_people]),
+        analyst_approval_limit=str(settings.analyst_approval_limit),
+        agent_approval_limit=str(settings.agent_approval_limit) if settings.agent_approval_limit is not None else (
+            "none: the agent may approve invoices above the analyst limit"),
+        prepared_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         shadow_agreement_rate=shadow.agreement_rate if shadow else None,
         not_covered=NOT_COVERED,
     )

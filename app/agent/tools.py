@@ -28,6 +28,7 @@ class ProcessedInvoice:
     supplier_id: str | None  # from the matched PO, when there is one
     po_number: str | None
     verified: bool = True  # False: extraction was unreliable and the invoice awaits manual entry
+    rejected_by_person: bool = False  # D-28: a person rejected it; a later copy may be the corrected resubmission
 
 
 class DataStore:

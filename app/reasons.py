@@ -169,6 +169,14 @@ def needs_approver(result: InvoiceResult, settings: Settings) -> str | None:
         return "it would pay more than, or something other than, the purchase order authorised"
     if inv and inv.total_amount > settings.analyst_approval_limit:
         return f"it is above the {gbp(settings.analyst_approval_limit)} limit for analyst approval"
+    # D-28: spend that no open PO and receipt cover is the budget holder's call, not the analyst's.
+    code = result.classification.code
+    if code == EC.E05:
+        return "no purchase order authorises this spend"
+    if code == EC.E06:
+        return "the purchase order is closed"
+    if code == EC.E03:
+        return "it bills for goods or work that have not been received"
     return None
 
 

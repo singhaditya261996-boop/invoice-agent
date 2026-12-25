@@ -372,3 +372,27 @@ def test_no_auto_approval_when_a_required_check_did_not_run_even_with_loose_thre
     r, = process(invoice(), receipts=[], settings=loose)
     assert outcome(r)[1] == Action.ESCALATE
     assert "could not run" in r.classification.rationale
+
+
+# ------------------------------------------------------------------ D-28: from the final finance-ops review
+
+
+def test_an_agent_approval_limit_stops_large_automatic_approvals():
+    big = invoice(lines=(("Widget", 100, 100), ("Gadget", 5, 40)))
+    pos, grs = [po(lines=(("Widget", 100, 100), ("Gadget", 5, 40)))], [receipt((("Widget", 100), ("Gadget", 5)))]
+    r, = process(big, pos=pos, receipts=grs)
+    assert outcome(r)[1] == Action.AUTO_APPROVE  # today's default: no limit on the agent
+    capped = S.model_copy(update={"agent_approval_limit": D(10000)})
+    r, = process(big, pos=pos, receipts=grs, settings=capped)
+    assert outcome(r)[1] == Action.ESCALATE and "limit for the agent" in r.classification.rationale
+
+
+def test_a_resubmission_after_a_person_rejected_it_is_never_auto_rejected():
+    from app.agent.pipeline import InvoiceAgent
+    from app.agent.tools import DataStore
+    agent = InvoiceAgent(DataStore([po()], [receipt()]), S, None)
+    agent.store.record("B-1/DOC-1", invoice("INV-9"), po())
+    agent.store.processed[-1].rejected_by_person = True
+    r = agent.process(invoice("INV-9"), "DOC-2")
+    assert outcome(r) == (EC.E04, Action.ESCALATE)
+    assert "corrected resubmission" in r.validation.discrepancies[0].detail

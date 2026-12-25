@@ -128,7 +128,7 @@ def test_shadow_report_counts_agreement_and_lists_what_would_have_gone_wrong(cli
     review(client, bid, approvals[0]["doc_id"], decision="approve")
     review(client, bid, approvals[1]["doc_id"], decision="reject", note="Price not agreed")
     review(client, bid, approvals[2]["doc_id"], decision="hold", note="Checking")  # counts until resolved
-    review(client, bid, rejections[0]["doc_id"], decision="approve", role="approver")
+    review(client, bid, rejections[0]["doc_id"], decision="approve", role="approver", note="Not a duplicate")
 
     report = client.get(f"/batches/{bid}/shadow").json()
     assert (report["with_proposal"], report["reviewed"], report["agreed"]) == (27, 4, 1)

@@ -143,6 +143,11 @@ export const staticApi = {
     if (body.decision === "approve" && detail.needs_approver && body.role !== "approver") {
       throw new ApiError(403, `approving needs the approver role: ${detail.needs_approver} (D-21)`);
     }
+    const code = detail.result.classification.code;
+    if (body.decision === "approve" && code !== null && code !== "clean" && code !== "E01"
+      && (body.note ?? "").trim().length < 3) {
+      throw new ApiError(422, "say why: a note is required to approve an invoice with an exception (D-28)");
+    }
     const sender = [...detail.history].reverse().find((h) => h.decision === "send_to_approver");
     if (body.decision === "approve" && sender && sender.analyst.trim().toLowerCase() === body.analyst.trim().toLowerCase()) {
       throw new ApiError(403, "the person who sent this for approval cannot also approve it (D-21)");

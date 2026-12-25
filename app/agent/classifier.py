@@ -126,9 +126,16 @@ def classify(
                 d.detail for d in found if d.suggested_code == code)
 
     confidence = round(calibrator(raw), 4)
-    unchecked = tuple(s.label for s in validation.checks_not_performed if s.required_for_approval)
-    if unchecked and code in (EC.CLEAN, EC.E01):
-        rationale += f" Not approved automatically: {len(unchecked)} required check(s) could not run."
+    skipped = tuple(s.label for s in validation.checks_not_performed if s.required_for_approval)
+    inv = extraction.invoice
+    over_limit = (settings.agent_approval_limit is not None and inv is not None
+                  and inv.total_amount > settings.agent_approval_limit)
+    unchecked = skipped + (("above the limit for automatic approval",) if over_limit else ())
+    if code in (EC.CLEAN, EC.E01):
+        if skipped:
+            rationale += f" Not approved automatically: {len(skipped)} required check(s) could not run."
+        if over_limit:
+            rationale += f" Not approved automatically: above the £{settings.agent_approval_limit:,} limit for the agent."
     return Classification(
         code=code,
         confidence=confidence,

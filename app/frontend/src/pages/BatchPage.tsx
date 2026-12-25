@@ -281,9 +281,7 @@ function DashboardView({ batchId, refreshKey, shadow }: { batchId: string; refre
         <Stat label="Decided without a human" value={pct(d.straight_through_rate)}
           sub="auto-approved or auto-rejected" />
         <Stat label="Exceptions auto-resolved" value={pct(d.auto_resolution_rate)}
-          sub={shadow ? "none: shadow mode decides nothing" : `${d.auto_resolved_exceptions} of ${d.exceptions}`}
-          target={shadow ? undefined
-            : { ok: d.auto_resolution_rate >= 0.4 && d.auto_resolution_rate <= 0.6, text: "Target 40–60%" }} />
+          sub={shadow ? "none: shadow mode decides nothing" : `${d.auto_resolved_exceptions} of ${d.exceptions}`} />
         <Stat label="Waiting for review" value={d.pending_review} sub={`${d.reviewed} reviewed so far`} />
         <Stat label="Analyst overrides" value={pct(d.override_rate, 1)}
           sub={`${d.overrides} changed · ${d.reversed_autonomous_decisions} auto-decisions reversed`}

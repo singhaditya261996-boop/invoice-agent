@@ -4,7 +4,7 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 
 - **Branch:** `portfolio/upgrade`, cut from `fix/crash-and-delivery-notes` (PR #5, not yet merged) at `5c7c659`.
 - **Rules:** do not push or deploy without the owner's approval; no paid APIs; no real financial documents; never fabricate evidence.
-- **Private material** (Guesty preparation, interview question bank, design reference screenshots) lives outside the repo in `/Users/aditya/PM-Repo/portfolio-private/`, because the repo is public.
+- **Private material** (interview preparation, design reference screenshots) lives outside the repo in `/Users/aditya/PM-Repo/portfolio-private/`, because the repo is public.
 
 ## Phases
 
@@ -101,7 +101,7 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
    - architecture diagram;
    - demo scripts;
    - commercial assumptions;
-   - Guesty prep and question bank (private folder).
+   - interview preparation (private folder).
 3. Owner decisions:
    - re-record 5 VAT briefs (paid live run);
    - add Playwright as a dev dependency;

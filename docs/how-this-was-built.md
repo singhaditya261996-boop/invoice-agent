@@ -13,7 +13,7 @@ Recruiters asked for a portfolio piece "built yourself" with AI tools. This page
 Verifiable from the project history:
 - the product brief and PRD the build started from;
 - which improvements to make, in what order, and with what constraints. Examples:
-  - no Guesty branding;
+  - no branding for any one company;
   - no paid API runs without approval;
   - no fabricated evidence;
   - keep shadow mode and the policy sandbox prominent;

@@ -1,6 +1,6 @@
 # Evidence review: what public evidence said, what it contradicted, and what changed
 
-*25 December 2026. Source: an independent desk-research exercise run separately from development:*
+*25 December 2026. Source: AI desk research, run in a separate Claude session from development so it could challenge the build:*
 - *157 customer-problem observations, 31 competitors, 26 property platforms, 28 interface references and 97 commercial sources;*
 - *no interviews, no companies contacted.*
 
@@ -38,7 +38,7 @@
   - Short-term rental managers' biggest finance pains are OTA payout reconciliation, owner statements and trust accounting. Those are served by existing tools (PM-007, PM-012, PM-021).
   - The supplier-side gap is narrower: getting each completed task's cost to the owner with evidence. Expense-on-task exists in Guesty without a documented rate check or approval step. One reviewer said they cannot bill back a completed maintenance task (GU-001).
   - *Changed:* the earlier property example, which treated a rate card as a PO, is retired. A separate [billback auditor](../briefs/005-billback-auditor.md) checks task, vendor invoice, rate card and owner markup instead.
-- **"Building more features improves the application."** The posting asks for finding the real problem, testing the riskiest part first and dropping what fails ([Guesty job posting](https://www.guesty.com/careers-open-positions/co/london-uk/A2.77F-3E.502/product-manager-builder-ai/)). *Changed:* this review and the log of what was dropped exist; new AP features were stopped.
+- **"More features make a stronger product case."** The research found the opposite: the open questions are about need and reliance, which features cannot answer. *Changed:* new AP features were stopped; this review, the log of what was dropped, and a reliance test were done instead.
 
 ## What was dropped or reframed
 

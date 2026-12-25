@@ -12,10 +12,11 @@ what I still haven't proved.
 - **Product:** an agent that matches each invoice to its purchase order and goods receipt, finds what is
   wrong, settles only the safest cases and passes the rest to an analyst with the evidence attached.
   [Try the demo](https://singhaditya261996-boop.github.io/invoice-agent/).
-- **Result:** a third of exceptions settled without an analyst, and no wrong approvals on 500 synthetic
-  invoices, even with reading errors added to every one. A later audit used cases the synthetic data never
-  contained, found wrong approvals, and I fixed them (below). I also made a set of decisions about how much an agent
-  should be allowed to do that I would be happy to defend to a finance controller.
+- **Result:**
+  - On 72 held-out invoices written by an agent that never saw the code, wrong approvals fell from 7 to 4 before I looked at them, and to 1 after I fixed what they revealed. The fixes are labelled post-hoc.
+  - A third of exceptions are settled without an analyst.
+  - Independent research then changed the product: what I dropped, kept and built is logged.
+  - No user has tried it yet, and that is the next test.
 
 ## My role
 
@@ -38,9 +39,10 @@ and each one records the evidence that forced it.
 4. **Shadow mode before autonomy** ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
    A customer can run the agent without letting it decide anything, and compare its suggestions with their
    own team's decisions on their own invoices.
-5. **Hit the target with new actions, not more permission**
-   ([D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)).
-   The story is below.
+5. **A check that did not run never counts as a pass**
+   ([D-25](decision-log.md#d-25-a-check-that-did-not-run-blocks-auto-approval-at-any-threshold)). Found by
+   testing a research claim instead of assuming it: a looser threshold had been approving an invoice no one
+   had received.
 
 ## Where the evidence changed the plan
 
@@ -64,6 +66,13 @@ invoices above their PO, so the first version of the feedback loop recommended l
 low override rate shows the agent *labels* them correctly. It doesn't show that software should pay more
 than a PO allows.
 
+**Independent research changed what I built.**
+- *How it was done.* I ran desk research in a separate AI session so it could challenge the build, and checked every technical claim in it against the code first.
+- *What it changed:*
+  - I retired my property demo, which treated a rate card as a purchase order, because short-term rentals have no POs. A separate billback auditor replaced it.
+  - I stopped claiming the brief "builds trust", because published studies show explanations can raise acceptance of wrong advice. A reliance experiment now tests it.
+  - I narrowed what is distinctive to shadow mode and the policy sandbox ([evidence review](research/evidence-review.md), [what I accepted and rejected](research/research-to-implementation-log.md)).
+
 **Market research corrected the PRD.** The PRD said 20–40% of invoices become exceptions. Industry
 benchmarks put the average nearer 20% and the best teams nearer 10%, so the business case now uses 20% and
 tests both ends.
@@ -82,10 +91,12 @@ overloaded, so three invoices went to manual entry that should have been read.
 
 | | Result |
 |---|---|
-| Wrong approvals on the synthetic data, in every evaluation run | **0** |
+| Wrong approvals, independent held-out set (72 invoices), before looking | **7 → 5 → 4** across three versions |
+| Same, after fixing what it revealed (post-hoc, not an unbiased estimate) | **1** (VAT on zero-rated goods: a documented limit) |
+| Wrong approvals on the synthetic data, every run | 0 (circular: a regression gate, not accuracy) |
 | Kinds of wrong approval a later audit found outside that data | **6**, all fixed and tested |
 | Payment-affecting misreads caught, with misreads injected into every invoice | **369 of 369** |
-| Exceptions settled without an analyst | **32.5%** against a 40–60% target (on purpose, see above) |
+| Exceptions settled without an analyst | **32.5%**. The PRD's 40–60% target is no longer pursued (see above) |
 | Invoices decided without a human | 73% |
 | Extraction, live pilot | 100% of fields on 27 invoices (a small sample, on a different model from the shipping one) |
 | Value, modelled | £6,100–£15,500 a month for a 10,000-invoice team ([business case](business-case.md)) |
@@ -96,9 +107,9 @@ accuracy. **No real invoice and no real analyst has been through it.**
 
 ## What is still unproven, and what is next
 
-The business case depends on one thing I haven't measured: whether an analyst resolves an escalation much
-faster with the agent's brief. Halving that time is worth more than all the autonomy options together. So
-the next steps are about measuring: interviews with AP teams
+The business case depends on one thing I haven't measured: whether the agent's brief helps an analyst or
+leads them to accept wrong advice. The [reliance experiment](research/reliance-experiment.md) is built to
+measure exactly that with 6 to 10 people, and I will publish the result whatever it shows. Then: interviews with AP teams
 ([research plan](research/research-plan.md)), a live evaluation on the shipping model, timing escalations
 and a shadow-mode pilot with the gates in the [launch plan](launch-plan.md). After that comes the first
 new action, returning tax errors to suppliers ([roadmap](roadmap.md)).
@@ -109,5 +120,5 @@ new action, returning tax errors to suppliers ([roadmap](roadmap.md)).
    having it, so read the cases behind it.
 2. **Accuracy, authority and having the right action are separate questions.** An agent can be right about
    a case it shouldn't decide, or one it has no correct way to settle.
-3. **The value and the risk may be in different places.** Here most of the value is in the explanation and
-   most of the risk is in the autonomy.
+3. **Test the claim you most want to be true.** I wanted the brief to help. The evidence says explanations
+   can make people accept wrong answers, so that is the first thing to measure, not to market.

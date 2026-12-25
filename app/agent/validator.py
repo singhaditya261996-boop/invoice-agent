@@ -412,7 +412,12 @@ def _check_duplicate(invoice: Invoice, po, store: DataStore, settings: Settings,
     same_number = prior.invoice.invoice_number == invoice.invoice_number
     same_po = po is not None and prior.po_number == po.po_number
     ref = f"{prior.doc_id} / {prior.invoice.invoice_number}" if prior.doc_id else prior.invoice.invoice_number
-    if not prior.verified:
+    if prior.rejected_by_person:
+        # Resubmitting a rejected invoice is what suppliers are asked to do. A person decides whether this is it.
+        confidence = 0.8
+        detail = (f"Resembles invoice {prior.invoice.invoice_number} ({prior.doc_id}), which a person rejected; "
+                  "this may be the corrected resubmission")
+    elif not prior.verified:
         # The prior's data is unreliable, so never auto-reject on it; but never let this through either.
         confidence = 0.8
         detail = (f"Resembles invoice {prior.invoice.invoice_number} ({prior.doc_id}), which is awaiting manual "

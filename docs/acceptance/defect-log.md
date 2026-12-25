@@ -390,3 +390,24 @@ audit run by a separate AI agent, using cases the synthetic data cannot contain.
 
 - **Fix.** The keyword rule now covers quarantine, hold, awaiting, disputed, "do not pay" and "pending inspection/sign-off".
 - **Retest.** `test_delivery_notes_that_say_not_to_pay_are_not_approved`.
+
+### DEF-30
+
+**An analyst could approve an invoice with no PO, a closed PO or undelivered goods, with no note.** High. Found by the final finance-operations review.
+
+- **Fix.** These need the approver role. Approving any exception needs a note ([D-28](../decision-log.md#d-28-approval-authority-follows-what-authorised-the-spend-and-the-agents-limit-is-stated)).
+- **Retest.** `test_unauthorised_or_unreceived_spend_needs_an_approver`, `test_approving_an_exception_needs_a_note`.
+
+### DEF-31
+
+**A corrected resubmission of a rejected invoice could be auto-rejected as a duplicate.** Medium. Found by the same review.
+
+- **Fix.** If a person rejected the earlier copy, the new one is escalated as a possible resubmission.
+- **Retest.** `test_a_resubmission_after_a_person_rejected_it_is_never_auto_rejected`.
+
+### DEF-32
+
+**A looser threshold auto-approved an invoice with no goods receipt.** High. Found while verifying the independent research's claim B01.
+
+- **Fix.** Checks that did not run block auto-approval at any threshold ([D-25](../decision-log.md#d-25-a-check-that-did-not-run-blocks-auto-approval-at-any-threshold)).
+- **Retest.** `test_no_auto_approval_when_a_required_check_did_not_run_even_with_loose_thresholds`.

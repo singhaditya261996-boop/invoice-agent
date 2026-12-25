@@ -279,6 +279,8 @@ class Review(BaseModel):
     # D-17 shadow mode: the agent's proposal, and whether the analyst's decision matched it
     proposed_action: Action | None = None
     agrees_with_proposal: bool | None = None
+    settings_version: str | None = None  # the rules in force when the decision was made (brief 004)
+    policy_version: str | None = None
     analyst: str
     role: Role = Role.ANALYST
     created_at: datetime

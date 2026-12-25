@@ -15,7 +15,7 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
 ## A five-minute tour
 
 1. **Use it (2 min).** Open the [demo](https://singhaditya261996-boop.github.io/invoice-agent/),
-   open the invoice at the top of the queue (the one the agent is least sure about) and change its
+   open the invoice at the top of the queue (sorted by due date) and change its
    category. A reason code is asked for only once you actually disagree with the agent.
 2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle tax errors on its own.
    It names the invoices that would be paid without anyone looking, and then why that would be wrong.
@@ -32,7 +32,7 @@ Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](d
 
 ## The problem
 
-Large AP teams process thousands of invoices a month against purchase orders, and 20–40% of them
+Large AP teams process thousands of invoices a month against purchase orders, and about one in five of them
 fail automated three-way matching. Those exceptions land on an analyst's desk, where most of the
 work is mechanical detective work: finding which PO an invoice belongs to, working out why the
 amounts differ, spotting duplicates, and deciding who should resolve it. An analyst handling 80–150
@@ -173,8 +173,9 @@ An escalation brief, as the agent writes it:
 
 ## Key product decisions
 
-- **To reach the 40–60% auto-resolution target, build new actions instead of giving the agent more
-  permission.** Letting it settle quantity and tax exceptions would reach 55%, but only by paying
+- **Don't chase an auto-resolution target by widening permission.** The PRD asked for 40–60%; that target
+  is no longer pursued, because wrong approvals and decision time are the measures that matter. Letting the
+  agent settle quantity and tax exceptions would reach 55%, but only by paying
   £290,284 of bills that are wrong. The better route is two new actions: send a tax error back to the
   supplier, and pay a short delivery for what actually arrived.
   ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
@@ -269,7 +270,7 @@ overloaded model returned 503 errors. Each time the agent sent the invoice to ma
 guess. That was with a real API, not a test stub.
 
 The latency figure comes from the one sitting that wasn't throttled (five invoices). The sample is too
-small to report an auto-resolution rate against the 40–60% target.
+small to report an auto-resolution rate.
 
 Full results, including what each run does not show:
 [eval/results/SUMMARY.md](eval/results/SUMMARY.md).

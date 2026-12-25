@@ -19,7 +19,7 @@ const KEYS: Record<Decision, string> = {
   approve: "A", request_credit_note: "C", send_to_approver: "S", hold: "H", reject: "R",
 };
 const NOTE_HINT: Record<Decision, string> = {
-  approve: "Optional: anything the next person should know",
+  approve: "Why it is acceptable to pay as billed",
   reject: "Why it is refused, e.g. duplicate of INV-1042",
   hold: "What you are waiting for, and from whom",
   send_to_approver: "Optional: what the approver should look at",
@@ -624,7 +624,9 @@ function DecisionBar({ d, batchId, domain, onDecided }: {
   const reverses = staged !== null && ((c.action === "auto_approve" && staged !== "approve")
     || (c.action === "auto_reject" && staged !== "reject"));
   const isOverride = codeChanged || reverses;
-  const needsNote = staged !== null && NEEDS_NOTE.includes(staged);
+  // D-28: approving an invoice with an exception also needs a note saying why it is acceptable.
+  const exception = c.code !== null && c.code !== "clean" && c.code !== "E01";
+  const needsNote = staged !== null && (NEEDS_NOTE.includes(staged) || (staged === "approve" && exception));
   const missing = !staged ? "Choose a decision"
     : staged === "approve" && approveBlock ? approveBlock
       : !me.name.trim() ? "Enter your name"

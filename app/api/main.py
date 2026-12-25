@@ -292,6 +292,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if why and sent and sent.analyst.strip().lower() == body.analyst.strip().lower():
                 raise HTTPException(status.HTTP_403_FORBIDDEN,
                                     "the person who sent this for approval cannot also approve it (D-21)")
+            if c.code not in (ExceptionCode.CLEAN, ExceptionCode.E01, None) \
+                    and len((body.note or "").strip()) < 3:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                                    "say why: a note is required to approve an invoice with an exception (D-28)")
         last = history[-1] if history else None
         if last and (last.decision, last.analyst, last.note, last.new_code) == (
                 body.decision, body.analyst, body.note, new_code) and \
@@ -302,6 +306,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             original_action=c.action, new_code=new_code, decision=body.decision, is_override=is_override,
             reason=body.reason, note=body.note, analyst=body.analyst, role=body.role,
             created_at=datetime.now(timezone.utc), proposed_action=c.proposed_action,
+            settings_version=batch.agent.settings.settings_version, policy_version=batch.agent.settings.policy_version,
         )
         if c.proposed_action is not None:  # D-17: disagreeing with a proposal is not an override
             review.agrees_with_proposal = agrees(c.proposed_action, c.code, review)

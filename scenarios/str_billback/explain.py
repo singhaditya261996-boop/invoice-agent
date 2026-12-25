@@ -53,7 +53,8 @@ def explain_charge(ds: Dataset, item: AuditItem, llm=None) -> OwnerExplanation |
         # Say the invoice agrees only when the check confirmed it did.
         (f"The vendor's invoice {invoice_no} bills {_gbp(charge.base)} for this work."
          if any(p.startswith("Matches invoice") for p in item.passed) else f"The cost recorded is {_gbp(charge.base)}."),
-        f"Management fee at {charge.markupPct:.0%}: {_gbp(markup)}. Total charged to you: {_gbp(charge.amount)}.",
+        f"Markup on the vendor cost at {charge.markupPct:.0%}, under your management agreement: {_gbp(markup)}. "
+        f"Total charged to you: {_gbp(charge.amount)}.",
     ]
     unverified = [f"{s.label}: {s.reason}" for s in item.not_checked]
     if unverified:

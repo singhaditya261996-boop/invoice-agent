@@ -171,10 +171,14 @@ class Registry:
         earlier = sorted((b for b in self.batches.values() if b.shared_history and b.created_at < batch.created_at
                           and b.id != batch.id), key=lambda b: b.created_at)
         for other in earlier:
+            reviews = other.reviews
             for doc_id, r in list(other.results.items()):
                 if r.extraction.invoice is not None:
                     batch.agent.store.record(f"{other.id}/{doc_id}", r.extraction.invoice,
                                              r.match.matched_po if r.match else None, verified=r.match is not None)
+                    review = reviews.get(doc_id)
+                    batch.agent.store.processed[-1].rejected_by_person = bool(
+                        review and review.decision.value == "reject")
 
     def _agent(self, pos, grs, mode: RunMode | None, shadow_mode: bool | None) -> InvoiceAgent:
         settings = self.settings.model_copy(update={

@@ -505,3 +505,20 @@ It also keeps the speculative work removable.
 - *Placeholder figures.* The 5% tolerance and the 25-day recurring interval (D-26) are placeholders, not researched figures.
 - *Untested need.* Evidence for the need is moderate at best, and untested with any manager (AS04, AS13, AS14).
 - *Partner territory.* Topkey already sells billback into Guesty, so a platform may see this as partner territory.
+
+## D-28: Approval authority follows what authorised the spend, and the agent's limit is stated
+
+**Decision.**
+- *Approver role.* Approving an invoice now also needs the approver role when no PO authorises the spend (E05), when the PO is closed (E06), or when the invoice bills for goods or work not yet received (E03).
+- *Notes.* Approving any invoice with an exception needs a note.
+- *Resubmissions.* An invoice resembling one a person rejected is escalated, not auto-rejected, because it may be the corrected resubmission.
+- *Agent limit.* A new setting, `agent_approval_limit`, caps the size of invoice the agent may approve alone. It defaults to none, today's behaviour, and the controller summary says so in words.
+
+**Evidence.** The final finance-operations review of 25 December found:
+- an analyst could approve an invoice with no PO and ten checks not run, without a note;
+- a rejected invoice resent with a PO reference scored 0.90 as a duplicate and would be auto-rejected;
+- the agent auto-approves invoices of any size, while a person needs the approver role above £10,000. On the synthetic set that is 103 of 340 automatic approvals.
+
+**Rationale.** Spend that no open PO and receipt cover is the budget holder's call. The agent limit is not switched on here: removing about 30% of automatic approvals is a trade-off for the owner. Hiding the inconsistency would be worse than either choice, so it is reported.
+
+**Cost.** More invoices need an approver: no-PO, closed-PO and short-delivery approvals. That is the control a finance team would expect, at the price of slower approvals for those categories.

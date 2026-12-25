@@ -76,6 +76,10 @@ class Settings(BaseModel):
 
     # D-21: an analyst may approve up to this invoice total; above it, or above the PO, needs an approver.
     analyst_approval_limit: Decimal = Decimal("10000")
+    # D-28: the largest invoice the agent may approve on its own. None keeps today's behaviour, in which the agent
+    # may approve invoices an analyst could not. Setting it to the analyst limit removes about 30% of auto-approvals
+    # on the synthetic set, so it is the owner's decision. The controller summary states which applies.
+    agent_approval_limit: Decimal | None = None
 
     # D-27 billback auditor (scenarios/str_billback): an expense may exceed its rate card or agreed quote by this
     # share before it is flagged. Owner markups must match the management agreement exactly.
@@ -133,7 +137,8 @@ class Settings(BaseModel):
     _UNVERSIONED = {"fixtures_path", "review_log_path", "state_dir", "cors_origins", "record_fixtures", "reuse_recorded",
                     "llm_prices_usd_per_mtok", "gbp_per_usd", "billback_demo_enabled", "llm_max_tokens"}
     _POLICY = {"default_tolerance", "supplier_tolerances", "cost_centre_tolerances", "auto_approve_confidence",
-               "auto_reject_duplicate_confidence", "auto_resolvable", "shadow_mode", "analyst_approval_limit"}
+               "auto_reject_duplicate_confidence", "auto_resolvable", "shadow_mode", "analyst_approval_limit",
+               "agent_approval_limit"}
 
     def _digest(self, fields: set[str] | None, exclude: set[str] = frozenset()) -> str:
         import hashlib

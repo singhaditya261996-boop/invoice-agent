@@ -107,12 +107,13 @@ def test_supplier_tolerance_override_changes_outcome(ds):
 # ---------------------------------------------------------------- LLM steps
 
 
-def test_gr_notes_llm_overrides_keyword_false_positive():
+def test_gr_notes_model_cannot_clear_a_keyword_warning():
+    """D-20. Here the keywords are the ones that are wrong; the cost is a review, not a wrong payment."""
     note = "Nothing missing, all boxes checked"
-    assert read_gr_notes(note, None).indicates_shortfall  # keyword rules are fooled
+    assert read_gr_notes(note, None).indicates_shortfall
     llm = FakeLLM(gr_notes={"indicates_shortfall": False, "units_not_received": None, "explanation": "full delivery"})
     reading = read_gr_notes(note, llm)
-    assert not reading.indicates_shortfall and reading.used_llm
+    assert reading.indicates_shortfall and reading.disputed and reading.used_llm
 
 
 def test_gr_notes_falls_back_when_llm_unavailable():

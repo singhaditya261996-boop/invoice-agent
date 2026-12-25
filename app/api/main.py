@@ -66,8 +66,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def get_result(batch: Batch, doc_id: str) -> InvoiceResult:
         if doc_id in batch.results:
             return batch.results[doc_id]
-        if doc_id in batch.errors:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"{doc_id} failed: {batch.errors[doc_id]}")
         if doc_id in batch.sources:
             raise HTTPException(status.HTTP_409_CONFLICT, f"{doc_id} has not been processed yet")
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"invoice {doc_id} not in batch {batch.id}")
@@ -161,9 +159,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(status.HTTP_409_CONFLICT, "batch is still processing; add invoices once it completes")
         return batch
 
-    def _detail(batch: Batch, doc_id: str, result: InvoiceResult | None) -> ResultDetail:
-        if result is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"{doc_id} failed: {batch.errors[doc_id]}")
+    def _detail(batch: Batch, doc_id: str, result: InvoiceResult) -> ResultDetail:
         return ResultDetail(result=result, review=batch.reviews.get(doc_id))
 
     # ------------------------------------------------------------------ results (US-02)

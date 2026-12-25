@@ -17,7 +17,9 @@ from app.agent.reporter import generate_escalation_brief
 from app.agent.tools import DataStore
 from app.agent.validator import validate
 from app.config import Settings
-from app.models import Action, Classification, Invoice, InvoiceResult
+from app.models import (
+    Action, Classification, ConfidenceBand, EscalationBrief, ExtractionResult, Invoice, InvoiceResult,
+)
 
 
 class InvoiceAgent:
@@ -72,6 +74,38 @@ class InvoiceAgent:
             brief=brief,
             llm_calls=self.llm.calls[first_call:] if self.llm else [],
             latency_ms=int((time.monotonic() - start) * 1000),
+        )
+
+    def process_or_escalate(self, raw: Invoice | dict | str | bytes,
+                            doc_id: str | None = None) -> tuple[InvoiceResult, Exception | None]:
+        """DEF-24: one bad invoice must not stop a batch, or vanish from it.
+
+        Separate from process(), so evaluation runs and tests still fail loudly on a bug.
+        """
+        try:
+            return self.process(raw, doc_id), None
+        except Exception as e:
+            return self._unprocessable(raw, doc_id, e), e
+
+    def _unprocessable(self, raw: Invoice | dict | str | bytes, doc_id: str | None, error: Exception) -> InvoiceResult:
+        invoice = raw if isinstance(raw, Invoice) else None
+        if invoice is not None:  # like any unverified invoice, a later copy must not be approved (D-09)
+            self.store.record(doc_id, invoice, None, verified=False)
+        reason = f"An unexpected error stopped the checks ({type(error).__name__})"
+        name = f"Invoice {invoice.invoice_number} from {invoice.supplier_name}" if invoice else "Invoice"
+        return InvoiceResult(
+            doc_id=doc_id, invoice_number=invoice.invoice_number if invoice else None,
+            processed_at=datetime.now(timezone.utc), mode=self.settings.mode.value,
+            extraction=ExtractionResult(invoice=invoice, confidence=0.0, needs_manual_entry=True, issues=[reason]),
+            match=None, validation=None,
+            classification=Classification(code=None, confidence=0.0, band=ConfidenceBand.RED, action=Action.ESCALATE,
+                                          rationale=f"{reason}. Nothing was approved or rejected."),
+            brief=EscalationBrief(
+                summary=f"{name} could not be processed", what_i_found=[reason],
+                what_i_checked=[],
+                what_i_could_not_resolve="I could not match or validate this invoice, so it needs checking by hand.",
+                recommended_action="Check the invoice and its PO by hand, and report the error so it can be fixed.",
+                evidence=["Source document"]),
         )
 
     def process_batch(self, items: list[tuple[str | None, Invoice | dict | str | bytes]]) -> list[InvoiceResult]:

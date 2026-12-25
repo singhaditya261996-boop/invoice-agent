@@ -153,7 +153,7 @@ class MatchResult(BaseModel):
 class Discrepancy(BaseModel):
     """Step 3: one field-level finding."""
 
-    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
+    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "po_value" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
     field: str
     invoice_value: str | None = None
     reference_value: str | None = None

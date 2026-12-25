@@ -71,7 +71,7 @@ def simulate(batch: Batch, overrides: PolicyOverrides) -> PolicySimulation:
     store = DataStore(list(batch.agent.store.pos.values()), list(batch.agent.store.goods_receipts.values()))
     agent = InvoiceAgent(store, settings, make_llm(settings), batch.agent.calibrator)
     before = [_as_proposed(r) for r in batch.results.values()]
-    after = [agent.process(batch.sources[doc_id].content, doc_id) for doc_id in batch.results]
+    after = [agent.process_or_escalate(batch.sources[doc_id].content, doc_id)[0] for doc_id in batch.results]
 
     changed = []
     for was, now in zip(before, after):

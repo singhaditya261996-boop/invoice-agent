@@ -84,7 +84,8 @@ def search_pos(
             score=round(min(score, 1.0), 4),
             reasons=[
                 f"supplier similarity {name_sim:.2f}",
-                f"PO total £{po.total_amount} vs invoice £{target} ({float((po.total_amount - target) / target):+.1%})",
+                f"PO total £{po.total_amount} vs invoice £{target}"
+                + (f" ({float((po.total_amount - target) / target):+.1%})" if target else ""),
                 f"line items overlap {line_sim:.0%}",
                 f"ordered {po.order_date}",
             ],

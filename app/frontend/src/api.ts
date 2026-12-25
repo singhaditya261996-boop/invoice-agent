@@ -223,7 +223,7 @@ export interface AgentConfig {
   llm_replayed?: boolean;
   live_allowed?: boolean;
   analyst_approval_limit?: string;
-  property_demo_enabled?: boolean;
+  billback_demo_enabled?: boolean;
   tolerance: { pct: string; absolute_gbp: string; rule: string };
   auto_approve_confidence: number;
   auto_reject_duplicate_confidence: number;
@@ -376,7 +376,7 @@ const liveApi = {
   batches: () => request<BatchSummary[]>("/batches"),
   batch: (id: string) => request<BatchSummary>(`/batches/${id}`),
   createDemo: (body: { mode: Mode; input: "structured" | "documents"; limit?: number; shadow_mode?: boolean;
-    dataset?: "ap" | "property" }) =>
+    dataset?: "ap" | "facilities" }) =>
     request<BatchSummary>("/batches/demo", json(body)),
   createBatch: (body: unknown) => request<BatchSummary>("/batches", json(body)),
   results: (id: string, f: ResultFilters) => {
@@ -408,9 +408,39 @@ const liveApi = {
   shadow: (id: string) => request<ShadowReport>(`/batches/${id}/shadow`),
   simulate: (id: string, indices: PolicyIndices) =>
     request<PolicySimulation>(`/batches/${id}/simulate`, json(scenarioBody(indices))),
+  billback: () => request<BillbackView>("/billback"),
+  billbackReview: (id: string, body: { decision: "approve" | "correct"; note?: string; corrected_amount?: string;
+    analyst: string; role: Role }) => request<BillbackEvent>(`/billback/items/${id}/review`, json(body)),
+  billbackExplanation: (chargeId: string, body: { decision: "approve" | "edit"; text?: string; analyst: string }) =>
+    request<BillbackEvent>(`/billback/charges/${chargeId}/explanation`, json(body)),
+  billbackAuditUrl: () => `${BASE}/billback/audit?format=csv`,
   auditUrl: (id: string, action?: Action) =>
     `${BASE}/batches/${id}/audit?format=csv${action ? `&action=${action}` : ""}`,
 };
+
+export interface BillbackFinding { check: string; title: string; detail: string; expected: string | null;
+  actual: string | null; evidence: string[] }
+export interface BillbackEvent { subject: string; kind: "item" | "explanation"; decision: string; note: string | null;
+  corrected_amount: string | null; text: string | null; analyst: string; role: string; actor_type: string;
+  settings_version: string; created_at: string }
+export interface BillbackItem {
+  id: string; kind: "task" | "expense"; listingId: string; listing: string; ownerId: string; vendor: string;
+  taskId: string | null; expenseId: string | null; chargeId: string | null; description: string;
+  amount: string | null; at_stake: string | null; status: "flagged" | "not_checked" | "clean";
+  findings: BillbackFinding[]; not_checked: { check: string; label: string; reason: string }[]; passed: string[];
+  resolution: BillbackEvent | null; history: BillbackEvent[];
+}
+export interface OwnerChargeView {
+  chargeId: string; itemId: string; ownerId: string; owner: string; listing: string; amount: string; text: string;
+  figures: Record<string, string>; unverified: string[]; blocked_by: string[]; unresolved: string[];
+  state: "draft" | "approve" | "edit"; edited_by: string | null; source: string;
+}
+export interface BillbackView {
+  name: string; settings_version: string;
+  summary: { records: number; flagged: number; not_checked: number; clean: number; resolved: number;
+    by_check: Record<string, number>; missed_billbacks_value: string };
+  checks: Record<string, string>; items: BillbackItem[]; owner_charges: OwnerChargeView[];
+}
 
 // Chosen at build time. staticApi imports only types from this module, so there is no runtime cycle.
 export const api = (STATIC_DEMO ? staticApi : liveApi) as typeof liveApi;

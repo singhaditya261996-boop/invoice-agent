@@ -5,8 +5,8 @@
 // browser only, and anything that would process a new invoice is unavailable without a server.
 
 import type {
-  Action, BatchSummary, Dashboard, Decision, FeedbackReport, GoodsReceipt, PolicySimulation, PurchaseOrder,
-  ResultDetail, ResultFilters, ResultRow, Review, ReviewBody,
+  Action, BatchSummary, BillbackEvent, BillbackView, Dashboard, Decision, FeedbackReport, GoodsReceipt,
+  PolicySimulation, PurchaseOrder, ResultDetail, ResultFilters, ResultRow, Review, ReviewBody, Role,
 } from "./api";
 import type { Status } from "./format";
 import { ApiError } from "./api";
@@ -44,6 +44,25 @@ function statusOf(action: Action, review: Review | undefined): Status {
   if (!review) return action === "auto_approve" ? "auto_approved" : action === "auto_reject" ? "auto_rejected" : "to_decide";
   return ({ approve: "done", reject: "done", hold: "waiting", request_credit_note: "waiting",
     send_to_approver: "with_approver" } as const)[review.decision];
+}
+
+const BILLBACK_KEY = "invoice-agent.demo-billback";
+
+function billbackEvents(): BillbackEvent[] {
+  try {
+    return JSON.parse(localStorage.getItem(BILLBACK_KEY) ?? "[]") as BillbackEvent[];
+  } catch {
+    return [];
+  }
+}
+
+function storeBillback(e: BillbackEvent): BillbackEvent {
+  try {
+    localStorage.setItem(BILLBACK_KEY, JSON.stringify([...billbackEvents(), e]));
+  } catch {
+    /* storage unavailable */
+  }
+  return e;
 }
 
 const unavailable = (what: string) =>
@@ -146,6 +165,45 @@ export const staticApi = {
     storeReview(review);
     return review;
   },
+
+  // Billback scenario: the frozen view plus decisions kept in this browser.
+  billback: async (): Promise<BillbackView> => {
+    const v = await file<BillbackView>("billback.json");
+    const events = billbackEvents();
+    const items = v.items.map((i) => {
+      const history = [...i.history, ...events.filter((e) => e.kind === "item" && e.subject === i.id)];
+      return { ...i, history, resolution: history.at(-1) ?? null };
+    });
+    const resolved = new Set(items.filter((i) => i.resolution).map((i) => i.id));
+    const charges = v.owner_charges.map((c) => {
+      const last = events.filter((e) => e.kind === "explanation" && e.subject === c.chargeId).at(-1);
+      return { ...c, unresolved: resolved.has(c.itemId) ? [] : c.unresolved,
+        state: (last?.decision ?? c.state) as typeof c.state, text: last?.text ?? c.text,
+        edited_by: last?.decision === "edit" ? last.analyst : c.edited_by };
+    });
+    return { ...v, items, owner_charges: charges,
+      summary: { ...v.summary, resolved: items.filter((i) => i.status !== "clean" && i.resolution).length } };
+  },
+  billbackReview: async (id: string, body: { decision: "approve" | "correct"; note?: string; corrected_amount?: string;
+    analyst: string; role: Role }): Promise<BillbackEvent> => {
+    const item = (await staticApi.billback()).items.find((i) => i.id === id);
+    if (item && item.status !== "clean" && (body.note ?? "").trim().length < 3) {
+      throw new ApiError(422, "say why: a note is required to approve or correct a flagged or unchecked record");
+    }
+    return storeBillback({ subject: id, kind: "item", decision: body.decision, note: body.note ?? null,
+      corrected_amount: body.corrected_amount ?? null, text: null, analyst: body.analyst, role: body.role,
+      actor_type: "person", settings_version: "hosted-demo", created_at: new Date().toISOString() });
+  },
+  billbackExplanation: async (chargeId: string, body: { decision: "approve" | "edit"; text?: string; analyst: string }) => {
+    const c = (await staticApi.billback()).owner_charges.find((x) => x.chargeId === chargeId);
+    if (body.decision === "approve" && c?.unresolved.length) {
+      throw new ApiError(409, "resolve the flagged record behind this charge first: " + c.unresolved.join("; "));
+    }
+    return storeBillback({ subject: chargeId, kind: "explanation", decision: body.decision, note: null,
+      corrected_amount: null, text: body.text ?? null, analyst: body.analyst, role: "analyst", actor_type: "person",
+      settings_version: "hosted-demo", created_at: new Date().toISOString() });
+  },
+  billbackAuditUrl: () => `${BASE}billback.json`,
 
   purchaseOrder: (_id: string, po: string) => file<PurchaseOrder>(`purchase-orders/${po}.json`),
   goodsReceipt: (_id: string, po: string) => file<GoodsReceipt>(`goods-receipts/${po}.json`),

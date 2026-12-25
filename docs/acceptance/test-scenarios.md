@@ -136,7 +136,7 @@ Written before the code.
 
 | # | Acceptance criterion | Verified by | Result |
 |---|---|---|---|
-| W.1 | Discrepancy stated in money first | `test_property_demo_shows_the_headline_discrepancy`; e2e "verdict states the discrepancy in money" | Pass |
+| W.1 | Discrepancy stated in money first | `test_sample_shows_the_headline_discrepancy`; e2e "verdict states the discrepancy in money" | Pass |
 | W.2 | Every figure and sentence labelled with its source | Screenshot review (`docs/upgrade/screens/`) | Pass (manual) |
 | W.3 | No percentage confidence where a person decides | Screenshot review; `_unresolved` no longer appends a score | Pass, except AI-written text recorded before the change may still quote one |
 | W.4 | Notes required where payment stops | `test_decisions_that_stop_payment_need_a_note`; e2e "confirm is disabled until a note is written" | Pass |

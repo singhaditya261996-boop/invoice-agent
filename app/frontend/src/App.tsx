@@ -7,6 +7,7 @@ import { href, useAsync, useRoute } from "./hooks";
 import { IdentityProvider, useIdentity } from "./identity";
 import { BatchPage, type BatchTab } from "./pages/BatchPage";
 import { BatchesPage } from "./pages/BatchesPage";
+import { BillbackPage } from "./pages/BillbackPage";
 
 export default function App() {
   return <IdentityProvider><Shell /></IdentityProvider>;
@@ -19,6 +20,8 @@ function Shell() {
   let page;
   if (STATIC_DEMO && route.length === 0) {
     page = <OpenDemoBatch />;
+  } else if (route[0] === "billback") {
+    page = <BillbackPage selected={route[1]} />;
   } else if (route[0] === "batches" && route[1]) {
     const docId = route[2] === "invoices" ? route[3] : undefined;
     const tab: BatchTab = route[2] === "dashboard" ? "dashboard" : route[2] === "policy" ? "policy" : "queue";

@@ -26,12 +26,9 @@ const NOTE_HINT: Record<Decision, string> = {
   request_credit_note: "What the credit note should cover",
 };
 
-/** Same engine, different words: a property manager has rate cards and task logs, not POs and goods receipts. */
-export function localise(text: string, domain?: string): string {
-  if (domain !== "property") return text;
-  return text.replace(/^PO\b/, "Rate card").replace(/purchase orders/g, "rate cards").replace(/purchase order/g, "rate card")
-    .replace(/\bthe PO\b/g, "the rate card").replace(/\bPO\b/g, "rate card")
-    .replace(/goods receipt/gi, "task log").replace(/billed but not received/g, "billed but not completed");
+/** Kept as a seam: every batch is accounts payable now, so text is shown as written. */
+export function localise(text: string, _domain?: string): string {
+  return text;
 }
 
 export function StatusChip({ status }: { status: Status }) {
@@ -177,7 +174,7 @@ function Reconciliation({ r, po, gr, difference, cur, domain }: {
       flag: !!po && Number(po.total_amount) !== Number(inv.subtotal) },
     { label: `${t.received}, valued`, value: received === null ? (po ? "Nothing on file" : "—") : money(received, cur),
       source: "calculated", flag: received !== null && Math.abs(received - Number(inv.subtotal)) > 0.005 },
-    { label: "At stake", value: diff === null || diff === 0 ? money(0, cur) : money(diff, cur, true),
+    { label: "At stake", value: diff === null ? "—" : diff === 0 ? money(0, cur) : money(diff, cur, true),
       source: "calculated", flag: !!diff },
   ];
   return (
@@ -218,6 +215,19 @@ function Checks({ d, domain }: { d: ResultDetail; domain?: string }) {
         {groups.map((g) => {
           const items = d.checks.filter((c) => c.outcome === g.key);
           if (!items.length) return null;
+          const reasons = [...new Set(items.map((c) => c.source))];
+          if (g.key === "not_checked" && items.length > 2 && reasons.length === 1) {
+            // One cause, many checks: say it once, list the checks underneath.
+            return (
+              <div key={g.key}>
+                <h3 className={`mb-1 text-xs font-semibold ${g.tone}`}>{g.title} · {items.length}</h3>
+                <p className="flex gap-2.5"><span aria-hidden className={`w-3 shrink-0 text-center font-semibold ${g.tone}`}>–</span>
+                  <span>{items.length} checks could not run: {reasons[0]}. Verify by hand.
+                    <details className="text-xs text-ink-2"><summary className="cursor-pointer">Which checks</summary>
+                      {items.map((c) => c.label).join(" · ")}</details></span></p>
+              </div>
+            );
+          }
           return (
             <div key={g.key}>
               <h3 className={`mb-1 text-xs font-semibold ${g.tone}`}>{g.title} · {items.length}</h3>

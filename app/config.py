@@ -76,9 +76,11 @@ class Settings(BaseModel):
 
     # D-21: an analyst may approve up to this invoice total; above it, or above the PO, needs an approver.
     analyst_approval_limit: Decimal = Decimal("10000")
-    # Speculative industry example (docs/upgrade/research/property-management-scenario.md). Off removes it from
-    # the API and the UI; nothing else depends on it. Removal steps: docs/upgrade/property-module.md.
-    property_demo_enabled: bool = True
+
+    # D-27 billback auditor (scenarios/str_billback): an expense may exceed its rate card or agreed quote by this
+    # share before it is flagged. Owner markups must match the management agreement exactly.
+    billback_rate_tolerance: Decimal = Decimal("0.05")
+    billback_demo_enabled: bool = True
 
     # Failure taxonomy: "False match" mitigation
     min_match_score: float = 0.95
@@ -129,7 +131,7 @@ class Settings(BaseModel):
 
     # Not part of how an invoice is decided, so not part of the version (brief 004).
     _UNVERSIONED = {"fixtures_path", "review_log_path", "state_dir", "cors_origins", "record_fixtures", "reuse_recorded",
-                    "llm_prices_usd_per_mtok", "gbp_per_usd", "property_demo_enabled", "llm_max_tokens"}
+                    "llm_prices_usd_per_mtok", "gbp_per_usd", "billback_demo_enabled", "llm_max_tokens"}
     _POLICY = {"default_tolerance", "supplier_tolerances", "cost_centre_tolerances", "auto_approve_confidence",
                "auto_reject_duplicate_confidence", "auto_resolvable", "shadow_mode", "analyst_approval_limit"}
 
@@ -186,6 +188,6 @@ def load_settings() -> Settings:
     return Settings(
         mode=RunMode(os.getenv("INVOICE_AGENT_MODE", RunMode.DEMO.value)),
         llm_provider=provider,
-        property_demo_enabled=os.getenv("INVOICE_AGENT_PROPERTY_DEMO", "1").lower() not in ("0", "false", "no"),
+        billback_demo_enabled=os.getenv("INVOICE_AGENT_BILLBACK_DEMO", "1").lower() not in ("0", "false", "no"),
         **({"google_model" if provider == "google" else "llm_model": model} if model else {}),
     )

@@ -62,6 +62,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                   description="Agentic AP invoice exception triage. See docs/prd.md.")
     app.state.registry = registry
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
+    if settings.billback_demo_enabled:  # separate scenario, removable: scenarios/str_billback (brief 005)
+        from scenarios.str_billback.api import router as billback_router
+        app.include_router(billback_router(settings))
 
     def get_batch(batch_id: str) -> Batch:
         batch = registry.batches.get(batch_id)
@@ -93,7 +96,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "llm_replayed": s.mode == RunMode.DEMO,
             "live_allowed": s.mode == RunMode.LIVE,
             "analyst_approval_limit": str(s.analyst_approval_limit),
-            "property_demo_enabled": s.property_demo_enabled,
+            "billback_demo_enabled": s.billback_demo_enabled,
             "tolerance": {"pct": str(s.default_tolerance.pct), "absolute_gbp": str(s.default_tolerance.absolute),
                           "rule": "whichever is smaller (D-02)"},
             "auto_approve_confidence": s.auto_approve_confidence,
@@ -120,15 +123,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/batches/demo", status_code=status.HTTP_201_CREATED)
     def create_demo_batch(body: DemoBatchCreate, background: BackgroundTasks) -> BatchSummary:
-        """Load a demo dataset as a batch: the 500 synthetic AP invoices, or the property-management set."""
+        """Load a demo dataset as a batch: the 500 synthetic AP invoices, or the nine-invoice facilities sample."""
         from data.generator.dataset import Dataset, stratified_sample
         from data.generator.generate import DEFAULT_OUT
 
         _allowed_mode(body.mode)
-        if body.dataset == "property":
-            if not settings.property_demo_enabled:
-                raise HTTPException(status.HTTP_404_NOT_FOUND, "the property-management example is switched off")
-            return _summary(_property_batch(body, background))
+        if body.dataset == "facilities":
+            return _summary(_facilities_batch(body, background))
 
         if not (DEFAULT_OUT / "invoices.json").exists():
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no synthetic dataset; run python -m data.generator.generate")
@@ -150,13 +151,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if mode == RunMode.LIVE and settings.mode != RunMode.LIVE:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "live mode is not enabled on this server")
 
-    def _property_batch(body: DemoBatchCreate, background: BackgroundTasks) -> Batch:
-        from data.property import load as load_property
+    def _facilities_batch(body: DemoBatchCreate, background: BackgroundTasks) -> Batch:
+        from data.facilities import load as load_facilities
 
-        pos, grs, invoices, name = load_property()
+        pos, grs, invoices, name = load_facilities()
         items = [(doc_id, Source("invoice", inv)) for doc_id, inv in invoices][: body.limit or None]
-        batch = registry.create(name, body.mode or RunMode.OFFLINE, pos, grs, items,
-                                shadow_mode=body.shadow_mode, domain="property")
+        batch = registry.create(name, body.mode or RunMode.OFFLINE, pos, grs, items, shadow_mode=body.shadow_mode)
         background.add_task(batch.run)
         return batch
 

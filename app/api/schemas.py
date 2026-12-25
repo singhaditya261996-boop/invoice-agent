@@ -52,7 +52,7 @@ class DemoBatchCreate(BaseModel):
     shadow_mode: bool | None = None  # D-17; can turn it on, not off
     input: Literal["structured", "documents"] = "structured"  # documents require an LLM (live or demo fixtures)
     limit: int | None = Field(default=None, ge=1)
-    dataset: Literal["ap", "property"] = "ap"  # property: cleaning and maintenance invoices (data/property)
+    dataset: Literal["ap", "facilities"] = "ap"  # facilities: the nine-invoice sample in data/facilities
 
 
 class BatchSummary(BaseModel):

@@ -1,9 +1,4 @@
-"""Property-management demo set: cleaning and maintenance invoices for short-term rentals.
-
-Synthetic and hand-specified (see build.py). It reuses the AP engine unchanged: a rate card or work
-order plays the purchase order, the completed-task log plays the goods receipt, and the property is
-the cost centre. It shows the workflow; it is not evidence that property managers need it.
-"""
+"""Facilities-services sample: nine supplier invoices with purchase orders and goods receipts (see build.py)."""
 
 from __future__ import annotations
 

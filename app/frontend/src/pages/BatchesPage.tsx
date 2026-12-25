@@ -60,7 +60,7 @@ export function BatchesPage() {
       {error && <ErrorNote message={error} />}
 
       {!STATIC_DEMO && (
-        <section className={`grid gap-4 border-y border-ink py-4 ${config.data?.property_demo_enabled ? "md:grid-cols-2" : ""}`}>
+        <section className="grid gap-4 border-y border-ink py-4 md:grid-cols-3">
           <div>
             <h2 className="font-semibold">Accounts payable: 40 invoices</h2>
             <p className="mb-3 text-ink-2">A sample of the synthetic UK dataset: price rises, short deliveries, duplicates,
@@ -69,15 +69,24 @@ export function BatchesPage() {
               Open the AP sample
             </Button>
           </div>
-          {config.data?.property_demo_enabled && <div className="md:border-l md:border-line md:pl-4">
-            <h2 className="font-semibold">Property management: 9 supplier invoices</h2>
-            <p className="mb-3 text-ink-2">Cleaning and maintenance for short-term rentals, checked against rate cards and
-              completed tasks instead of POs. Hand-built and fictional; an illustration, not a validated market.</p>
+          <div className="md:border-l md:border-line md:pl-4">
+            <h2 className="font-semibold">Facilities services: 9 invoices</h2>
+            <p className="mb-3 text-ink-2">Cleaning and maintenance invoices against purchase orders and site work records.
+              Small enough to read every case.</p>
             <Button variant="secondary" disabled={busy}
-              onClick={() => start(() => api.createDemo({ mode: "offline", input: "structured", dataset: "property" }))}>
-              Open the property example
+              onClick={() => start(() => api.createDemo({ mode: "offline", input: "structured", dataset: "facilities" }))}>
+              Open the facilities sample
             </Button>
-          </div>}
+          </div>
+          {config.data?.billback_demo_enabled && (
+            <div className="md:border-l md:border-line md:pl-4">
+              <h2 className="font-semibold">Short-term rentals: billback audit</h2>
+              <p className="mb-3 text-ink-2">A separate scenario on data shaped like a vacation-rental platform: completed
+                tasks, vendor invoices, rate cards and owner charges. No purchase orders. Synthetic.</p>
+              <a href={href("billback")} className="inline-flex items-center rounded-[3px] border border-baseline bg-raised
+                px-3.5 py-[7px] text-sm font-medium hover:border-ink">Open the billback audit</a>
+            </div>
+          )}
         </section>
       )}
 

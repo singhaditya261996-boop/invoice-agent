@@ -104,6 +104,9 @@ def main() -> None:
         write(OUT / "dashboard.json", client.get(f"/batches/{bid}/dashboard").json())
         write(OUT / "audit.csv", client.get(f"/batches/{bid}/audit", params={"format": "csv"}).text)
         write(OUT / "decisions.csv", client.get(f"/batches/{bid}/decisions", params={"format": "csv"}).text)
+        write(OUT / "controller-summary.csv",
+              client.get(f"/batches/{bid}/controller-summary", params={"format": "csv"}).text)
+        write(OUT / "billback.json", client.get("/billback").json())  # separate scenario (brief 005)
 
         rows = client.get(f"/batches/{bid}/results", params={"limit": 1000}).json()
         write(OUT / "results.json", rows)

@@ -51,13 +51,10 @@ export const STATUS_LABELS: Record<Status, string> = {
   auto_approved: "Approved automatically", auto_rejected: "Rejected automatically",
 };
 
-/** Words that change with the dataset: a property manager has rate cards and task logs, not POs and goods receipts. */
-export function terms(domain: string | undefined) {
-  return domain === "property"
-    ? { po: "Rate card or work order", poShort: "Rate card", received: "Completed tasks", receivedShort: "Done",
-        gr: "Task log", costCentre: "Property" }
-    : { po: "Purchase order", poShort: "PO", received: "Goods received", receivedShort: "Received", gr: "Goods receipt",
-        costCentre: "Cost centre" };
+/** Document names used across the screens. */
+export function terms(_domain?: string) {
+  return { po: "Purchase order", poShort: "PO", received: "Goods received", receivedShort: "Received",
+    gr: "Goods receipt", costCentre: "Cost centre" };
 }
 
 export const BAND_LABELS: Record<Band, string> = { green: "High", amber: "Medium", red: "Low" };

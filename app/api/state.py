@@ -66,7 +66,7 @@ class Batch:
     created_at: datetime
     agent: InvoiceAgent
     pending: list[tuple[str, Source]]
-    domain: str = "ap"  # "ap" or "property": which words the interface uses (rate card for PO, and so on)
+    domain: str = "ap"  # kept for saved batches; every batch is accounts payable
     # D-26: uploaded batches share one invoice history, so a resent invoice is caught in a later batch.
     # Demo replays do not: they re-run the same fixed sample, so every invoice would be its own duplicate.
     shared_history: bool = False

@@ -23,7 +23,7 @@ const check = (name, ok, extra = "") => {
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
-const { id: bid } = await post("/batches/demo", { dataset: "property" });
+const { id: bid } = await post("/batches/demo", { dataset: "facilities" });
 const at = (doc) => `${UI}/#/batches/${bid}/invoices/${doc}`;
 /** Open an invoice and wait until its own verdict (not a queue row) is on screen. */
 async function open(page, doc, verdict) {
@@ -42,12 +42,12 @@ async function as(name, role) {
 
 // 1. The money question is answered first.
 let page = await as("Sam Rivera", "analyst");
-await open(page, "PM-02", "£250.00 above the rate card");
+await open(page, "FM-02", "£250.00 above the PO");
 check("verdict states the discrepancy in money", true);
 check("reconciliation shows invoiced, authorised and at stake",
   (await page.getByText("+£250.00").count()) > 0 && (await page.getByText("£950.00").count()) > 0);
 
-// 2. An analyst cannot approve above the rate card.
+// 2. An analyst cannot approve above the PO.
 check("approve is disabled for an analyst above the PO",
   await page.getByRole("button", { name: /^Approve/ }).isDisabled());
 
@@ -55,72 +55,97 @@ check("approve is disabled for an analyst above the PO",
 await page.keyboard.press("c");
 const confirm = page.getByRole("button", { name: /Confirm: request credit note/ });
 check("confirm is disabled until a note is written", await confirm.isDisabled());
-await page.getByPlaceholder("What the credit note should cover").fill("Deep clean not on the rate card");
+await page.getByPlaceholder("What the credit note should cover").fill("Deep clean not on the PO");
 check("draft supplier message is offered and labelled as not sent",
   (await page.getByText("Draft to supplier · not sent").count()) === 1);
 await page.keyboard.press("Meta+Enter");
-await page.waitForURL((u) => !u.hash.endsWith("PM-02"), { timeout: 5000 }).catch(() => {});
-check("after deciding, the next invoice opens", !page.url().endsWith("PM-02"), page.url());
-let d = await detail(bid, "PM-02");
+await page.waitForURL((u) => !u.hash.endsWith("FM-02"), { timeout: 5000 }).catch(() => {});
+check("after deciding, the next invoice opens", !page.url().endsWith("FM-02"), page.url());
+let d = await detail(bid, "FM-02");
 check("decision persisted with role and note",
   d.history.length === 1 && d.history[0].decision === "request_credit_note" && d.history[0].role === "analyst");
 
 // 4. A double-press records one decision.
-await open(page, "PM-04", "£90.00 above the rate card");
+await open(page, "FM-04", "£90.00 above the PO");
 await page.keyboard.press("h");
 await page.getByPlaceholder("What you are waiting for, and from whom").fill("Asked about the rate");
 await Promise.all([page.keyboard.press("Meta+Enter"), page.keyboard.press("Meta+Enter")]);
 await page.waitForTimeout(800);
-d = await detail(bid, "PM-04");
+d = await detail(bid, "FM-04");
 check("a double confirm records one decision", d.history.length === 1, `history ${d.history.length}`);
 
 // 5. A half-written note survives leaving and coming back.
-await open(page, "PM-08", "No rate card number on the invoice");
+await open(page, "FM-08", "No PO number on the invoice");
 await page.keyboard.press("h");
 await page.getByPlaceholder("What you are waiting for, and from whom").fill("Waiting on the work order from ops");
-await page.goto(at("PM-03"));
+await page.goto(at("FM-03"));
 await page.waitForTimeout(500);
-await open(page, "PM-08", "No rate card number on the invoice");
+await open(page, "FM-08", "No PO number on the invoice");
 check("unsaved note restored after navigating away",
   (await page.getByPlaceholder("What you are waiting for, and from whom").inputValue().catch(() => "")) ===
   "Waiting on the work order from ops");
 
 // 6. Refresh keeps the decision and the history.
-await page.goto(at("PM-02"));
+await page.goto(at("FM-02"));
 await page.reload();
 await page.getByText("Credit note requested").first().waitFor();
-check("history shows after a reload", (await page.getByText("Deep clean not on the rate card").count()) > 0);
+check("history shows after a reload", (await page.getByText("Deep clean not on the PO").count()) > 0);
 await page.close();
 
 // 7. Send to approver, then segregation of duties, then the approver approves.
 page = await as("Sam Rivera", "analyst");
-await open(page, "PM-05", "£340.00 above the rate card");
+await open(page, "FM-05", "£340.00 above the PO");
 await page.keyboard.press("s");
 await page.keyboard.press("Meta+Enter");
 await page.waitForTimeout(600);
 await page.close();
 page = await as("Sam Rivera", "approver");
-await open(page, "PM-05", "£340.00 above the rate card");
+await open(page, "FM-05", "£340.00 above the PO");
 check("the sender cannot approve it as approver", await page.getByRole("button", { name: /^Approve/ }).isDisabled());
 await page.close();
 page = await as("R. Patel", "approver");
-await open(page, "PM-05", "£340.00 above the rate card");
+await open(page, "FM-05", "£340.00 above the PO");
 await page.keyboard.press("a");
 check("approval states what will be paid",
   (await page.getByText("Releases £768.00 to Harbour Property Maintenance Ltd for payment.").count()) === 1);
 await page.getByRole("button", { name: /Confirm: approve/ }).click();
 await page.waitForTimeout(600);
-d = await detail(bid, "PM-05");
+d = await detail(bid, "FM-05");
 check("approver's approval recorded", d.status === "done" && d.history.at(-1).role === "approver");
 await page.close();
 
 // 8. Phone layout: one decision screen with the suggested action reachable.
 page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
-await open(page, "PM-09", "VAT £32.00 less than 20% of the lines");
+await open(page, "FM-09", "VAT £32.00 less than 20% of the lines");
 const primary = page.getByRole("button", { name: /^Hold/ });
 check("phone shows the suggested action", await primary.isVisible());
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
 check("no horizontal scrolling on a phone", !overflow);
+await page.close();
+
+// 9. A check that could not run is shown as such, never as a pass (D-25).
+page = await as("Sam Rivera", "analyst");
+await page.goto(at("FM-08"));
+await page.locator('section[aria-label="Checks"]').getByText("Not checked").first().waitFor();
+check("not-checked checks have their own group with a reason",
+  (await page.getByText(/could not run: no purchase order matched/).count()) > 0);
+await page.close();
+
+// 10. Billback audit: the separate short-term-rental scenario (brief 005).
+page = await as("M. Manager", "analyst");
+await page.goto(`${UI}/#/billback/E-019`);
+await page.locator('section[aria-label="Verdict"]', { hasText: "£250.00 above the agreed quote" }).waitFor();
+check("billback states the quote overrun in money", true);
+await page.goto(`${UI}/#/billback/E-006`);
+await page.locator('section[aria-label="Verdict"]', { hasText: "Markup 20%" }).waitFor();
+check("owner explanation cannot be approved while its flag is open",
+  await page.getByRole("button", { name: "Approve for the statement" }).isDisabled());
+await page.getByRole("button", { name: "Correct" }).click();
+await page.getByPlaceholder("What was wrong and what you changed").fill("Agreement says 10 percent");
+await page.getByRole("button", { name: "Record decision" }).click();
+await page.getByText("corrected it").first().waitFor();
+check("after resolving, the explanation can be approved",
+  !(await page.getByRole("button", { name: "Approve for the statement" }).isDisabled()));
 await page.close();
 
 await browser.close();

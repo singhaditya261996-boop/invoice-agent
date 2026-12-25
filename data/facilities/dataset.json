@@ -1,21 +1,21 @@
 {
-  "name": "Property management: cleaning and maintenance, December (synthetic)",
+  "name": "Facilities services: 9 supplier invoices (synthetic)",
   "purchase_orders": [
     {
-      "po_number": "RC-SEA-2611",
+      "po_number": "PO-FM-SEA-2611",
       "supplier_name": "Brightwater Cleaning Co Ltd",
       "supplier_id": "V-101",
       "order_date": "2026-11-01",
       "delivery_date": "2026-11-30",
       "line_items": [
         {
-          "description": "Turnover clean, 3 bed",
+          "description": "Office clean, 3 floors",
           "quantity": "6",
           "unit_price": "75.00",
           "total": "450.00"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity": "6",
           "unit_price": "12.00",
           "total": "72.00"
@@ -23,26 +23,26 @@
       ],
       "total_amount": "522.00",
       "currency": "GBP",
-      "cost_centre": "12 Seaview Terrace (3 bed)",
+      "cost_centre": "FAC-SEA: Seaview offices",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "RC-LOFT-2611",
+      "po_number": "PO-FM-LOFT-2611",
       "supplier_name": "Brightwater Cleaning Co Ltd",
       "supplier_id": "V-101",
       "order_date": "2026-11-01",
       "delivery_date": "2026-11-30",
       "line_items": [
         {
-          "description": "Turnover clean, 2 bed",
+          "description": "Office clean, 2 floors",
           "quantity": "10",
           "unit_price": "85.00",
           "total": "850.00"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity": "10",
           "unit_price": "10.00",
           "total": "100.00"
@@ -50,26 +50,26 @@
       ],
       "total_amount": "950.00",
       "currency": "GBP",
-      "cost_centre": "Harbour Loft 4 (2 bed)",
+      "cost_centre": "FAC-LOFT: Harbour studio",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "RC-MILL-2611",
+      "po_number": "PO-FM-MILL-2611",
       "supplier_name": "Brightwater Cleaning Co Ltd",
       "supplier_id": "V-101",
       "order_date": "2026-11-01",
       "delivery_date": "2026-11-30",
       "line_items": [
         {
-          "description": "Turnover clean, 4 bed",
+          "description": "Office clean, 4 floors",
           "quantity": "8",
           "unit_price": "110.00",
           "total": "880.00"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity": "8",
           "unit_price": "16.00",
           "total": "128.00"
@@ -77,20 +77,20 @@
       ],
       "total_amount": "1008.00",
       "currency": "GBP",
-      "cost_centre": "The Old Mill (4 bed)",
+      "cost_centre": "FAC-MILL: Old Mill depot",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "RC-QUAY-2611",
+      "po_number": "PO-FM-QUAY-2611",
       "supplier_name": "Brightwater Cleaning Co Ltd",
       "supplier_id": "V-101",
       "order_date": "2026-11-01",
       "delivery_date": "2026-11-30",
       "line_items": [
         {
-          "description": "Turnover clean, 1 bed",
+          "description": "Office clean, 1 floor",
           "quantity": "9",
           "unit_price": "55.00",
           "total": "495.00"
@@ -98,13 +98,13 @@
       ],
       "total_amount": "495.00",
       "currency": "GBP",
-      "cost_centre": "7 Quay Street (1 bed)",
+      "cost_centre": "FAC-QUAY: Quay Street shop",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "WO-7731",
+      "po_number": "PO-FM-7731",
       "supplier_name": "Harbour Property Maintenance Ltd",
       "supplier_id": "V-204",
       "order_date": "2026-11-18",
@@ -119,13 +119,13 @@
       ],
       "total_amount": "300.00",
       "currency": "GBP",
-      "cost_centre": "The Old Mill (4 bed)",
-      "approver": "Owner approval: S. Harris (limit \u00a3300)",
+      "cost_centre": "FAC-MILL: Old Mill depot",
+      "approver": "S. Harris (site owner)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "WO-7745",
+      "po_number": "PO-FM-7745",
       "supplier_name": "Harbour Property Maintenance Ltd",
       "supplier_id": "V-204",
       "order_date": "2026-11-20",
@@ -140,20 +140,20 @@
       ],
       "total_amount": "95.00",
       "currency": "GBP",
-      "cost_centre": "12 Seaview Terrace (3 bed)",
+      "cost_centre": "FAC-SEA: Seaview offices",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
     },
     {
-      "po_number": "RC-QUAY-2611-S",
+      "po_number": "PO-FM-QUAY-2611-S",
       "supplier_name": "J. Okafor Cleaning Services",
       "supplier_id": "V-310",
       "order_date": "2026-11-01",
       "delivery_date": "2026-11-30",
       "line_items": [
         {
-          "description": "Mid-stay clean, 1 bed",
+          "description": "Window clean, 1 floor",
           "quantity": "4",
           "unit_price": "40.00",
           "total": "160.00"
@@ -161,7 +161,7 @@
       ],
       "total_amount": "160.00",
       "currency": "GBP",
-      "cost_centre": "7 Quay Street (1 bed)",
+      "cost_centre": "FAC-QUAY: Quay Street shop",
       "approver": "R. Patel (portfolio manager)",
       "payment_terms": "Net 14",
       "status": "Open"
@@ -169,74 +169,74 @@
   ],
   "goods_receipts": [
     {
-      "gr_number": "TASKS-SEA-2611",
-      "po_number": "RC-SEA-2611",
+      "gr_number": "GRN-SEA-2611",
+      "po_number": "PO-FM-SEA-2611",
       "receipt_date": "2026-11-30",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
-          "description": "Turnover clean, 3 bed",
+          "description": "Office clean, 3 floors",
           "quantity_received": "6"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity_received": "6"
         }
       ]
     },
     {
-      "gr_number": "TASKS-LOFT-2611",
-      "po_number": "RC-LOFT-2611",
+      "gr_number": "GRN-LOFT-2611",
+      "po_number": "PO-FM-LOFT-2611",
       "receipt_date": "2026-11-30",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
-          "description": "Turnover clean, 2 bed",
+          "description": "Office clean, 2 floors",
           "quantity_received": "10"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity_received": "10"
         }
       ]
     },
     {
-      "gr_number": "TASKS-MILL-2611",
-      "po_number": "RC-MILL-2611",
+      "gr_number": "GRN-MILL-2611",
+      "po_number": "PO-FM-MILL-2611",
       "receipt_date": "2026-11-30",
-      "receiver": "Operations (task log)",
-      "notes": "Reservation 88213 cancelled 5 days before arrival; clean task cancelled, no late-cancellation fee due",
+      "receiver": "Site team",
+      "notes": "Booking for site visit 88213 cancelled; clean not carried out, no cancellation fee due",
       "line_items": [
         {
-          "description": "Turnover clean, 4 bed",
+          "description": "Office clean, 4 floors",
           "quantity_received": "7"
         },
         {
-          "description": "Linen and towel pack",
+          "description": "Consumables pack",
           "quantity_received": "7"
         }
       ]
     },
     {
-      "gr_number": "TASKS-QUAY-2611",
-      "po_number": "RC-QUAY-2611",
+      "gr_number": "GRN-QUAY-2611",
+      "po_number": "PO-FM-QUAY-2611",
       "receipt_date": "2026-11-30",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
-          "description": "Turnover clean, 1 bed",
+          "description": "Office clean, 1 floor",
           "quantity_received": "9"
         }
       ]
     },
     {
-      "gr_number": "TASKS-WO-7731",
-      "po_number": "WO-7731",
+      "gr_number": "GRN-WO-7731",
+      "po_number": "PO-FM-7731",
       "receipt_date": "2026-11-21",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
@@ -246,10 +246,10 @@
       ]
     },
     {
-      "gr_number": "TASKS-WO-7745",
-      "po_number": "WO-7745",
+      "gr_number": "GRN-WO-7745",
+      "po_number": "PO-FM-7745",
       "receipt_date": "2026-11-22",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
@@ -259,14 +259,14 @@
       ]
     },
     {
-      "gr_number": "TASKS-QUAY-2611-S",
-      "po_number": "RC-QUAY-2611-S",
+      "gr_number": "GRN-QUAY-2611-S",
+      "po_number": "PO-FM-QUAY-2611-S",
       "receipt_date": "2026-11-30",
-      "receiver": "Operations (task log)",
+      "receiver": "Site team",
       "notes": "",
       "line_items": [
         {
-          "description": "Mid-stay clean, 1 bed",
+          "description": "Window clean, 1 floor",
           "quantity_received": "4"
         }
       ]
@@ -274,23 +274,23 @@
   ],
   "invoices": [
     {
-      "doc_id": "PM-01",
+      "doc_id": "FM-01",
       "invoice": {
         "invoice_number": "BW-26-1101",
         "supplier_name": "Brightwater Cleaning Co Ltd",
-        "po_reference": "RC-SEA-2611",
+        "po_reference": "PO-FM-SEA-2611",
         "invoice_date": "2026-12-18",
         "due_date": "2027-01-08",
         "line_items": [
           {
-            "description": "Turnover clean, 3 bed",
+            "description": "Office clean, 3 floors",
             "quantity": "6",
             "unit_price": "75.00",
             "tax": "90.00",
             "total": "450.00"
           },
           {
-            "description": "Linen and towel pack",
+            "description": "Consumables pack",
             "quantity": "6",
             "unit_price": "12.00",
             "tax": "14.40",
@@ -304,30 +304,30 @@
       }
     },
     {
-      "doc_id": "PM-02",
+      "doc_id": "FM-02",
       "invoice": {
         "invoice_number": "BW-26-1102",
         "supplier_name": "Brightwater Cleaning Co Ltd",
-        "po_reference": "RC-LOFT-2611",
+        "po_reference": "PO-FM-LOFT-2611",
         "invoice_date": "2026-12-18",
         "due_date": "2027-01-08",
         "line_items": [
           {
-            "description": "Turnover clean, 2 bed",
+            "description": "Office clean, 2 floors",
             "quantity": "10",
             "unit_price": "85.00",
             "tax": "170.00",
             "total": "850.00"
           },
           {
-            "description": "Deep clean (requested by guest)",
+            "description": "Deep clean (requested by site)",
             "quantity": "1",
             "unit_price": "250.00",
             "tax": "50.00",
             "total": "250.00"
           },
           {
-            "description": "Linen and towel pack",
+            "description": "Consumables pack",
             "quantity": "10",
             "unit_price": "10.00",
             "tax": "20.00",
@@ -341,23 +341,23 @@
       }
     },
     {
-      "doc_id": "PM-03",
+      "doc_id": "FM-03",
       "invoice": {
         "invoice_number": "BW-26-1103",
         "supplier_name": "Brightwater Cleaning Co Ltd",
-        "po_reference": "RC-MILL-2611",
+        "po_reference": "PO-FM-MILL-2611",
         "invoice_date": "2026-12-18",
         "due_date": "2027-01-08",
         "line_items": [
           {
-            "description": "Turnover clean, 4 bed",
+            "description": "Office clean, 4 floors",
             "quantity": "8",
             "unit_price": "110.00",
             "tax": "176.00",
             "total": "880.00"
           },
           {
-            "description": "Linen and towel pack",
+            "description": "Consumables pack",
             "quantity": "8",
             "unit_price": "16.00",
             "tax": "25.60",
@@ -371,16 +371,16 @@
       }
     },
     {
-      "doc_id": "PM-04",
+      "doc_id": "FM-04",
       "invoice": {
         "invoice_number": "BW-26-1104",
         "supplier_name": "Brightwater Cleaning Co Ltd",
-        "po_reference": "RC-QUAY-2611",
+        "po_reference": "PO-FM-QUAY-2611",
         "invoice_date": "2026-12-18",
         "due_date": "2027-01-08",
         "line_items": [
           {
-            "description": "Turnover clean, 1 bed",
+            "description": "Office clean, 1 floor",
             "quantity": "9",
             "unit_price": "65.00",
             "tax": "117.00",
@@ -394,11 +394,11 @@
       }
     },
     {
-      "doc_id": "PM-05",
+      "doc_id": "FM-05",
       "invoice": {
         "invoice_number": "HPM-4410",
         "supplier_name": "Harbour Property Maintenance Ltd",
-        "po_reference": "WO-7731",
+        "po_reference": "PO-FM-7731",
         "invoice_date": "2026-12-16",
         "due_date": "2026-12-30",
         "line_items": [
@@ -417,11 +417,11 @@
       }
     },
     {
-      "doc_id": "PM-06",
+      "doc_id": "FM-06",
       "invoice": {
         "invoice_number": "HPM-4418",
         "supplier_name": "Harbour Property Maintenance Ltd",
-        "po_reference": "WO-7745",
+        "po_reference": "PO-FM-7745",
         "invoice_date": "2026-12-17",
         "due_date": "2026-12-31",
         "line_items": [
@@ -440,11 +440,11 @@
       }
     },
     {
-      "doc_id": "PM-07",
+      "doc_id": "FM-07",
       "invoice": {
         "invoice_number": "HPM-4418",
         "supplier_name": "Harbour Property Maintenance Ltd",
-        "po_reference": "WO-7745",
+        "po_reference": "PO-FM-7745",
         "invoice_date": "2026-12-17",
         "due_date": "2026-12-31",
         "line_items": [
@@ -463,7 +463,7 @@
       }
     },
     {
-      "doc_id": "PM-08",
+      "doc_id": "FM-08",
       "invoice": {
         "invoice_number": "HPM-4422",
         "supplier_name": "Harbour Property Maintenance Ltd",
@@ -486,16 +486,16 @@
       }
     },
     {
-      "doc_id": "PM-09",
+      "doc_id": "FM-09",
       "invoice": {
         "invoice_number": "JO-0031",
         "supplier_name": "J. Okafor Cleaning Services",
-        "po_reference": "RC-QUAY-2611-S",
+        "po_reference": "PO-FM-QUAY-2611-S",
         "invoice_date": "2026-12-18",
         "due_date": "2027-01-08",
         "line_items": [
           {
-            "description": "Mid-stay clean, 1 bed",
+            "description": "Window clean, 1 floor",
             "quantity": "4",
             "unit_price": "40.00",
             "tax": "0.00",

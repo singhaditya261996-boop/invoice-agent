@@ -1,0 +1,31 @@
+section,item,value
+batch,batch_id,B-10cae398
+batch,settings_version,09e64b2578de
+batch,policy_version,57937058abf8
+batch,shadow_mode,False
+batch,invoices,27
+batch,decided_by_agent,7
+batch,auto_approved,4
+batch,auto_rejected,3
+batch,escalated,20
+batch,reviewed_by_people,0
+batch,overrides,0
+batch,reversed_agent_decisions,0
+batch,approved_by_approver_role,0
+batch,not_auto_approved_because_checks_did_not_run,0
+batch,shadow_agreement_rate,None
+decisions by code and action,E01 / auto_approve,1
+decisions by code and action,E02 / escalate,2
+decisions by code and action,E03 / escalate,2
+decisions by code and action,E04 / auto_reject,3
+decisions by code and action,E05 / escalate,6
+decisions by code and action,E06 / escalate,1
+decisions by code and action,E07 / escalate,5
+decisions by code and action,E08 / escalate,4
+decisions by code and action,clean / auto_approve,3
+not covered by this log,1,"Identity is a name and role chosen in the browser. There is no sign-in, so a person's identity is not verified."
+not covered by this log,2,"Nothing is paid here. Approval releases an invoice for payment in another system, which keeps its own log."
+not covered by this log,3,"Duplicate history covers invoices processed by this tool only, not those paid through other channels."
+not covered by this log,4,"In demo mode, AI model answers are recorded responses replayed, not live calls."
+not covered by this log,5,Changes made to purchase orders or goods receipts after processing are not tracked.
+not covered by this log,6,"Confidence is a rule-based score, not a calibrated probability."

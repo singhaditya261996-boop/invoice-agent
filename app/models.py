@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -194,6 +195,9 @@ class EscalationBrief(BaseModel):
     what_i_could_not_resolve: str
     recommended_action: str
     evidence: list[str]  # document references: invoice, PO, GR
+    # Who wrote the summary, the unresolved line and the recommendation. The other sections are
+    # always template-filled from the checks.
+    narrative_source: Literal["template", "ai"] = "template"
 
 
 class LLMCall(BaseModel):

@@ -192,7 +192,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         history = batch.history.get(doc_id, [])
         review = history[-1] if history else None
         reason, difference = reasons.headline(result)
-        return ResultDetail(
+        next_step, why = reasons.recommended(result, batch.agent.settings)
+        return ResultDetail(recommended=next_step.value, recommended_why=why,
             result=result, review=review, history=history, status=reasons.status(result, review),
             reason=reason, difference=difference, checks=[Check(**c) for c in reasons.checks(result)],
             patterns=reasons.patterns(result), needs_approver=reasons.needs_approver(result, batch.agent.settings),

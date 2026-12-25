@@ -158,3 +158,12 @@ def test_zero_rated_lines_get_advice_to_confirm_not_to_add_vat():
     r, = process(invoice(tax_amount=D(0), total_amount=D(1200),
                          line_items=[l.model_copy(update={"tax": D(0)}) for l in invoice().line_items]))
     assert "zero-rated" in r.brief.recommended_action
+
+
+def test_the_suggested_next_step_comes_from_rules_and_fits_the_problem(client):
+    bid = property_batch(client)
+    suggested = {d: client.get(f"/batches/{bid}/results/{d}").json()["recommended"]
+                 for d in ("PM-01", "PM-02", "PM-07", "PM-08", "PM-09")}
+    # A sole trader charging no VAT may be right: hold and check, don't demand a corrected invoice.
+    assert suggested == {"PM-01": "approve", "PM-02": "request_credit_note", "PM-07": "reject",
+                         "PM-08": "hold", "PM-09": "hold"}

@@ -163,3 +163,50 @@ def needs_approver(result: InvoiceResult, settings: Settings) -> str | None:
     if inv and inv.total_amount > settings.analyst_approval_limit:
         return f"it is above the {gbp(settings.analyst_approval_limit)} limit for analyst approval"
     return None
+
+
+# What a person would normally do next, by exception type. Shown as the primary button; it is a suggestion
+# from rules, never applied automatically, and every other action stays one keystroke away.
+_NEXT = {
+    EC.E01: Decision.APPROVE,
+    EC.E02: Decision.REQUEST_CREDIT_NOTE,
+    EC.E03: Decision.HOLD,                 # wait for the rest of the delivery, or ask for a credit note
+    EC.E04: Decision.REJECT,
+    EC.E05: Decision.HOLD,                 # ask the supplier or requester for the PO
+    EC.E06: Decision.SEND_TO_APPROVER,     # the PO owner decides whether to reopen it
+    EC.E07: Decision.REJECT,               # a VAT error needs a corrected invoice, not an edit
+    EC.E08: Decision.HOLD,                 # confirm the supplier's identity before paying
+}
+
+
+def recommended(result: InvoiceResult, settings: Settings) -> tuple[Decision, str]:
+    """The suggested next step and a one-line reason for it."""
+    c = result.classification
+    if result.extraction.invoice is None or c.code is None:
+        return Decision.HOLD, "Enter or correct the invoice details first."
+    if c.code == EC.CLEAN or c.action.value == "auto_approve":
+        if needs_approver(result, settings):
+            return Decision.SEND_TO_APPROVER, "It matches, but its size needs an approver."
+        return Decision.APPROVE, "Everything that was checked matches."
+    if result.validation and any(d.check == "gr_notes" for d in result.validation.discrepancies):
+        return Decision.HOLD, "The delivery note reports a problem; resolve it before paying."
+    inv = result.extraction.invoice
+    reduced = lambda l: l.tax == 0 or (l.total and abs(l.tax / l.total - Decimal("0.05")) < Decimal("0.005"))
+    if c.code == EC.E07 and any(reduced(l) for l in inv.line_items):
+        return Decision.HOLD, ("Some lines carry 0% or 5% VAT: confirm whether that rate is right for the goods, or "
+                               "whether the supplier is VAT-registered, before asking for a corrected invoice.")
+    if c.code == EC.E02:
+        price_only = all(d.check in {"line_items"} for d in result.validation.discrepancies
+                         if d.suggested_code == EC.E02) if result.validation else False
+        if price_only:
+            return Decision.SEND_TO_APPROVER, "A price change may have been agreed; the PO owner should confirm it."
+        return Decision.REQUEST_CREDIT_NOTE, "The invoice charges more than the PO authorised."
+    why = {
+        EC.E03: "Billed for more than has been received so far.",
+        EC.E04: "It looks like an invoice that has already been processed.",
+        EC.E05: "There is no PO to check it against yet.",
+        EC.E06: "The PO is closed; its owner decides whether to reopen it.",
+        EC.E07: "VAT is wrong on the invoice; the supplier needs to correct it.",
+        EC.E08: "The supplier name doesn't match the PO; confirm who is billing.",
+    }
+    return _NEXT.get(c.code, Decision.HOLD), why.get(c.code, "Needs a person to look at it.")

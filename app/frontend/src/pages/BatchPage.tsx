@@ -1,191 +1,253 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { api, STATIC_DEMO, type Action, type Band, type Code, type ResultFilters } from "../api";
+import { api, STATIC_DEMO, type Action, type Band, type Code, type Decision, type ResultRow } from "../api";
 import { BarChart, Stat, StackedBar } from "../components/charts";
+import { Button, Card, Drawer, ErrorNote, Field, inputClass, Loading, Segmented } from "../components/ui";
 import {
-  ActionBadge, Button, Card, CodeBadge, ConfidenceBadge, Drawer, ErrorNote, Field, inputBase, inputClass, Loading, Segmented,
-} from "../components/ui";
-import {
-  ACTION_LABELS, BAND_LABELS, CODE_LABELS, DECISION_LABELS, gbp, MODE_LABELS, pct, PROPOSAL_LABELS, REASON_LABELS,
+  ACTION_LABELS, BAND_LABELS, CODE_LABELS, DECISION_DONE, dueLabel, gbp, MODE_LABELS, money, pct, REASON_LABELS, type Status,
 } from "../format";
 import { href, useAsync } from "../hooks";
 import { Progress } from "./BatchesPage";
 import { FeedbackCard } from "./FeedbackCard";
+import { Investigation, localise, StatusChip } from "./InvoicePage";
 import { PolicyPanel } from "./PolicyPanel";
 import { ShadowCard } from "./ShadowCard";
 
-export function BatchPage({ batchId, tab }: { batchId: string; tab: "queue" | "dashboard" | "policy" }) {
+export type BatchTab = "queue" | "dashboard" | "policy";
+
+export function BatchPage({ batchId, tab, docId }: { batchId: string; tab: BatchTab; docId?: string }) {
   const batch = useAsync(() => api.batch(batchId), [batchId], (b) => b.status !== "complete");
   const [scoring, setScoring] = useState(false);
   const b = batch.data;
 
-  if (batch.error) return <ErrorNote message={batch.error} />;
+  if (batch.error) return <div className="p-6"><ErrorNote message={batch.error} /></div>;
   if (!b) return <Loading />;
   const complete = b.status === "complete";
 
   return (
-    <div className="space-y-5">
-      <div>
-        {!STATIC_DEMO && <a href={href()} className="text-sm text-ink-2 hover:text-ink">← All batches</a>}
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{b.name}</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
-              <span>{MODE_LABELS[b.mode].label} mode</span>
-              {b.shadow_mode && (
-                <span className="rounded-md bg-accent-soft/60 px-2 py-0.5 text-xs font-medium text-ink"
-                  title="The agent proposes; analysts decide. Nothing is approved or rejected automatically.">
-                  Shadow mode · nothing decided automatically</span>
-              )}
-              <Progress done={b.processed} total={b.total} complete={complete} />
-              {b.failed > 0 && <span className="text-critical-ink">{b.failed} failed</span>}
-            </div>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className={`border-b border-line px-4 sm:px-6 ${docId ? "hidden lg:block" : ""}`}>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            {!STATIC_DEMO && <a href={href()} className="link text-sm text-ink-2">Batches</a>}
+            {!STATIC_DEMO && <span aria-hidden className="text-muted">/</span>}
+            <h1 className="truncate text-base font-semibold">{b.name}</h1>
+            <span className="text-xs text-ink-2">{MODE_LABELS[b.mode].label} mode</span>
+            {b.shadow_mode && (
+              <span className="rounded-[2px] border border-wait/40 bg-wait-bg px-1.5 text-xs font-medium text-wait"
+                title="The agent proposes; people decide. Nothing is approved or rejected automatically.">
+                Shadow mode: nothing decided automatically</span>
+            )}
+            {!complete && <Progress done={b.processed} total={b.total} complete={complete} />}
+            {b.failed > 0 && <span className="text-xs text-bad">{b.failed} could not be processed</span>}
           </div>
-          <div className="flex gap-2">
+          <div className="hidden flex-wrap gap-2 text-sm sm:flex">
             {!STATIC_DEMO && (
-              <Button variant="secondary" disabled={!complete} onClick={() => setScoring(true)}
-                title={complete ? undefined : "Available once the batch has finished"}>
-                Score an invoice
+              <Button variant="ghost" disabled={!complete} onClick={() => setScoring(true)}
+                title={complete ? "Run one more invoice through the agent" : "Available once the batch has finished"}>
+                Add an invoice
               </Button>
             )}
-            <a href={api.auditUrl(batchId)} download
-              className="inline-flex items-center rounded-lg border border-line bg-raised px-3.5 py-2 text-sm
-                font-medium hover:bg-wash">
-              Export audit trail
-            </a>
+            <a href={api.decisionsUrl(batchId)} download className="link self-center text-ink-2">Decisions CSV</a>
+            <a href={api.auditUrl(batchId)} download className="link self-center text-ink-2">Audit trail CSV</a>
           </div>
         </div>
+        <nav className="mt-2 flex gap-5" aria-label="Batch views">
+          {([["queue", "Queue"], ["dashboard", "Analytics"], ["policy", "Policy sandbox"]] as const).map(([k, label]) => (
+            <a key={k} href={k === "queue" ? href("batches", batchId) : href("batches", batchId, k)}
+              aria-current={tab === k ? "page" : undefined}
+              className={`-mb-px border-b-2 pb-2 text-sm ${tab === k ? "border-ink font-medium text-ink"
+                : "border-transparent text-ink-2 hover:text-ink"}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
       </div>
 
-      <nav className="flex gap-1 border-b border-line" aria-label="Batch views">
-        {([["queue", "Review queue", b.pending_review], ["dashboard", "Dashboard", null],
-           ["policy", "Policy sandbox", null]] as const).map(([key, label, n]) => (
-          <a key={key} href={key === "queue" ? href("batches", batchId) : href("batches", batchId, key)}
-            aria-current={tab === key ? "page" : undefined}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === key
-              ? "border-accent text-ink" : "border-transparent text-ink-2 hover:text-ink"}`}>
-            {label}
-            {n !== null && n > 0 && <span className="tabular ml-1.5 rounded-full bg-wash px-1.5 text-xs">{n}</span>}
-          </a>
-        ))}
-      </nav>
-
-      {tab === "queue" ? <Queue batchId={batchId} refreshKey={b.processed + b.pending_review} shadow={b.shadow_mode} />
-        : tab === "policy" ? <PolicyPanel batchId={batchId} />
-          : <DashboardView batchId={batchId} refreshKey={b.processed + b.pending_review} shadow={b.shadow_mode} />}
+      {tab === "queue" ? <Workbench batchId={batchId} docId={docId} domain={b.domain} refreshKey={b.processed}
+        onChanged={batch.reload} />
+        : (
+          <div className="flex-1 overflow-auto px-4 py-6 sm:px-6">
+            <div className="mx-auto max-w-6xl">
+              {tab === "policy" ? <PolicyPanel batchId={batchId} />
+                : <DashboardView batchId={batchId} refreshKey={b.processed + b.pending_review} shadow={b.shadow_mode} />}
+            </div>
+          </div>
+        )}
       {scoring && <ScoreDrawer batchId={batchId} onClose={() => setScoring(false)} />}
     </div>
   );
 }
 
-// ------------------------------------------------------------------------ review queue (US-02)
+// ------------------------------------------------------------------------ workbench: queue beside the investigation
 
-type Preset = "needs_review" | "all" | "auto_approve" | "auto_reject";
-
-const PRESETS: { value: Preset; label: string; filters: ResultFilters }[] = [
-  { value: "needs_review", label: "Needs review", filters: { action: "escalate", reviewed: false, sort: "confidence" } },
-  { value: "all", label: "All", filters: {} },
-  { value: "auto_approve", label: "Auto-approved", filters: { action: "auto_approve" } },
-  { value: "auto_reject", label: "Auto-rejected", filters: { action: "auto_reject" } },
+type Tab = "to_decide" | "waiting" | "with_approver" | "done" | "auto" | "all";
+const TABS: [Tab, string][] = [
+  ["to_decide", "To decide"], ["waiting", "Waiting"], ["with_approver", "With approver"], ["done", "Done"],
+  ["auto", "Automatic"], ["all", "All"],
 ];
+const inTab = (tab: Tab, s: Status) =>
+  tab === "all" || s === tab || (tab === "auto" && (s === "auto_approved" || s === "auto_rejected"));
 
-const PAGE = 50;
+function useDesktop(): boolean {
+  const q = "(min-width: 1024px)";
+  const [on, setOn] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const f = () => setOn(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return on;
+}
 
-function Queue({ batchId, refreshKey, shadow }: { batchId: string; refreshKey: number; shadow: boolean }) {
-  const [preset, setPreset] = useState<Preset>("needs_review");
-  const [code, setCode] = useState<Code | "">("");
-  const [band, setBand] = useState<Band | "">("");
-  const [page, setPage] = useState(0);
-  const filters: ResultFilters = {
-    ...PRESETS.find((p) => p.value === preset)!.filters,
-    code: code || undefined, band: band || undefined, limit: PAGE + 1, offset: page * PAGE,
+function Workbench({ batchId, docId, domain, refreshKey, onChanged }: {
+  batchId: string; docId?: string; domain?: string; refreshKey: number; onChanged: () => void;
+}) {
+  const [tick, setTick] = useState(0);
+  const rows = useAsync(() => api.results(batchId, { sort: "due", limit: 1000 }), [batchId, refreshKey, tick]);
+  const tabKey = `invoice-agent.tab.${batchId}`;
+  const [tab, setTabState] = useState<Tab>(() => (sessionStorage.getItem(tabKey) as Tab) || "to_decide");
+  const setTab = (x: Tab) => { setTabState(x); sessionStorage.setItem(tabKey, x); };
+  const [flash, setFlash] = useState<string>();
+  const [help, setHelp] = useState(false);
+  const desktop = useDesktop();
+
+  const all = rows.data ?? [];
+  const list = useMemo(() => all.filter((r) => inTab(tab, r.status)), [all, tab]);
+  const counts = useMemo(() => Object.fromEntries(TABS.map(([k]) => [k, all.filter((r) => inTab(k, r.status)).length])),
+    [all]);
+  const at = list.findIndex((r) => r.doc_id === docId);
+  const open = (id: string, replace = false) => {
+    const target = href("batches", batchId, "invoices", id);
+    if (replace) window.location.replace(target); else window.location.hash = target;
   };
-  const rows = useAsync(() => api.results(batchId, filters), [batchId, preset, code, band, page, refreshKey]);
-  const shown = rows.data?.slice(0, PAGE) ?? [];
-  const reset = () => setPage(0);
+
+  // On a wide screen there is always an invoice open: the first one in the queue.
+  useEffect(() => {
+    if (desktop && !docId && list[0]) open(list[0].doc_id, true);
+  }, [desktop, docId, list[0]?.doc_id]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "?") setHelp((h) => !h);
+      if (e.key === "Escape") setHelp(false);
+      if ((e.key === "j" || e.key === "k") && list.length) {
+        const next = list[Math.min(list.length - 1, Math.max(0, (at < 0 ? -1 : at) + (e.key === "j" ? 1 : -1)))];
+        if (next) open(next.doc_id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [list, at]);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(undefined), 5000);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  const decided = (row: ResultRow | undefined) => (d: Decision) => {
+    const next = at >= 0 ? (list[at + 1] ?? list[at - 1]) : undefined;
+    setFlash(`${DECISION_DONE[d]}: ${row?.invoice_number ?? docId}${next ? `. Now showing ${next.invoice_number ?? next.doc_id}.` : "."}`);
+    setTick((x) => x + 1);
+    onChanged();
+    if (next && next.doc_id !== docId) open(next.doc_id);
+  };
+
+  const showList = desktop || !docId;
+  const current = all.find((r) => r.doc_id === docId);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-3">
-        <Segmented label="Queue" value={preset} onChange={(v) => { setPreset(v); reset(); }}
-          options={shadow ? PRESETS.filter((p) => p.value === "needs_review" || p.value === "all") : PRESETS} />
-        <select aria-label="Exception type" className={inputBase} value={code}
-          onChange={(e) => { setCode(e.target.value as Code | ""); reset(); }}>
-          <option value="">All exception types</option>
-          {(Object.keys(CODE_LABELS) as Code[]).map((c) => <option key={c} value={c}>{c === "clean" ? "OK" : c} · {CODE_LABELS[c]}</option>)}
-        </select>
-        <select aria-label="Confidence" className={inputBase} value={band}
-          onChange={(e) => { setBand(e.target.value as Band | ""); reset(); }}>
-          <option value="">Any confidence</option>
-          {(["red", "amber", "green"] as Band[]).map((x) => <option key={x} value={x}>{BAND_LABELS[x]} confidence</option>)}
-        </select>
-        {preset === "needs_review" && <span className="pb-2 text-xs text-muted">Least confident first</span>}
-      </div>
-
-      {rows.error && <ErrorNote message={rows.error} />}
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-        <table className="w-full min-w-[900px] text-sm">
-          <thead className="text-left text-xs text-muted">
-            <tr className="border-b border-line">
-              <th className="px-4 py-2.5 font-medium">Invoice</th>
-              <th className="px-3 py-2.5 font-medium">Supplier</th>
-              <th className="px-3 py-2.5 text-right font-medium">Total</th>
-              <th className="px-3 py-2.5 font-medium">Type</th>
-              <th className="px-3 py-2.5 font-medium">Agent</th>
-              <th className="px-3 py-2.5 font-medium">Confidence</th>
-              <th className="px-4 py-2.5 font-medium">Finding</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.loading && !rows.data ? (
-              <tr><td colSpan={7}><Loading /></td></tr>
-            ) : shown.length === 0 ? (
-              <tr><td colSpan={7} className="px-4 py-10 text-center text-muted">
-                {preset === "needs_review" ? "Nothing waiting for review." : "No invoices match these filters."}
-              </td></tr>
-            ) : shown.map((r) => (
-              <tr key={r.doc_id} className="cursor-pointer border-b border-line align-top last:border-0 hover:bg-wash"
-                onClick={() => { window.location.hash = href("batches", batchId, "invoices", r.doc_id); }}>
-                <td className="px-4 py-3">
-                  <a href={href("batches", batchId, "invoices", r.doc_id)} className="font-medium hover:underline"
-                    onClick={(e) => e.stopPropagation()}>{r.invoice_number ?? r.doc_id}</a>
-                  <div className="whitespace-nowrap text-xs text-muted">{r.doc_id}{r.po_number ? ` · ${r.po_number}` : ""}</div>
-                </td>
-                <td className="max-w-48 truncate px-3 py-3" title={r.supplier_name ?? ""}>{r.supplier_name ?? "—"}</td>
-                <td className="tabular px-3 py-3 text-right">{gbp(r.total_amount)}</td>
-                <td className="px-3 py-3"><CodeBadge code={r.code} /></td>
-                <td className="px-3 py-3">
-                  <ActionBadge action={r.action} />
-                  {r.proposed_action && (
-                    <div className="mt-1 text-xs text-ink-2">{PROPOSAL_LABELS[r.proposed_action]}</div>
-                  )}
-                  {r.review && (
-                    <div className="mt-1 text-xs text-ink-2">
-                      Analyst: {DECISION_LABELS[r.review]}{r.is_override ? " (override)" : ""}
-                    </div>
-                  )}
-                </td>
-                <td className="px-3 py-3"><ConfidenceBadge confidence={r.confidence} band={r.band} /></td>
-                <td className="max-w-md px-4 py-3 text-ink-2"><span className="line-clamp-2">{stripPrefix(r.summary)}</span></td>
-              </tr>
+    <div className="grid min-h-0 flex-1 lg:grid-cols-[300px_minmax(0,1fr)]">
+      {showList && (
+        <aside aria-label="Queue" className="flex min-h-0 flex-col border-line lg:border-r">
+          <div role="tablist" aria-label="Queue status" className="flex flex-wrap gap-x-1 gap-y-1 border-b border-line p-2">
+            {TABS.map(([k, label]) => (
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+                className={`rounded-[2px] px-2 py-1 text-[13px] ${tab === k ? "bg-ink text-white" : "text-ink-2 hover:bg-wash"}`}>
+                {label} <span className={`money ${tab === k ? "text-white/80" : "text-muted"}`}>{counts[k] ?? 0}</span>
+              </button>
             ))}
-          </tbody>
-        </table>
-      </div>
-      {(page > 0 || (rows.data?.length ?? 0) > PAGE) && (
-        <div className="flex items-center justify-end gap-2 text-sm">
-          <span className="text-muted">Page {page + 1}</span>
-          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
-          <Button variant="secondary" disabled={(rows.data?.length ?? 0) <= PAGE} onClick={() => setPage(page + 1)}>Next</Button>
-        </div>
+          </div>
+          {rows.error && <div className="p-3"><ErrorNote message={rows.error} /></div>}
+          {!rows.data ? <Loading /> : list.length === 0 ? (
+            <p className="p-6 text-center text-ink-2">{tab === "to_decide" ? "Nothing left to decide." : "Nothing here."}</p>
+          ) : (
+            <ol className="min-h-0 flex-1 overflow-auto">
+              {list.map((r) => <QueueRow key={r.doc_id} r={r} active={r.doc_id === docId} domain={domain}
+                showStatus={tab === "all" || tab === "auto"} link={href("batches", batchId, "invoices", r.doc_id)} />)}
+            </ol>
+          )}
+          <p className="hidden border-t border-line px-3 py-2 text-xs text-muted lg:block">
+            Sorted by due date. <kbd>J</kbd> <kbd>K</kbd> to move, <kbd>?</kbd> for shortcuts.</p>
+        </aside>
       )}
+      {docId ? (
+        <section className="min-h-0 overflow-auto" aria-label="Invoice">
+          <Investigation key={docId} batchId={batchId} docId={docId} domain={domain}
+            onDecided={decided(current)} backHref={href("batches", batchId)} />
+        </section>
+      ) : desktop && rows.data && list.length === 0 ? (
+        <div className="grid place-items-center p-10 text-center text-ink-2">
+          <div><p className="text-lg font-medium text-ink">Queue clear.</p>
+            <p>Pick another tab to see what is waiting or done.</p></div>
+        </div>
+      ) : null}
+      <p aria-live="polite" className={`pointer-events-none fixed bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-[3px]
+        bg-ink px-3 py-2 text-sm text-white shadow-lg transition lg:bottom-6 ${flash ? "opacity-100" : "opacity-0"}`}>
+        {flash}
+      </p>
+      {help && <Shortcuts onClose={() => setHelp(false)} />}
     </div>
   );
 }
 
-/** Briefs open with "Invoice X from Y: "; the queue already shows both, so lead with the finding. */
-function stripPrefix(summary: string): string {
-  return summary.replace(/^Invoice .+? from .+?: /, "");
+function QueueRow({ r, active, domain, showStatus, link }: {
+  r: ResultRow; active: boolean; domain?: string; showStatus: boolean; link: string;
+}) {
+  const due = dueLabel(r.due_date);
+  const hasMoney = r.difference !== null && Number(r.difference) !== 0;
+  return (
+    <li>
+      <a href={link} aria-current={active ? "true" : undefined}
+        className={`block border-b border-l-[3px] border-b-line px-3 py-2.5 ${active ? "border-l-ink bg-select"
+          : "border-l-transparent hover:bg-wash"}`}>
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="truncate font-medium">{r.supplier_name ?? "Unreadable invoice"}</span>
+          <span className="money shrink-0">{money(r.total_amount, r.currency)}</span>
+        </div>
+        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+          <span className={`truncate ${hasMoney ? "text-bad" : "text-ink-2"}`}>{localise(r.reason, domain)}</span>
+          <span className={`shrink-0 text-xs ${due.late ? "font-medium text-bad" : "text-muted"}`}>{due.text}</span>
+        </div>
+        <div className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+          <span className="ref">{r.invoice_number?.trim() || r.doc_id}</span>
+          {showStatus && <StatusChip status={r.status} />}
+        </div>
+      </a>
+    </li>
+  );
+}
+
+function Shortcuts({ onClose }: { onClose: () => void }) {
+  const rows: [string, string][] = [
+    ["J / K", "Next / previous invoice"], ["A", "Approve"], ["C", "Request credit note"], ["S", "Send to approver"],
+    ["H", "Hold"], ["R", "Reject"], ["⌘ Enter", "Confirm the decision"], ["Esc", "Cancel"], ["?", "Show or hide this"],
+  ];
+  return (
+    <Drawer title="Keyboard shortcuts" onClose={onClose}>
+      <table className="w-full text-sm">
+        <tbody>{rows.map(([k, v]) => (
+          <tr key={k} className="border-b border-line"><td className="w-28 py-2"><kbd>{k}</kbd></td><td>{v}</td></tr>))}
+        </tbody>
+      </table>
+      <p className="mt-4 text-sm text-ink-2">A decision is only recorded when you confirm it. Notes in progress are kept if
+        you move away and come back.</p>
+    </Drawer>
+  );
 }
 
 // ------------------------------------------------------------------------ dashboard (US-04)

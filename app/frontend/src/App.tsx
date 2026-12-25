@@ -1,51 +1,74 @@
 import { useEffect, useState } from "react";
 
-import { api, STATIC_DEMO } from "./api";
+import { api, STATIC_DEMO, type Role } from "./api";
 import { Drawer, ErrorNote, Loading } from "./components/ui";
-import { CODE_LABELS, pct } from "./format";
+import { CODE_LABELS, gbp, pct } from "./format";
 import { href, useAsync, useRoute } from "./hooks";
-import { BatchPage } from "./pages/BatchPage";
+import { IdentityProvider, useIdentity } from "./identity";
+import { BatchPage, type BatchTab } from "./pages/BatchPage";
 import { BatchesPage } from "./pages/BatchesPage";
-import { InvoicePage } from "./pages/InvoicePage";
 
 export default function App() {
+  return <IdentityProvider><Shell /></IdentityProvider>;
+}
+
+function Shell() {
   const route = useRoute();
   const [showRules, setShowRules] = useState(false);
 
   let page;
   if (STATIC_DEMO && route.length === 0) {
     page = <OpenDemoBatch />;
-  } else if (route[0] === "batches" && route[1] && route[2] === "invoices" && route[3]) {
-    page = <InvoicePage batchId={route[1]} docId={route[3]} />;
   } else if (route[0] === "batches" && route[1]) {
-    const tab = route[2] === "dashboard" ? "dashboard" : route[2] === "policy" ? "policy" : "queue";
-    page = <BatchPage batchId={route[1]} tab={tab} />;
+    const docId = route[2] === "invoices" ? route[3] : undefined;
+    const tab: BatchTab = route[2] === "dashboard" ? "dashboard" : route[2] === "policy" ? "policy" : "queue";
+    page = <BatchPage batchId={route[1]} tab={tab} docId={docId} />;
   } else {
-    page = <BatchesPage />;
+    page = <div className="flex-1 overflow-auto"><BatchesPage /></div>;
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href={href()} className="flex items-center gap-2.5 font-semibold">
-            <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-accent text-xs text-accent-ink">IA</span>
-            InvoiceAgent
-            <span className="hidden text-sm font-normal text-muted sm:inline">AP exception triage</span>
-          </a>
+    <div className="flex min-h-screen flex-col lg:h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-raised focus:p-2">
+        Skip to content</a>
+      <header className="flex items-center justify-between gap-4 border-b border-ink bg-page px-4 py-2 sm:px-6">
+        <a href={STATIC_DEMO ? undefined : href()} className="flex items-baseline gap-2.5">
+          <span className="text-[15px] font-semibold tracking-tight">InvoiceAgent</span>
+          <span className="hidden text-xs text-ink-2 sm:inline">Invoice exception desk</span>
+        </a>
+        <div className="flex items-center gap-4">
           {STATIC_DEMO && (
-            <span className="hidden rounded-full bg-wash px-3 py-1 text-xs text-ink-2 md:inline">
-              Hosted demo · recorded batch · your decisions stay in this browser
-            </span>
+            <span className="hidden text-xs text-ink-2 xl:inline">Hosted demo: recorded batch, decisions stay in this browser</span>
           )}
-          <button onClick={() => setShowRules(true)} className="text-sm text-ink-2 underline-offset-4 hover:text-ink
-            hover:underline">
-            How the agent decides
-          </button>
+          <WhoAmI />
+          <button onClick={() => setShowRules(true)} className="link text-sm text-ink-2">How it decides</button>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{page}</main>
+      <main id="main" className="flex min-h-0 flex-1 flex-col">{page}</main>
       {showRules && <RulesDrawer onClose={() => setShowRules(false)} />}
+    </div>
+  );
+}
+
+/** Stand-in for sign-in: the name and role recorded against each decision. The server enforces what each role may do. */
+function WhoAmI() {
+  const me = useIdentity();
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <label className="hidden items-center gap-1.5 md:flex">
+        <span className="text-xs text-ink-2">Name</span>
+        <input value={me.name} onChange={(e) => me.setName(e.target.value)} placeholder="Your name"
+          className="w-28 border-b border-baseline bg-transparent px-1 py-0.5 focus:border-ink" />
+      </label>
+      <label className="flex items-center gap-1.5">
+        <span className="sr-only md:not-sr-only md:text-xs md:text-ink-2">Role</span>
+        <select value={me.role} onChange={(e) => me.setRole(e.target.value as Role)}
+          title="Approvers may approve invoices above the PO or above the analyst limit"
+          className="rounded-[2px] border border-baseline bg-raised px-1.5 py-0.5 text-sm">
+          <option value="analyst">AP analyst</option>
+          <option value="approver">Approver</option>
+        </select>
+      </label>
     </div>
   );
 }
@@ -59,49 +82,53 @@ function OpenDemoBatch() {
   return error ? <ErrorNote message={error} /> : <Loading label="Opening the demo batch…" />;
 }
 
-
 function RulesDrawer({ onClose }: { onClose: () => void }) {
   const { data: c, error } = useAsync(api.config, []);
   return (
     <Drawer title="How the agent decides" onClose={onClose}>
       {error && <ErrorNote message={error} />}
       {!c ? <Loading /> : (
-        <div className="space-y-6 text-sm leading-relaxed">
+        <div className="space-y-6 leading-relaxed">
           <section>
-            <h3 className="mb-2 font-semibold">Every invoice goes through five steps</h3>
+            <h3 className="section-title">Five steps for every invoice</h3>
             <ol className="list-decimal space-y-1 pl-5 text-ink-2">
-              <li><b className="text-ink">Extract</b> the fields (the AI model reads documents; structured data is used as-is).</li>
-              <li><b className="text-ink">Match</b> to a purchase order: on the PO number, or by supplier, amount and lines
-                (score of at least {c.min_match_score}).</li>
-              <li><b className="text-ink">Validate</b> against the PO and goods receipt: amount, quantities, VAT at
-                {" "}{pct(Number(c.vat_rate))}, supplier, PO status, duplicates.</li>
-              <li><b className="text-ink">Classify</b> the result into one exception type, with a confidence score.</li>
-              <li><b className="text-ink">Report</b>: approve, reject, or escalate to you with a brief.</li>
+              <li><b className="text-ink">Read</b> the fields. Structured data is used as sent; documents are read by the AI
+                model, and a misread is caught by the arithmetic checks.</li>
+              <li><b className="text-ink">Match</b> to a purchase order: on the PO number, or by supplier, amount and lines.</li>
+              <li><b className="text-ink">Check</b> against the PO and goods receipt: amounts, quantities, prices, VAT at
+                {" "}{pct(Number(c.vat_rate))}, supplier, PO status, duplicates, delivery notes. Plain code, no AI.</li>
+              <li><b className="text-ink">Categorise</b> into one exception type. Where several fit, the AI model may choose
+                among the ones the checks found, never invent one.</li>
+              <li><b className="text-ink">Decide or escalate.</b> Rules, applied after the model, decide what it may do alone.</li>
             </ol>
           </section>
           <section>
-            <h3 className="mb-2 font-semibold">What it is allowed to do on its own</h3>
+            <h3 className="section-title">What it may do on its own</h3>
             <ul className="space-y-1.5 text-ink-2">
-              <li>Approve clean invoices and{" "}
-                {c.auto_resolvable.filter((x) => x !== "E04").map((x) => CODE_LABELS[x].toLowerCase()).join(", ")}
-                {" "}only at {pct(c.auto_approve_confidence)} confidence or higher.</li>
-              <li>Reject duplicates at {pct(c.auto_reject_duplicate_confidence)} confidence or higher.</li>
-              <li>Everything else, and anything it is unsure about, comes to you. The AI model cannot override these
-                rules.</li>
-              <li>Amount tolerance: {pct(Number(c.tolerance.pct))} or £{c.tolerance.absolute_gbp}, {c.tolerance.rule}.</li>
-              <li>Duplicates: same supplier and amount within {c.duplicate_window_days} day(s), the same PO billed twice,
-                or the same invoice number.</li>
+              <li>Approve clean invoices and {c.auto_resolvable.filter((x) => x !== "E04").map((x) => CODE_LABELS[x].toLowerCase())
+                .join(", ")} when every check passes.</li>
+              <li>Reject exact duplicates.</li>
+              <li>Everything else comes to a person, with the evidence. Amount tolerance: {pct(Number(c.tolerance.pct))} or
+                {" "}£{c.tolerance.absolute_gbp}, {c.tolerance.rule}.</li>
             </ul>
           </section>
           <section>
-            <h3 className="mb-2 font-semibold">Confidence bands</h3>
-            <ul className="space-y-1 text-ink-2">
-              <li><span className="mr-2 inline-block size-2.5 rounded-full bg-good" />High: {c.confidence_bands.green}</li>
-              <li><span className="mr-2 inline-block size-2.5 rounded-full bg-warning" />Medium: {c.confidence_bands.amber}</li>
-              <li><span className="mr-2 inline-block size-2.5 rounded-full bg-critical" />Low: {c.confidence_bands.red}</li>
+            <h3 className="section-title">What people may do</h3>
+            <ul className="space-y-1.5 text-ink-2">
+              <li>Analysts can approve, hold, reject, request a credit note or send to an approver. Holding, rejecting and
+                requesting a credit note need a note.</li>
+              <li>Approving an invoice above its PO, or above {c.analyst_approval_limit ? gbp(c.analyst_approval_limit) : "the limit"},
+                needs an approver, and not the person who sent it to them.</li>
+              <li>Every decision is kept, in order, and exported with the audit trail.</li>
             </ul>
           </section>
-          <p className="text-xs text-muted">Model: {c.llm_model}. Server default mode: {c.default_mode}.</p>
+          <section>
+            <h3 className="section-title">About the certainty bands</h3>
+            <p className="text-ink-2">High, medium and low come from a rule-based score. It has not been calibrated against
+              real outcomes, so it is shown as a band, not a percentage.</p>
+          </section>
+          <p className="text-xs text-ink-2">AI model: <span className="ref">{c.llm_model}</span>
+            {c.llm_replayed ? " (recorded responses replayed; no live calls)" : ""}. Server mode: {c.default_mode}.</p>
         </div>
       )}
     </Drawer>

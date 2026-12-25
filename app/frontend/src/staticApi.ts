@@ -5,14 +5,15 @@
 // browser only, and anything that would process a new invoice is unavailable without a server.
 
 import type {
-  Action, BatchSummary, Dashboard, Decision, FeedbackReport, GoodsReceipt, OverrideReason, PolicySimulation,
-  PurchaseOrder, ResultDetail, ResultFilters, ResultRow, Review,
+  Action, BatchSummary, Dashboard, Decision, FeedbackReport, GoodsReceipt, PolicySimulation, PurchaseOrder,
+  ResultDetail, ResultFilters, ResultRow, Review, ReviewBody,
 } from "./api";
+import type { Status } from "./format";
 import { ApiError } from "./api";
 import { scenarioKey, type PolicyIndices } from "./policy";
 
 const BASE = `${import.meta.env.BASE_URL}demo/`;
-const REVIEWS_KEY = "invoice-agent.demo-reviews";
+const HISTORY_KEY = "invoice-agent.demo-history";
 
 async function file<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}`);
@@ -20,55 +21,80 @@ async function file<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function storedReviews(): Record<string, Review> {
+/** Every decision made in this browser, per invoice, oldest first. */
+function storedHistory(): Record<string, Review[]> {
   try {
-    return JSON.parse(localStorage.getItem(REVIEWS_KEY) ?? "{}") as Record<string, Review>;
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "{}") as Record<string, Review[]>;
   } catch {
     return {};
   }
 }
 
 function storeReview(review: Review): void {
+  const all = storedHistory();
   try {
-    localStorage.setItem(REVIEWS_KEY, JSON.stringify({ ...storedReviews(), [review.doc_id]: review }));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify({ ...all, [review.doc_id]: [...(all[review.doc_id] ?? []), review] }));
   } catch {
     /* private browsing: the review still applies to this page view */
   }
+}
+
+// Mirrors app/reasons.py status(): the hosted demo has no server to compute it.
+function statusOf(action: Action, review: Review | undefined): Status {
+  if (!review) return action === "auto_approve" ? "auto_approved" : action === "auto_reject" ? "auto_rejected" : "to_decide";
+  return ({ approve: "done", reject: "done", hold: "waiting", request_credit_note: "waiting",
+    send_to_approver: "with_approver" } as const)[review.decision];
 }
 
 const unavailable = (what: string) =>
   Promise.reject(new ApiError(501, `${what} needs the API. Run it locally with "make demo" — the hosted demo `
     + `replays a fixed batch.`));
 
+const NEEDS_NOTE: Decision[] = ["reject", "hold", "request_credit_note"];
+
 export const staticApi = {
   config: () => file<unknown>("config.json") as Promise<never>,
   batches: () => file<BatchSummary[]>("batches.json"),
-  batch: (_id: string) => file<BatchSummary>("batch.json"),
+  batch: async (_id: string): Promise<BatchSummary> => {
+    const b = await file<BatchSummary>("batch.json");
+    const rows = await staticApi.results(_id, { limit: 1000 });
+    const counts: Partial<Record<Status, number>> = {};
+    for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
+    return { ...b, counts, pending_review: counts.to_decide ?? 0 };
+  },
 
   results: async (_id: string, f: ResultFilters): Promise<ResultRow[]> => {
-    const reviews = storedReviews();
+    const history = storedHistory();
     let rows = (await file<ResultRow[]>("results.json")).map((r) => {
-      const review = reviews[r.doc_id];
-      return review ? { ...r, review: review.decision, is_override: review.is_override } : r;
+      const review = history[r.doc_id]?.at(-1);
+      return review ? { ...r, review: review.decision, is_override: review.is_override, status: statusOf(r.action, review) } : r;
     });
     rows = rows.filter((r) =>
       (f.code === undefined || r.code === f.code)
       && (f.action === undefined || r.action === f.action)
       && (f.band === undefined || r.band === f.band)
+      && (f.status === undefined || r.status === f.status)
       && (f.reviewed === undefined || (r.review !== null) === f.reviewed));
     if (f.sort === "confidence") rows.sort((a, b) => a.confidence - b.confidence);
+    if (f.sort === "due") rows.sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999")
+      || Number(b.total_amount ?? 0) - Number(a.total_amount ?? 0));
     const offset = f.offset ?? 0;
     return rows.slice(offset, offset + (f.limit ?? 100));
   },
 
   result: async (_id: string, doc: string): Promise<ResultDetail> => {
     const detail = await file<ResultDetail>(`results/${doc}.json`);
-    return { ...detail, review: storedReviews()[doc] ?? detail.review };
+    const history = [...(detail.history ?? []), ...(storedHistory()[doc] ?? [])];
+    const review = history.at(-1) ?? null;
+    return { ...detail, history, review, status: statusOf(detail.result.classification.action, review ?? undefined) };
   },
+
+  decisions: async (_id: string): Promise<Review[]> => Object.values(storedHistory()).flat(),
+  decisionsUrl: (_id: string) => `${BASE}decisions.csv`,
 
   dashboard: async (_id: string): Promise<Dashboard> => {
     const dashboard = await file<Dashboard>("dashboard.json");
-    const reviews = Object.values(storedReviews());
+    const reviews = Object.values(storedHistory()).map((h) => h.at(-1)!).filter(Boolean);
     if (reviews.length === 0) return dashboard;
     const overrides = reviews.filter((r) => r.is_override);
     const reversed = overrides.filter((r) =>
@@ -88,11 +114,20 @@ export const staticApi = {
     };
   },
 
-  review: async (_id: string, doc: string, body: {
-    decision: Decision; new_code?: string | null; reason?: OverrideReason | null; note?: string; analyst: string;
-  }): Promise<Review> => {
-    const { result } = await staticApi.result(_id, doc);
-    const c = result.classification;
+  // The same rules the server enforces (app/api/main.py), so the hosted demo cannot do what the product forbids.
+  review: async (_id: string, doc: string, body: ReviewBody): Promise<Review> => {
+    const detail = await staticApi.result(_id, doc);
+    const c = detail.result.classification;
+    if (NEEDS_NOTE.includes(body.decision) && (body.note ?? "").trim().length < 3) {
+      throw new ApiError(422, "say why: a note is required to reject, hold or request a credit note");
+    }
+    if (body.decision === "approve" && detail.needs_approver && body.role !== "approver") {
+      throw new ApiError(403, `approving needs the approver role: ${detail.needs_approver} (D-21)`);
+    }
+    const sender = [...detail.history].reverse().find((h) => h.decision === "send_to_approver");
+    if (body.decision === "approve" && sender && sender.analyst.trim().toLowerCase() === body.analyst.trim().toLowerCase()) {
+      throw new ApiError(403, "the person who sent this for approval cannot also approve it (D-21)");
+    }
     const newCode = (body.new_code ?? c.code) as Review["new_code"];
     const isOverride = (c.code !== null && newCode !== c.code)
       || (c.action === "auto_approve" && body.decision !== "approve")
@@ -100,10 +135,13 @@ export const staticApi = {
     if (isOverride && !body.reason) {
       throw new ApiError(422, "a reason code is required when overriding the agent (D-05)");
     }
+    const last = detail.history.at(-1);
+    if (last && last.decision === body.decision && last.analyst === body.analyst && (last.note ?? null) === (body.note ?? null)
+      && Date.now() - new Date(last.created_at).getTime() < 10_000) return last;
     const review: Review = {
       doc_id: doc, original_code: c.code, original_action: c.action as Action, new_code: newCode,
       decision: body.decision, is_override: isOverride, reason: body.reason ?? null, note: body.note ?? null,
-      analyst: body.analyst, created_at: new Date().toISOString(),
+      analyst: body.analyst, role: body.role, created_at: new Date().toISOString(),
     };
     storeReview(review);
     return review;

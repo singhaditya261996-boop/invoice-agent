@@ -111,6 +111,8 @@ class ResultDetail(BaseModel):
     checks: list[Check] = Field(default_factory=list)
     patterns: list[str] = Field(default_factory=list)
     needs_approver: str | None = None  # why an analyst alone may not approve it (D-21)
+    recommended: str = "hold"            # suggested next step, from rules (app/reasons.py)
+    recommended_why: str = ""
 
 
 class ReviewCreate(BaseModel):

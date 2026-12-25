@@ -37,7 +37,7 @@ def tasks(number, po_number, lines, receiver="Operations (task log)", notes="", 
             "line_items": [{"description": d, "quantity_received": str(q)} for d, q in lines]}
 
 
-def invoice(number, vendor, ref, lines, date="2026-12-01", due="2026-12-15", vat=VAT):
+def invoice(number, vendor, ref, lines, date="2026-12-18", due="2027-01-08", vat=VAT):
     items = [{"description": d, "quantity": str(q), "unit_price": money(p),
               "tax": money(Decimal(q) * Decimal(p) * vat), "total": money(Decimal(q) * Decimal(p))}
              for d, q, p in lines]
@@ -88,16 +88,16 @@ invoices = [
                                                             ("Linen and towel pack", 10, 10)])),
     ("PM-03", invoice("BW-26-1103", CLEAN, "RC-MILL-2611", [("Turnover clean, 4 bed", 8, 110), ("Linen and towel pack", 8, 16)])),
     ("PM-04", invoice("BW-26-1104", CLEAN, "RC-QUAY-2611", [("Turnover clean, 1 bed", 9, 65)])),
-    ("PM-05", invoice("HPM-4410", MAINT, "WO-7731", [("Boiler service and repair, labour and parts", 1, 640)], date="2026-11-24", due="2026-12-08")),
-    ("PM-06", invoice("HPM-4418", MAINT, "WO-7745", [("Replace kitchen tap cartridge", 1, 95)], date="2026-11-25", due="2026-12-09")),
-    ("PM-07", invoice("HPM-4418", MAINT, "WO-7745", [("Replace kitchen tap cartridge", 1, 95)], date="2026-11-26", due="2026-12-10")),
-    ("PM-08", invoice("HPM-4422", MAINT, None, [("Emergency call-out, blocked drain", 1, 180)], date="2026-11-28", due="2026-12-12")),
+    ("PM-05", invoice("HPM-4410", MAINT, "WO-7731", [("Boiler service and repair, labour and parts", 1, 640)], date="2026-12-16", due="2026-12-30")),
+    ("PM-06", invoice("HPM-4418", MAINT, "WO-7745", [("Replace kitchen tap cartridge", 1, 95)], date="2026-12-17", due="2026-12-31")),
+    ("PM-07", invoice("HPM-4418", MAINT, "WO-7745", [("Replace kitchen tap cartridge", 1, 95)], date="2026-12-17", due="2026-12-31")),
+    ("PM-08", invoice("HPM-4422", MAINT, None, [("Emergency call-out, blocked drain", 1, 180)], date="2026-12-20", due="2027-01-03")),
     ("PM-09", invoice("JO-0031", SOLO, "RC-QUAY-2611-S", [("Mid-stay clean, 1 bed", 4, 40)], vat=Decimal(0))),
 ]
 
 if __name__ == "__main__":
     OUT.write_text(json.dumps({
-        "name": "Property management: November cleaning and maintenance (synthetic)",
+        "name": "Property management: cleaning and maintenance, December (synthetic)",
         "purchase_orders": pos, "goods_receipts": grs,
         "invoices": [{"doc_id": d, "invoice": i} for d, i in invoices],
     }, indent=2) + "\n")

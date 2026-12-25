@@ -114,7 +114,7 @@ def generate_escalation_brief(
     lead = next((d.detail for d in validation.discrepancies if d.suggested_code == code), None) if validation else None
     brief = EscalationBrief(
         summary=f"Invoice {invoice.invoice_number} from {invoice.supplier_name}: "
-                + (lead or f"confidence {classification.confidence:.0%} below threshold"),
+                + (lead or "every check passed, but the rules were not sure enough to decide alone"),
         what_i_found=found or ["No discrepancies found."],
         what_i_checked=checked,
         what_i_could_not_resolve=_unresolved(classification, validation),
@@ -141,7 +141,7 @@ def generate_escalation_brief(
         # Unescaped, because an escaped pound sign ends in digits that would join the amount.
         known = _numbers(json.dumps(facts, ensure_ascii=False)) | _confidence_forms(classification)
         if data and _numbers(" ".join(data.values())) <= known:
-            brief = brief.model_copy(update=data)
+            brief = brief.model_copy(update=data | {"narrative_source": "ai"})
     return brief
 
 
@@ -180,7 +180,8 @@ def _unresolved(classification: Classification, validation: ValidationResult | N
         text = advice[0]
     if classification.code == EC.E04 and classification.action == Action.ESCALATE:
         text = "This looks like a duplicate, but the evidence is not strong enough to reject it automatically."
-    return f"{text} Confidence {classification.confidence:.0%}."
+    # No percentage: the score is not calibrated, so quoting it would read as a probability (D-22).
+    return text
 
 
 def _recommendation(classification: Classification, invoice: Invoice, match: MatchResult | None,

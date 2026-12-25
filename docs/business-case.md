@@ -3,6 +3,20 @@
 Where InvoiceAgent's value would come from, how big it is, and which assumption it rests on. Every
 input is either measured in this repo or labelled as an assumption with its source.
 
+## Commercial assumptions: December 2026 update
+
+Read this before the figures below. An independent review (see `research/evidence-review.md`) tested the commercial case against public evidence. Each assumption is labelled with its status, and none has been tested with a customer.
+
+| Assumption | Status | What would change it |
+|---|---|---|
+| The brief makes analysts resolve escalations faster (the largest input below) | **Untested, and contested.** Published studies found explanations raise acceptance of AI advice whether right or wrong | The reliance experiment (`research/reliance-experiment.md`): wrong-approval rate and time, with and without the brief |
+| Teams would switch AP tools for this | **Treated as false.** Switching is costly; integration ranks far above AI features in buyer surveys | Nothing short of a design partner. Position as an add-on beside the current tool |
+| The governance layer (shadow mode, policy sandbox, controller summary) is what a buyer would pay for | **The only plausible wedge; weak.** Not found at 19 AP vendors, but any vendor could add it | 2 of 3 controllers say a shadow-mode agreement report would change their sign-off on autonomy |
+| Small businesses use POs | **Weak.** Many SMEs do not raise POs | Interviews with Xero or QuickBooks users who do |
+| Synthetic accuracy reflects production | **False.** The generator shares the agent's assumptions; an independent held-out set found wrong approvals the benchmark did not | A shadow pilot on real invoices |
+
+**Strongest commercial path** (the review's conclusion, agreed here): a feature or integration for existing AP platforms, built around the governance layer, not a standalone AP product. As a standalone company the evidence is close to "no sufficiently attractive opportunity". Treat the figures below as a model of *where* value would come from, not a forecast.
+
 ## The short version
 
 For an AP team handling **10,000 invoices a month**, exception handling costs about **£18,700 a

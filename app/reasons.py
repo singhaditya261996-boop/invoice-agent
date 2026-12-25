@@ -17,12 +17,13 @@ from app.config import Settings
 from app.models import Action, Decision, Discrepancy, ExceptionCode as EC, InvoiceResult, Review
 
 # Checks whose failure means paying more than, or something other than, what the PO authorised.
-ABOVE_PO_CHECKS = {"amount", "billed_to_date", "po_value", "line_items", "currency"}
+ABOVE_PO_CHECKS = {"amount", "billed_to_date", "po_value", "line_items", "currency", "offsetting_prices"}
 SOURCE = {"amount": "calculated", "billed_to_date": "calculated", "po_value": "purchase order",
           "currency": "calculated", "line_arithmetic": "calculated", "line_items": "purchase order",
           "quantity": "goods receipt", "gr_notes": "goods receipt notes", "tax": "calculated",
           "duplicate": "earlier invoices", "po_reference": "purchase orders", "po_status": "purchase order",
-          "supplier_name": "purchase order", "invoice_details": "invoice"}
+          "supplier_name": "purchase order", "invoice_details": "invoice", "offsetting_prices": "purchase order",
+          "receipt_date": "goods receipt"}
 
 
 def _dec(value: str | None) -> Decimal | None:
@@ -91,6 +92,10 @@ def headline(result: InvoiceResult) -> tuple[str, Decimal | None]:
         return "Supplier differs from the PO", None
     if d.check == "invoice_details":
         return "Invoice details incomplete", None
+    if d.check == "offsetting_prices":
+        return "Line prices differ from the PO, though the total matches", _dec(d.invoice_value)
+    if d.check == "receipt_date":
+        return "Goods received before they were ordered", None
     return d.detail, diff
 
 

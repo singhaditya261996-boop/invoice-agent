@@ -317,3 +317,30 @@ def test_the_model_can_still_add_a_warning_the_keywords_miss():
 def test_a_note_both_agree_is_fine_is_approved():
     r = _with_note("Delivered in full", indicates_shortfall=False, units_not_received=None, explanation="fine")
     assert outcome(r) == (EC.CLEAN, Action.AUTO_APPROVE)
+
+
+# ------------------------------------------------------------------ found by the independent v2 held-out set
+# These were wrongly approved by commit 4e4f7be on eval/v2 held-out cases. Fixed after seeing them, so the
+# post-fix held-out score is no longer an unbiased estimate (eval/v2/REPORT.md).
+
+
+def test_line_prices_that_offset_each_other_are_not_approved():
+    """v2 price-10: each line is off the PO price, in opposite directions, so the total still matches."""
+    r, = process(invoice(lines=(("Widget", 10, 105), ("Gadget", 5, 30))))
+    assert r.invoice_number and outcome(r)[1] == Action.ESCALATE
+    assert any(d.check == "offsetting_prices" for d in r.validation.discrepancies)
+
+
+def test_goods_received_before_they_were_ordered_are_not_approved():
+    """v2 conflicting_evidence-05: a receipt dated before the PO is a data error or a retrospective PO."""
+    early = receipt().model_copy(update={"receipt_date": date(2025, 12, 20)})
+    r, = process(invoice(), receipts=[early])
+    assert outcome(r)[1] == Action.ESCALATE
+
+
+@pytest.mark.parametrize("note", ["Quarantined pending QA inspection. Do not pay until QA sign-off.",
+                                  "On hold: awaiting inspection", "Disputed with supplier"])
+def test_delivery_notes_that_say_not_to_pay_are_not_approved(note):
+    """v2 conflicting_evidence-03."""
+    r, = process(invoice(), receipts=[receipt().model_copy(update={"notes": note})])
+    assert outcome(r)[1] == Action.ESCALATE

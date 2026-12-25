@@ -53,7 +53,9 @@ GR_NOTES_SCHEMA = {
 _SHORTFALL_WORDS = re.compile(
     r"\b(returned|return|rejected|refused|damaged|broken|crushed|leaking|missing|short|shortfall|backorder|"
     r"back-order|back order|partial|faulty|defective|sent back|wrong|incorrect|replace|replaced|replacement|"
-    r"not as ordered|to follow|outstanding)\b|\bonly (got|received|delivered)\b|\b\d+ of \d+\b", re.I)
+    r"not as ordered|to follow|outstanding|quarantined?|quarantining|hold|awaiting|disputed?)\b|"
+    r"\bonly (got|received|delivered)\b|\b\d+ of \d+\b|\bdo not pay\b|\bdon'?t pay\b|"
+    r"\bpending (qa|inspection|sign-?off|approval|check)", re.I)
 _UNITS = re.compile(r"(\d+)\s*(?:units?\b|x\b|missing\b)", re.I)
 
 
@@ -129,9 +131,13 @@ def validate(
         # Amount vs tolerance (E01 / E02)
         found += _check_amount(invoice, po, settings, checked)
 
+        # Line prices that offset each other, so the total still matches (E02)
+        found += _check_offsetting_prices(invoice, po, settings)
+
         # Line items and quantities vs PO and GR (E03), GR notes (LLM)
         gr = lookup_goods_receipt(store, po.po_number)
         found += _check_quantities(invoice, po, gr, llm, checked)
+        found += _check_receipt_date(po, gr)
 
     # Line arithmetic (E02): documents that fail this never get here, but structured input does
     found += _check_line_arithmetic(invoice)
@@ -245,6 +251,37 @@ def _check_amount(invoice: Invoice, po, settings: Settings, checked: list[str]) 
         detail=(f"Invoice subtotal {gbp(invoice.subtotal)} vs PO total {gbp(po.total_amount)}: "
                 f"difference {gbp(delta, signed=True)} ({pct:+.2%}), tolerance {gbp(limit)}"),
         suggested_code=EC.E01 if within else EC.E02, confidence=0.97,
+    )]
+
+
+def _check_offsetting_prices(invoice: Invoice, po, settings: Settings) -> list[Discrepancy]:
+    """Line prices that differ from the PO in both directions can net to the PO total. The amount check
+    passes, but the invoice does not match what was ordered (v2 held-out case price-10)."""
+    po_lines = {description_key(l.description): l for l in po.line_items}
+    deltas = [l.quantity * (l.unit_price - po_lines[k].unit_price) for l in invoice.line_items
+              if (k := description_key(l.description)) in po_lines]
+    limit = money(settings.tolerance_for(po.supplier_id, po.cost_centre).limit_for(po.total_amount))
+    gross, net = sum((abs(d) for d in deltas), Decimal(0)), sum(deltas, Decimal(0))
+    if gross <= limit or abs(net) > limit:  # no real price change, or the amount check already caught it
+        return []
+    return [Discrepancy(
+        check="offsetting_prices", field="line_items", invoice_value=str(gross), reference_value=str(net),
+        detail=(f"Line prices differ from PO {po.po_number} by {gbp(gross)} in total but offset each other "
+                f"(net {gbp(net, signed=True)}), so the total matches while the lines do not"),
+        suggested_code=EC.E02, confidence=0.9,
+    )]
+
+
+def _check_receipt_date(po, gr: GoodsReceipt | None) -> list[Discrepancy]:
+    """Goods recorded as received before they were ordered: a data error or a retrospective PO."""
+    if not gr or gr.receipt_date >= po.order_date:
+        return []
+    return [Discrepancy(
+        check="receipt_date", field="goods_receipt.receipt_date", invoice_value=str(gr.receipt_date),
+        reference_value=str(po.order_date),
+        detail=(f"Goods receipt {gr.gr_number} is dated {gr.receipt_date}, before PO {po.po_number} was raised "
+                f"on {po.order_date}"),
+        suggested_code=EC.E03, confidence=0.8,
     )]
 
 

@@ -67,6 +67,9 @@ E02_ADVICE = {
                         "Ask the supplier to reissue it with a unique invoice number and correct dates."),
     "line_arithmetic": ("The invoice's own lines and totals disagree, so I cannot tell which amount is right.",
                         "Return it to the supplier for an invoice whose lines add up."),
+    "offsetting_prices": ("The line prices don't match the PO, even though the total does.",
+                          "Ask {approver} (PO approver) whether the new line prices were agreed. If not, request a "
+                          "corrected invoice."),
     "billed_to_date": ("This purchase order would be billed for more than its total.",
                        "Compare with the earlier invoices on this PO, named above. Reject it if they cover the same goods, "
                        "or ask {approver} (PO approver) to extend the PO if they do not."),

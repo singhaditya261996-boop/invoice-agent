@@ -65,10 +65,30 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 - E2E journey script `app/frontend/e2e/journeys.mjs`: 15 checks, all pass. Playwright is **not** added as a dependency (that needs agreement); the script takes the module path.
 - **Decision for the owner:** 5 recorded VAT briefs in the hosted demo no longer replay, because the advice they paraphrased was wrong and has been corrected. They fall back to template text, recorded in the audit trail. Re-recording needs a live API run of a few pence, which needs approval.
 
-### Next
+### 25 Dec — Visual pass 3, v2 evaluation (commits `4e4f7be`, `3b5e06f`)
 
-1. Visual pass 3: analytics, policy and home screens; drawers; contrast check.
-2. Regenerate the screenshots and ask a fresh designer subagent to review.
-3. v2 final run, dev and held-out, for baseline, PR5 and improved, then `eval/v2/REPORT.md`.
-4. Decision log D-21, D-22, D-23 (persistence); brief and acceptance scenarios; README and portfolio docs.
-5. Final six-perspective review, then corrections.
+- Pass 3 changes:
+  - auto-decided invoices collapse to a "Reverse or change" bar;
+  - probability wording removed from analytics and policy;
+  - property wording fixed.
+- v2 held-out on `4e4f7be`: **4 false approvals** (unbiased).
+- Three of the four fixed post-hoc in `3b5e06f`: held-out now shows 1, labelled post-hoc.
+- Remaining: zero-rated goods charged VAT, a documented limit.
+- Full table in `eval/v2/REPORT.md`.
+- 500-invoice benchmark run saved as `eval/results/upgrade-3b5e06f-offline/`. Both gates pass, 161+ tests pass, 15/15 e2e journeys pass.
+
+### Next (not started; usage limit reached)
+
+1. Decision log: D-21 (approver rule), D-22 (non-20% VAT stays escalated; no percentage confidence), D-23 (persistence supersedes D-14). Brief and acceptance scenarios for the workflow.
+2. Fix stale figures in `eval/results/SUMMARY.md`; consolidate the README; screenshots into `docs/upgrade/screens/`.
+3. Portfolio docs:
+   - case study, architecture diagram, failure analysis;
+   - 3-minute and 60-second scripts, demo video;
+   - commercial assumptions;
+   - Guesty prep and interview question bank (private folder).
+4. Final six-perspective review by fresh subagents, corrections, re-test.
+5. Owner decisions:
+   - re-record 5 VAT briefs (needs a paid live run);
+   - add Playwright as a dev dependency;
+   - push the branch;
+   - merge PR #5.

@@ -113,6 +113,18 @@ analysts decide, and the two are compared before any autonomy is switched on.
 
 ---
 
+## Billback auditor: [brief 005](../briefs/005-billback-auditor.md)
+
+| # | Acceptance criterion | Verified by | Result |
+|---|---|---|---|
+| B.1 | Every seeded case of each of the seven types is flagged; no clean record is flagged | `test_every_seeded_problem_is_flagged_and_no_clean_record_is` | Pass |
+| B.2 | The headline case is stated in money (£1,200 against a £950 quote) | `test_the_headline_case_is_stated_in_money`; e2e "billback states the quote overrun in money" | Pass |
+| B.3 | A check that cannot run is listed with its reason and never passes | `test_a_check_that_could_not_run_is_said_so_never_passed` | Pass |
+| B.4 | No figure in an owner explanation comes from a model; rewording that adds a number is discarded | `test_no_figure_in_an_owner_explanation_is_invented` | Pass |
+| B.5 | Unverifiable items are stated to the owner; a mismatched invoice is never described as agreeing | `test_unverified_items_are_stated_in_the_owner_explanation`, `test_a_mismatched_invoice_is_not_described_as_agreeing` | Pass |
+| B.6 | A manager approves or edits before anything would go on a statement; approval is blocked while the record is flagged | `test_an_owner_explanation_cannot_be_approved_until_its_flag_is_resolved`; e2e checks 10 to 12 | Pass |
+| B.7 | Separate from the AP pipeline and switchable | `test_the_scenario_is_separate_and_can_be_switched_off` | Pass |
+
 ## Research-driven controls: [brief 004](../briefs/004-research-driven-controls.md)
 
 Written before the code.

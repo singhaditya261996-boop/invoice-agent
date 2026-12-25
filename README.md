@@ -10,7 +10,7 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
 
 **[Read the case study](docs/case-study.md)** for the problem, the main decisions and what the testing changed. It takes about five minutes.
 
-![Working an exception: the queue, the agent's brief, the evidence, the analyst's decision, and the manager's dashboard](docs/images/demo.gif)
+![A price above the PO resolved with a credit note, a missing PO shown as not checked, the policy sandbox, and the billback audit](docs/images/demo.gif)
 
 ## A five-minute tour
 
@@ -67,13 +67,17 @@ to reject a duplicate, and escalates whatever it cannot settle.
 
 ![The analyst's view of an escalated invoice](docs/images/invoice-review.png)
 
-The analyst gets everything on one screen: the agent's decision and confidence, what it checked, what it
-couldn't resolve, what it suggests, and links to the invoice, PO and goods receipt. Recording a decision
-takes one click. A reason code is only asked for if the analyst overrides the agent.
+The analyst gets one screen per exception:
+- **The answer first.** A one-sentence verdict in money ("£250.00 above the PO"), then the invoiced, authorised and received amounts and what is at stake.
+- **The checks.** Grouped as passed, found a problem, and *not checked* with the reason. A check that could not run never counts towards approval ([D-25](docs/decision-log.md#d-25-a-check-that-did-not-run-blocks-auto-approval-at-any-threshold)).
+- **The documents** beside the data.
+- **A label on everything**, saying where it came from: read from the invoice, from a record, calculated, written from checks, or AI-written.
 
-The queue shows the least confident cases first, so analysts start where the agent most needs help:
+Five decisions match how exceptions are actually settled: approve, hold, request a credit note, send to an approver, reject. Paying above the PO needs an approver, and not the person who sent it. Every decision is kept.
 
-![The review queue](docs/images/review-queue.png)
+The queue is sorted by due date, with tabs for what is waiting on someone. Analysts move with J and K and decide with single keys:
+
+![An invoice approved automatically, shown as decided with its checks](docs/images/review-queue.png)
 
 Managers get a different view. It shows where exceptions come from, how many the agent settles alone and
 whether analysts are quietly correcting it:
@@ -102,6 +106,27 @@ a person stopped, with its value
 ([D-17](docs/decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
 
 ![Shadow mode: the agent's proposals against analysts' decisions](docs/images/shadow-mode.jpg)
+
+**Where it stands in the market.** Plain-language explanations and confidence routing are now common in AP software: Basware, Nanonets, Phacet, Yardi and Microsoft shipped them in 2026. Shadow mode with agreement rates, and the policy sandbox, were not found at any of 19 AP vendors in an independent review, which makes them the only plausibly distinctive part. That has not been tested with any buyer. See the [competitive landscape](docs/competitive-landscape.md) and the [evidence review](docs/research/evidence-review.md).
+
+### A separate scenario: billback audit for short-term rentals
+
+Short-term rental managers have no purchase orders. Their supplier-side gap is narrower: each completed cleaning or maintenance task should reach the owner as a charge that matches the vendor's invoice, the agreed rate and the management agreement.
+
+The **billback auditor** (`scenarios/str_billback`) checks that chain on synthetic data shaped like a vacation-rental platform's public API. It runs seven deterministic checks:
+- missed billback;
+- above the rate card or quote;
+- invoice disagrees with the expense;
+- wrong listing;
+- duplicate expense;
+- markup differs from the agreement;
+- expense for a task that is not done.
+
+It also drafts an owner-facing explanation for each charge, in which every figure traces to a record. A manager approves or edits it, and nothing is sent.
+
+It is separate from the AP pipeline, can be switched off, and is a demonstration, not a validated product: see [brief 005](docs/briefs/005-billback-auditor.md) for what platforms already do and what this adds.
+
+![Billback audit: a £1,200 repair against a £950 quote, with the owner's explanation blocked until it is resolved](docs/images/billback.png)
 
 ## How it works
 
@@ -262,10 +287,12 @@ Full results, including what each run does not show:
 - **It doesn't learn on its own.** Override rates produce recommendations, and a person applies them.
 - **Many ordinary invoices still go to a person, sometimes with the wrong reason:** part-bills, VAT other
   than 20%, credit notes, delivery charges and PO numbers in other formats.
-- **Duplicates are only checked within a batch.** The same invoice in two batches isn't caught.
+- **Duplicate history covers invoices this tool has processed**, across uploaded batches, not invoices paid elsewhere.
+- **Nobody has used it.** No interviews, no pilot. Whether the brief helps people or makes them accept wrong advice is
+  now testable ([reliance experiment](docs/research/reliance-experiment.md)) but not yet tested.
 - **Fraudulent invoices designed to fool it are out of scope.** Other currencies are escalated, not
   converted.
-- Batches are held in memory, and there is no login or access control.
+- There is no login: the name and role are chosen in the browser, and the server enforces what each role may do.
 
 See also the [model card](docs/model-card.md) and [how it fails](docs/failure-taxonomy.md).
 
@@ -278,9 +305,10 @@ See also the [model card](docs/model-card.md) and [how it fails](docs/failure-ta
    arithmetic checks already catch errors (D-11).
 3. **Let it learn some things itself.** It already recommends autonomy levels by category. It doesn't yet
    learn anything, such as a supplier's usual tolerance from "contractual adjustment" overrides.
-4. **Run a shadow-mode pilot on real invoices.** Shadow mode is built. It needs a customer's invoices and
+4. **Run the reliance experiment with 6 to 10 people** and publish the result whatever it shows.
+5. **Run a shadow-mode pilot on real invoices.** Shadow mode is built. It needs a customer's invoices and
    analysts, and a few weeks of data, before anything is automated.
-5. **Connect to an ERP** to replace batch upload, then let suppliers fix the errors that are theirs.
+6. **Connect to an ERP** to replace batch upload, then let suppliers fix the errors that are theirs.
 
 ## How changes are made
 

@@ -446,3 +446,62 @@ Some decisions are restricted:
 - On v2, development work took dev to zero wrong approvals while held-out still found 4 (`eval/v2/REPORT.md`).
 
 **Rationale.** The generator shares the agent's assumptions, so it cannot find what both get wrong. A held-out set only stays honest if fixes made after reading it are labelled as post-hoc.
+
+## D-25: A check that did not run blocks auto-approval at any threshold
+
+**Decision.** Every validation result lists the checks that could not run, each with its reason: "no purchase order matched" or "no goods receipt found". If any check required for approval is on that list, `apply_autonomy_rules` refuses auto-approval, whatever the confidence or threshold. Reviewers see these checks as their own "Not checked" group, never as passes, and the audit export lists them.
+
+**Evidence.**
+- Before this, a missing goods receipt blocked approval only because a confidence factor (0.85) lowered the score below the 95% threshold.
+- With the threshold set to 85%, one of the policy sandbox's options, a clean invoice with no goods receipt was approved automatically. Found on 25 December while verifying the independent research's claim B01.
+- Design guidance lists "silent pass on missing data" as an anti-pattern (UI-25, UI-02).
+
+**Rationale.** A threshold expresses how sure the rules must be about what they checked. It cannot speak for a check that never ran. Tying the two together made a policy change into a payment-safety change, unseen.
+
+**Cost.** None under default settings: all 500 invoices keep their outcome, and both gates pass. Sandbox scenarios with low thresholds now show fewer approvals, which is the correct answer.
+
+## D-26: Duplicates are checked across uploaded batches; recurring bills are named, and can be recognised behind a setting
+
+**Decision.**
+- *Shared history.* Uploaded batches share one invoice history, rebuilt in order from saved batches on restart, and duplicate checks run against it. Demo replays do not share it, because they re-run the same fixed sample.
+- *Recurring bills.* A bill on the same PO for the same amount with a new invoice number, at least 25 days after the earlier one, is described as a probable recurring bill instead of a bare duplicate. With `recognise_recurring_bills` on, it raises no duplicate finding at all. The setting defaults off.
+- *Dashboard.* It counts duplicate flags, and how many people confirmed or dismissed them.
+
+**Evidence.**
+- *Cost of duplicates.* Duplicate payments are the costliest AP error in the public record (AP-051, AP-052).
+- *Noisy warnings.* Users say most duplicate warnings are recurring bills, which trains them to ignore warnings (AP-003 to AP-005).
+- *Scope gap.* The README listed within-batch checks as a limitation.
+
+**Rationale.**
+- *Why the setting defaults off.* Dropping a warning can let an invoice be paid that is escalated today, so CLAUDE.md rule 3 puts it behind a setting that keeps today's behaviour.
+- *Why little would change today.* In this engine a recurring bill on a blanket PO still escalates as a part-bill (D-19).
+- *The flag counts.* They make the warning's precision visible, which is the complaint incumbents face.
+
+**Limits.**
+- History covers invoices processed by this tool only.
+- One process, no locking (D-23).
+
+## D-27: The property scenario is a separate billback auditor, not purchase-order matching
+
+**Decision.**
+- *Removed.* The earlier property example mapped rate card to purchase order and task log to goods receipt. Its data is re-homed as a facilities-services AP sample.
+- *Added.* Short-term rental work is now a separate module, `scenarios/str_billback`, with its own data model shaped like Guesty's public API, seven deterministic checks, owner-charge explanations and its own decision log.
+- *Tolerance.* An expense may exceed its rate card or agreed quote by 5% (`billback_rate_tolerance`). Owner markups must match the management agreement exactly.
+
+**Evidence.**
+- *No POs.* The independent research found no purchase order object in Guesty's Open API or help centre, and lists PO matching for vacation rentals under features to avoid.
+- *The real gap.* It found expense-on-task without a documented rate check or approval step, and one first-hand complaint about billing back completed tasks (GU-001).
+- *What is already served.* The bigger pains, payout, statements and trust accounting, are served by existing tools.
+
+**Rationale.** Reusing the AP engine with renamed fields looked efficient but described a workflow the domain does not have. A separate module shows the same principles in a model that fits:
+- facts from deterministic checks;
+- not-checked states;
+- a person's decision before money moves;
+- explanations whose figures trace to records.
+
+It also keeps the speculative work removable.
+
+**Cost and limits.**
+- *Placeholder figures.* The 5% tolerance and the 25-day recurring interval (D-26) are placeholders, not researched figures.
+- *Untested need.* Evidence for the need is moderate at best, and untested with any manager (AS04, AS13, AS14).
+- *Partner territory.* Topkey already sells billback into Guesty, so a platform may see this as partner territory.

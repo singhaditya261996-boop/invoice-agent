@@ -77,18 +77,34 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 - Full table in `eval/v2/REPORT.md`.
 - 500-invoice benchmark run saved as `eval/results/upgrade-3b5e06f-offline/`. Both gates pass, 161+ tests pass, 15/15 e2e journeys pass.
 
-### Next (not started; usage limit reached)
+### 25 Dec: independent research integrated (commits `b85b885`, `8dff4a9` and the docs commit)
 
-1. Decision log: D-21 (approver rule), D-22 (non-20% VAT stays escalated; no percentage confidence), D-23 (persistence supersedes D-14). Brief and acceptance scenarios for the workflow.
-2. Fix stale figures in `eval/results/SUMMARY.md`; consolidate the README; screenshots into `docs/upgrade/screens/`.
-3. Portfolio docs:
-   - case study, architecture diagram, failure analysis;
-   - 3-minute and 60-second scripts, demo video;
+- Read all 10 research deliverables from the owner's Drive. Spreadsheets were visible only in part (first rows); see the log.
+- Every technical claim was checked against the code first. Verifying B01 found a real defect: an 85% threshold auto-approved an invoice with no goods receipt. Fixed structurally (D-25).
+- Built, in the owner's priority order:
+  - not-checked states;
+  - audit actors and rule versions, plus a controller summary;
+  - cross-batch duplicates, with recurring bills named and recognisable behind a setting;
+  - the reliance-experiment harness: no results, a simulated sample only;
+  - the billback auditor as a separate module, with owner-charge explanations;
+  - documentation and positioning corrections.
+- Retired the property example that treated a rate card as a PO. Its data became a facilities-services AP sample.
+- Decisions D-25 to D-27. Briefs 004 and 005. Acceptance R.1 to R.12 and B.1 to B.7.
+- Log of what was accepted, rejected and deferred: `docs/research/research-to-implementation-log.md`.
+- Results: 191 tests pass, both gates pass, the frontend builds, 19 of 19 e2e journeys pass. Default outcomes on all 500 invoices are unchanged.
+
+### Next
+
+1. Final independent review by fresh reviewers (six perspectives), then fixes and a re-test.
+2. Portfolio materials:
+   - case study refresh;
+   - architecture diagram;
+   - demo scripts;
    - commercial assumptions;
-   - Guesty prep and interview question bank (private folder).
-4. Final six-perspective review by fresh subagents, corrections, re-test.
-5. Owner decisions:
-   - re-record 5 VAT briefs (needs a paid live run);
+   - Guesty prep and question bank (private folder).
+3. Owner decisions:
+   - re-record 5 VAT briefs (paid live run);
    - add Playwright as a dev dependency;
-   - push the branch;
-   - merge PR #5.
+   - turn on `recognise_recurring_bills`;
+   - merge PR #5;
+   - push.

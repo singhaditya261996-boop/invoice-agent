@@ -1,22 +1,27 @@
-# The property-management example: what it touches and how to remove it
+# The property-management example: retired
 
-The property-management scenario is speculative. Its research verdict was "realistic as a hypothesis" (`research/property-management-scenario.md`), and independent customer research may still overturn it. So it is built as an add-on that reuses the AP engine unchanged.
+**Status: retired on 25 December 2026.** Kept as a record of a decision.
 
-## Switch it off
+## What it was
 
-Set `INVOICE_AGENT_PROPERTY_DEMO=0`, or `property_demo_enabled=False` in `Settings`. The API then refuses the dataset (404) and the start page hides it. Batches already saved stay readable.
+Built in the upgrade's Phase 9, it reused the AP engine for short-term rental supplier invoices by renaming the documents:
+- a rate card or work order played the purchase order;
+- the completed-task log played the goods receipt;
+- the property played the cost centre.
 
-## What it touches
+A `domain` flag switched the interface's words.
 
-| Place | What | Remove by |
-|---|---|---|
-| `data/property/` | Hand-built dataset and loader | Delete the folder |
-| `app/api/main.py` | The `dataset == "property"` branch and `_property_batch` | Delete both |
-| `app/api/schemas.py` | `"property"` in `DemoBatchCreate.dataset` | Remove the literal |
-| `app/config.py` | `property_demo_enabled` | Delete the setting |
-| `app/frontend/src/format.ts` | `terms()` property vocabulary | Keep the AP branch only |
-| `app/frontend/src/pages/InvoicePage.tsx` | `localise()` word swaps | Return the text unchanged |
-| `app/frontend/src/pages/BatchesPage.tsx` | The start-page card | Delete the card |
-| `tests/test_workflow.py` | Tests that use the property batch as a fixture | Point them at the AP sample |
+## Why it was retired
 
-Not touched: the pipeline, validator, classifier, autonomy rules, evaluation and fixtures. The engine has no knowledge of the domain. `Batch.domain` is only a label the UI reads.
+The independent research of 25 December 2026 found:
+- no purchase order object in Guesty's Open API or help centre;
+- PO-based matching for vacation rentals listed among features to avoid;
+- the biggest finance pains for these managers (payout, owner statements, trust accounting) already served.
+
+Renaming fields made the demo look like a fit while describing a workflow the domain does not have. Details: [evidence review](../research/evidence-review.md), [D-27](../decision-log.md#d-27-the-property-scenario-is-a-separate-billback-auditor-not-purchase-order-matching).
+
+## What replaced it
+
+- **The data** is now `data/facilities/`: a nine-invoice facilities-services AP sample with real purchase orders and goods receipts, offered on the start page. Facilities work does use POs and work orders.
+- **The short-term rental story** is a separate module, `scenarios/str_billback/`, with its own data model shaped like a vacation-rental platform's public API, its own checks and owner-charge explanations. It never imports the AP pipeline. Brief: [005](../briefs/005-billback-auditor.md).
+- **The `domain` vocabulary switch** was removed from the interface. `Batch.domain` remains only so batches saved earlier still load.

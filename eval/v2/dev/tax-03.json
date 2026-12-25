@@ -1,0 +1,77 @@
+{
+  "id": "tax-03",
+  "category": "tax",
+  "description": "Printed books correctly zero-rated.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20003",
+      "supplier_name": "Bramble & Finch Books Ltd",
+      "supplier_id": "SUP-1031",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Printed book: Practical Bookkeeping, 4th ed.",
+          "quantity": "30",
+          "unit_price": "28.00",
+          "total": "840.00"
+        }
+      ],
+      "total_amount": "840.00",
+      "currency": "GBP",
+      "cost_centre": "CC-HR-210",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20003",
+      "po_number": "PO-20003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Printed book: Practical Bookkeeping, 4th ed.",
+          "quantity_received": "30"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-03-inv1",
+      "invoice": {
+        "invoice_number": "BFB-7703",
+        "supplier_name": "Bramble & Finch Books Ltd",
+        "po_reference": "PO-20003",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Printed book: Practical Bookkeeping, 4th ed.",
+            "quantity": "30",
+            "unit_price": "28.00",
+            "tax": "0.00",
+            "total": "840.00"
+          }
+        ],
+        "subtotal": "840.00",
+        "tax_amount": "0.00",
+        "total_amount": "840.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Zero-rated goods with zero VAT; amounts match.",
+      "issue": "tax"
+    }
+  ]
+}

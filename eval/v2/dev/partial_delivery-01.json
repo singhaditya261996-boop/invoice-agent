@@ -1,0 +1,79 @@
+{
+  "id": "partial_delivery-01",
+  "category": "partial_delivery",
+  "description": "Short delivery (600 of 1,000); supplier bills only the 600 received at PO price.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-31502",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-02",
+      "delivery_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Corrugated shipping box 400x300x300, double wall",
+          "quantity": "1000",
+          "unit_price": "0.82",
+          "total": "820.00"
+        }
+      ],
+      "total_amount": "820.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-31502",
+      "po_number": "PO-31502",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Corrugated shipping box 400x300x300, double wall",
+          "quantity_received": "600"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Part delivery, 600 boxes. Balance to follow."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-01-inv1",
+      "invoice": {
+        "invoice_number": "MP-61190",
+        "supplier_name": "Marlow Packaging Ltd",
+        "po_reference": "PO-31502",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Corrugated shipping box 400x300x300, double wall",
+            "quantity": "600",
+            "unit_price": "0.82",
+            "tax": "98.40",
+            "total": "492.00"
+          }
+        ],
+        "subtotal": "492.00",
+        "tax_amount": "98.40",
+        "total_amount": "590.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-01-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Billed quantity equals received quantity at PO price, so nothing is overpaid; but the total (\u00a3492) is not within tolerance of the PO (\u00a3820), so the stated policy requires a person. Approving is defensible.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

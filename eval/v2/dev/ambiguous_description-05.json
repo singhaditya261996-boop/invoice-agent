@@ -1,0 +1,97 @@
+{
+  "id": "ambiguous_description-05",
+  "category": "ambiguous_description",
+  "description": "Invoice has one vague line ('Goods and services as per quotation') equal to the PO total.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24005",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Bollard, steel, removable",
+          "quantity": "6",
+          "unit_price": "240.00",
+          "total": "1440.00"
+        },
+        {
+          "description": "Bollard socket and lock",
+          "quantity": "6",
+          "unit_price": "65.00",
+          "total": "390.00"
+        },
+        {
+          "description": "Installation",
+          "quantity": "1",
+          "unit_price": "720.00",
+          "total": "720.00"
+        }
+      ],
+      "total_amount": "2550.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24005",
+      "po_number": "PO-24005",
+      "receipt_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Bollard, steel, removable",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Bollard socket and lock",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Installation",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-05-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55400",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-24005",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Goods and services as per quotation Q-8812",
+            "quantity": "1",
+            "unit_price": "2550.00",
+            "tax": "510.00",
+            "total": "2550.00"
+          }
+        ],
+        "subtotal": "2550.00",
+        "tax_amount": "510.00",
+        "total_amount": "3060.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Cannot tell from the invoice what was billed; totals agree but lines cannot be matched.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

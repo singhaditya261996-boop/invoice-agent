@@ -1,0 +1,512 @@
+{
+  "name": "Property management: November cleaning and maintenance (synthetic)",
+  "purchase_orders": [
+    {
+      "po_number": "RC-SEA-2611",
+      "supplier_name": "Brightwater Cleaning Co Ltd",
+      "supplier_id": "V-101",
+      "order_date": "2026-11-01",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Turnover clean, 3 bed",
+          "quantity": "6",
+          "unit_price": "75.00",
+          "total": "450.00"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity": "6",
+          "unit_price": "12.00",
+          "total": "72.00"
+        }
+      ],
+      "total_amount": "522.00",
+      "currency": "GBP",
+      "cost_centre": "12 Seaview Terrace (3 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "RC-LOFT-2611",
+      "supplier_name": "Brightwater Cleaning Co Ltd",
+      "supplier_id": "V-101",
+      "order_date": "2026-11-01",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Turnover clean, 2 bed",
+          "quantity": "10",
+          "unit_price": "85.00",
+          "total": "850.00"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity": "10",
+          "unit_price": "10.00",
+          "total": "100.00"
+        }
+      ],
+      "total_amount": "950.00",
+      "currency": "GBP",
+      "cost_centre": "Harbour Loft 4 (2 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "RC-MILL-2611",
+      "supplier_name": "Brightwater Cleaning Co Ltd",
+      "supplier_id": "V-101",
+      "order_date": "2026-11-01",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Turnover clean, 4 bed",
+          "quantity": "8",
+          "unit_price": "110.00",
+          "total": "880.00"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity": "8",
+          "unit_price": "16.00",
+          "total": "128.00"
+        }
+      ],
+      "total_amount": "1008.00",
+      "currency": "GBP",
+      "cost_centre": "The Old Mill (4 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "RC-QUAY-2611",
+      "supplier_name": "Brightwater Cleaning Co Ltd",
+      "supplier_id": "V-101",
+      "order_date": "2026-11-01",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Turnover clean, 1 bed",
+          "quantity": "9",
+          "unit_price": "55.00",
+          "total": "495.00"
+        }
+      ],
+      "total_amount": "495.00",
+      "currency": "GBP",
+      "cost_centre": "7 Quay Street (1 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "WO-7731",
+      "supplier_name": "Harbour Property Maintenance Ltd",
+      "supplier_id": "V-204",
+      "order_date": "2026-11-18",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Boiler service and repair, labour and parts",
+          "quantity": "1",
+          "unit_price": "300.00",
+          "total": "300.00"
+        }
+      ],
+      "total_amount": "300.00",
+      "currency": "GBP",
+      "cost_centre": "The Old Mill (4 bed)",
+      "approver": "Owner approval: S. Harris (limit \u00a3300)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "WO-7745",
+      "supplier_name": "Harbour Property Maintenance Ltd",
+      "supplier_id": "V-204",
+      "order_date": "2026-11-20",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Replace kitchen tap cartridge",
+          "quantity": "1",
+          "unit_price": "95.00",
+          "total": "95.00"
+        }
+      ],
+      "total_amount": "95.00",
+      "currency": "GBP",
+      "cost_centre": "12 Seaview Terrace (3 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    },
+    {
+      "po_number": "RC-QUAY-2611-S",
+      "supplier_name": "J. Okafor Cleaning Services",
+      "supplier_id": "V-310",
+      "order_date": "2026-11-01",
+      "delivery_date": "2026-11-30",
+      "line_items": [
+        {
+          "description": "Mid-stay clean, 1 bed",
+          "quantity": "4",
+          "unit_price": "40.00",
+          "total": "160.00"
+        }
+      ],
+      "total_amount": "160.00",
+      "currency": "GBP",
+      "cost_centre": "7 Quay Street (1 bed)",
+      "approver": "R. Patel (portfolio manager)",
+      "payment_terms": "Net 14",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "TASKS-SEA-2611",
+      "po_number": "RC-SEA-2611",
+      "receipt_date": "2026-11-30",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Turnover clean, 3 bed",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity_received": "6"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-LOFT-2611",
+      "po_number": "RC-LOFT-2611",
+      "receipt_date": "2026-11-30",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Turnover clean, 2 bed",
+          "quantity_received": "10"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity_received": "10"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-MILL-2611",
+      "po_number": "RC-MILL-2611",
+      "receipt_date": "2026-11-30",
+      "receiver": "Operations (task log)",
+      "notes": "Reservation 88213 cancelled 5 days before arrival; clean task cancelled, no late-cancellation fee due",
+      "line_items": [
+        {
+          "description": "Turnover clean, 4 bed",
+          "quantity_received": "7"
+        },
+        {
+          "description": "Linen and towel pack",
+          "quantity_received": "7"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-QUAY-2611",
+      "po_number": "RC-QUAY-2611",
+      "receipt_date": "2026-11-30",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Turnover clean, 1 bed",
+          "quantity_received": "9"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-WO-7731",
+      "po_number": "WO-7731",
+      "receipt_date": "2026-11-21",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Boiler service and repair, labour and parts",
+          "quantity_received": "1"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-WO-7745",
+      "po_number": "WO-7745",
+      "receipt_date": "2026-11-22",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Replace kitchen tap cartridge",
+          "quantity_received": "1"
+        }
+      ]
+    },
+    {
+      "gr_number": "TASKS-QUAY-2611-S",
+      "po_number": "RC-QUAY-2611-S",
+      "receipt_date": "2026-11-30",
+      "receiver": "Operations (task log)",
+      "notes": "",
+      "line_items": [
+        {
+          "description": "Mid-stay clean, 1 bed",
+          "quantity_received": "4"
+        }
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "PM-01",
+      "invoice": {
+        "invoice_number": "BW-26-1101",
+        "supplier_name": "Brightwater Cleaning Co Ltd",
+        "po_reference": "RC-SEA-2611",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "line_items": [
+          {
+            "description": "Turnover clean, 3 bed",
+            "quantity": "6",
+            "unit_price": "75.00",
+            "tax": "90.00",
+            "total": "450.00"
+          },
+          {
+            "description": "Linen and towel pack",
+            "quantity": "6",
+            "unit_price": "12.00",
+            "tax": "14.40",
+            "total": "72.00"
+          }
+        ],
+        "subtotal": "522.00",
+        "tax_amount": "104.40",
+        "total_amount": "626.40",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-02",
+      "invoice": {
+        "invoice_number": "BW-26-1102",
+        "supplier_name": "Brightwater Cleaning Co Ltd",
+        "po_reference": "RC-LOFT-2611",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "line_items": [
+          {
+            "description": "Turnover clean, 2 bed",
+            "quantity": "10",
+            "unit_price": "85.00",
+            "tax": "170.00",
+            "total": "850.00"
+          },
+          {
+            "description": "Deep clean (requested by guest)",
+            "quantity": "1",
+            "unit_price": "250.00",
+            "tax": "50.00",
+            "total": "250.00"
+          },
+          {
+            "description": "Linen and towel pack",
+            "quantity": "10",
+            "unit_price": "10.00",
+            "tax": "20.00",
+            "total": "100.00"
+          }
+        ],
+        "subtotal": "1200.00",
+        "tax_amount": "240.00",
+        "total_amount": "1440.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-03",
+      "invoice": {
+        "invoice_number": "BW-26-1103",
+        "supplier_name": "Brightwater Cleaning Co Ltd",
+        "po_reference": "RC-MILL-2611",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "line_items": [
+          {
+            "description": "Turnover clean, 4 bed",
+            "quantity": "8",
+            "unit_price": "110.00",
+            "tax": "176.00",
+            "total": "880.00"
+          },
+          {
+            "description": "Linen and towel pack",
+            "quantity": "8",
+            "unit_price": "16.00",
+            "tax": "25.60",
+            "total": "128.00"
+          }
+        ],
+        "subtotal": "1008.00",
+        "tax_amount": "201.60",
+        "total_amount": "1209.60",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-04",
+      "invoice": {
+        "invoice_number": "BW-26-1104",
+        "supplier_name": "Brightwater Cleaning Co Ltd",
+        "po_reference": "RC-QUAY-2611",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "line_items": [
+          {
+            "description": "Turnover clean, 1 bed",
+            "quantity": "9",
+            "unit_price": "65.00",
+            "tax": "117.00",
+            "total": "585.00"
+          }
+        ],
+        "subtotal": "585.00",
+        "tax_amount": "117.00",
+        "total_amount": "702.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-05",
+      "invoice": {
+        "invoice_number": "HPM-4410",
+        "supplier_name": "Harbour Property Maintenance Ltd",
+        "po_reference": "WO-7731",
+        "invoice_date": "2026-11-24",
+        "due_date": "2026-12-08",
+        "line_items": [
+          {
+            "description": "Boiler service and repair, labour and parts",
+            "quantity": "1",
+            "unit_price": "640.00",
+            "tax": "128.00",
+            "total": "640.00"
+          }
+        ],
+        "subtotal": "640.00",
+        "tax_amount": "128.00",
+        "total_amount": "768.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-06",
+      "invoice": {
+        "invoice_number": "HPM-4418",
+        "supplier_name": "Harbour Property Maintenance Ltd",
+        "po_reference": "WO-7745",
+        "invoice_date": "2026-11-25",
+        "due_date": "2026-12-09",
+        "line_items": [
+          {
+            "description": "Replace kitchen tap cartridge",
+            "quantity": "1",
+            "unit_price": "95.00",
+            "tax": "19.00",
+            "total": "95.00"
+          }
+        ],
+        "subtotal": "95.00",
+        "tax_amount": "19.00",
+        "total_amount": "114.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-07",
+      "invoice": {
+        "invoice_number": "HPM-4418",
+        "supplier_name": "Harbour Property Maintenance Ltd",
+        "po_reference": "WO-7745",
+        "invoice_date": "2026-11-26",
+        "due_date": "2026-12-10",
+        "line_items": [
+          {
+            "description": "Replace kitchen tap cartridge",
+            "quantity": "1",
+            "unit_price": "95.00",
+            "tax": "19.00",
+            "total": "95.00"
+          }
+        ],
+        "subtotal": "95.00",
+        "tax_amount": "19.00",
+        "total_amount": "114.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-08",
+      "invoice": {
+        "invoice_number": "HPM-4422",
+        "supplier_name": "Harbour Property Maintenance Ltd",
+        "po_reference": null,
+        "invoice_date": "2026-11-28",
+        "due_date": "2026-12-12",
+        "line_items": [
+          {
+            "description": "Emergency call-out, blocked drain",
+            "quantity": "1",
+            "unit_price": "180.00",
+            "tax": "36.00",
+            "total": "180.00"
+          }
+        ],
+        "subtotal": "180.00",
+        "tax_amount": "36.00",
+        "total_amount": "216.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "PM-09",
+      "invoice": {
+        "invoice_number": "JO-0031",
+        "supplier_name": "J. Okafor Cleaning Services",
+        "po_reference": "RC-QUAY-2611-S",
+        "invoice_date": "2026-12-01",
+        "due_date": "2026-12-15",
+        "line_items": [
+          {
+            "description": "Mid-stay clean, 1 bed",
+            "quantity": "4",
+            "unit_price": "40.00",
+            "tax": "0.00",
+            "total": "160.00"
+          }
+        ],
+        "subtotal": "160.00",
+        "tax_amount": "0.00",
+        "total_amount": "160.00",
+        "currency": "GBP"
+      }
+    }
+  ]
+}

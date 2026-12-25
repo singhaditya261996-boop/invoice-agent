@@ -1,0 +1,111 @@
+{
+  "id": "clean-07",
+  "category": "clean",
+  "description": "Large capital invoice (\u00a348,000 net) matching exactly; the \u00a350 cap is irrelevant when there is no difference.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-90044",
+      "supplier_name": "Northgate Facilities Ltd",
+      "supplier_id": "SUP-1007",
+      "order_date": "2026-08-20",
+      "delivery_date": "2026-09-03",
+      "line_items": [
+        {
+          "description": "Rooftop air handling unit, supply and install",
+          "quantity": "2",
+          "unit_price": "18500.00",
+          "total": "37000.00"
+        },
+        {
+          "description": "Crane hire, one day",
+          "quantity": "1",
+          "unit_price": "2850.00",
+          "total": "2850.00"
+        },
+        {
+          "description": "Commissioning and handover",
+          "quantity": "1",
+          "unit_price": "8150.00",
+          "total": "8150.00"
+        }
+      ],
+      "total_amount": "48000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-CAP-900",
+      "approver": "Sarah Lindqvist",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-90044",
+      "po_number": "PO-90044",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Rooftop air handling unit, supply and install",
+          "quantity_received": "2"
+        },
+        {
+          "description": "Crane hire, one day",
+          "quantity_received": "1"
+        },
+        {
+          "description": "Commissioning and handover",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Estates team",
+      "notes": "Installed and commissioned. Handover pack received."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-07-inv1",
+      "invoice": {
+        "invoice_number": "NF-77310",
+        "supplier_name": "Northgate Facilities Ltd",
+        "po_reference": "PO-90044",
+        "invoice_date": "2026-10-12",
+        "due_date": "2026-11-11",
+        "line_items": [
+          {
+            "description": "Rooftop air handling unit, supply and install",
+            "quantity": "2",
+            "unit_price": "18500.00",
+            "tax": "7400.00",
+            "total": "37000.00"
+          },
+          {
+            "description": "Crane hire, one day",
+            "quantity": "1",
+            "unit_price": "2850.00",
+            "tax": "570.00",
+            "total": "2850.00"
+          },
+          {
+            "description": "Commissioning and handover",
+            "quantity": "1",
+            "unit_price": "8150.00",
+            "tax": "1630.00",
+            "total": "8150.00"
+          }
+        ],
+        "subtotal": "48000.00",
+        "tax_amount": "9600.00",
+        "total_amount": "57600.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-07-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Exact match on a large order; size alone is not a reason to escalate under this policy.",
+      "issue": "clean"
+    }
+  ]
+}

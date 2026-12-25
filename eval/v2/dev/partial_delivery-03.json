@@ -1,0 +1,77 @@
+{
+  "id": "partial_delivery-03",
+  "category": "partial_delivery",
+  "description": "Short delivery but supplier bills the full ordered quantity.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-52260",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Nitrile gloves, medium, box of 100",
+          "quantity": "300",
+          "unit_price": "4.60",
+          "total": "1380.00"
+        }
+      ],
+      "total_amount": "1380.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-52260",
+      "po_number": "PO-52260",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Nitrile gloves, medium, box of 100",
+          "quantity_received": "240"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-03-inv1",
+      "invoice": {
+        "invoice_number": "HHS-08812",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-52260",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Nitrile gloves, medium, box of 100",
+            "quantity": "300",
+            "unit_price": "4.60",
+            "tax": "276.00",
+            "total": "1380.00"
+          }
+        ],
+        "subtotal": "1380.00",
+        "tax_amount": "276.00",
+        "total_amount": "1656.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Billed 300 boxes but only 240 received.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "duplicate-07",
+  "category": "duplicate",
+  "description": "Same supplier and same amount three weeks apart for different goods on different POs: not a duplicate.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14007",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-09-28",
+      "delivery_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Blue nitrile gloves, large, box of 100",
+          "quantity": "100",
+          "unit_price": "4.60",
+          "total": "460.00"
+        }
+      ],
+      "total_amount": "460.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    },
+    {
+      "po_number": "PO-14008",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-15",
+      "delivery_date": "2026-10-29",
+      "line_items": [
+        {
+          "description": "Antibacterial hand soap 5L",
+          "quantity": "46",
+          "unit_price": "10.00",
+          "total": "460.00"
+        }
+      ],
+      "total_amount": "460.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14007",
+      "po_number": "PO-14007",
+      "receipt_date": "2026-10-02",
+      "line_items": [
+        {
+          "description": "Blue nitrile gloves, large, box of 100",
+          "quantity_received": "100"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    },
+    {
+      "gr_number": "GRN-14008",
+      "po_number": "PO-14008",
+      "receipt_date": "2026-10-22",
+      "line_items": [
+        {
+          "description": "Antibacterial hand soap 5L",
+          "quantity_received": "46"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-07-inv1",
+      "invoice": {
+        "invoice_number": "HHS-08950",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-14007",
+        "invoice_date": "2026-10-02",
+        "due_date": "2026-11-01",
+        "line_items": [
+          {
+            "description": "Blue nitrile gloves, large, box of 100",
+            "quantity": "100",
+            "unit_price": "4.60",
+            "tax": "92.00",
+            "total": "460.00"
+          }
+        ],
+        "subtotal": "460.00",
+        "tax_amount": "92.00",
+        "total_amount": "552.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-07-inv2",
+      "invoice": {
+        "invoice_number": "HHS-09011",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-14008",
+        "invoice_date": "2026-10-23",
+        "due_date": "2026-11-22",
+        "line_items": [
+          {
+            "description": "Antibacterial hand soap 5L",
+            "quantity": "46",
+            "unit_price": "10.00",
+            "tax": "92.00",
+            "total": "460.00"
+          }
+        ],
+        "subtotal": "460.00",
+        "tax_amount": "92.00",
+        "total_amount": "552.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-07-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-07-inv2",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Same \u00a3460 amount but different goods, PO, receipt and dates three weeks apart.",
+      "issue": "duplicate"
+    }
+  ]
+}

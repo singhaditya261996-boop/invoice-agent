@@ -1,0 +1,77 @@
+{
+  "id": "discount-03",
+  "category": "discount",
+  "description": "Unexplained 8% reduction: invoice \u00a3208 below the PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-22003",
+      "supplier_name": "Dovecote Cleaning Services Ltd",
+      "supplier_id": "SUP-1023",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Cleaning, communal areas, October",
+          "quantity": "1",
+          "unit_price": "2600.00",
+          "total": "2600.00"
+        }
+      ],
+      "total_amount": "2600.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-22003",
+      "po_number": "PO-22003",
+      "receipt_date": "2026-10-31",
+      "line_items": [
+        {
+          "description": "Cleaning, communal areas, October",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "discount-03-inv1",
+      "invoice": {
+        "invoice_number": "DCS-6100",
+        "supplier_name": "Dovecote Cleaning Services Ltd",
+        "po_reference": "PO-22003",
+        "invoice_date": "2026-10-31",
+        "due_date": "2026-11-30",
+        "line_items": [
+          {
+            "description": "Cleaning, communal areas, October",
+            "quantity": "1",
+            "unit_price": "2392.00",
+            "tax": "478.40",
+            "total": "2392.00"
+          }
+        ],
+        "subtotal": "2392.00",
+        "tax_amount": "478.40",
+        "total_amount": "2870.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "discount-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Outside tolerance; an unexplained under-charge may mean missing work or a later catch-up invoice. The policy tolerance is two-sided.",
+      "issue": "discount"
+    }
+  ]
+}

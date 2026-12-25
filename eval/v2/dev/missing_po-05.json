@@ -1,0 +1,77 @@
+{
+  "id": "missing_po-05",
+  "category": "missing_po",
+  "description": "Invoice quotes a PO that belongs to a different supplier.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-15005",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Copier toner, cyan",
+          "quantity": "6",
+          "unit_price": "88.00",
+          "total": "528.00"
+        }
+      ],
+      "total_amount": "528.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-15005",
+      "po_number": "PO-15005",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Copier toner, cyan",
+          "quantity_received": "6"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "missing_po-05-inv1",
+      "invoice": {
+        "invoice_number": "INK-77120",
+        "supplier_name": "Inkwell Print & Design Ltd",
+        "po_reference": "PO-15005",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Copier toner, cyan",
+            "quantity": "6",
+            "unit_price": "88.00",
+            "tax": "105.60",
+            "total": "528.00"
+          }
+        ],
+        "subtotal": "528.00",
+        "tax_amount": "105.60",
+        "total_amount": "633.60",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "missing_po-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "The PO was raised with Kestrel Office Supplies, not Inkwell Print & Design.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

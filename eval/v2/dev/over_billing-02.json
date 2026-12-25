@@ -1,0 +1,107 @@
+{
+  "id": "over_billing-02",
+  "category": "over_billing",
+  "description": "PO fully invoiced, then a second invoice on the same PO for extra items never ordered.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-18002",
+      "supplier_name": "Redhill Safety Equipment Ltd",
+      "supplier_id": "SUP-1016",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Chemical spill kit, 120L",
+          "quantity": "4",
+          "unit_price": "149.00",
+          "total": "596.00"
+        }
+      ],
+      "total_amount": "596.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-18002",
+      "po_number": "PO-18002",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Chemical spill kit, 120L",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "over_billing-02-inv1",
+      "invoice": {
+        "invoice_number": "RSE-44300",
+        "supplier_name": "Redhill Safety Equipment Ltd",
+        "po_reference": "PO-18002",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Chemical spill kit, 120L",
+            "quantity": "4",
+            "unit_price": "149.00",
+            "tax": "119.20",
+            "total": "596.00"
+          }
+        ],
+        "subtotal": "596.00",
+        "tax_amount": "119.20",
+        "total_amount": "715.20",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "over_billing-02-inv2",
+      "invoice": {
+        "invoice_number": "RSE-44322",
+        "supplier_name": "Redhill Safety Equipment Ltd",
+        "po_reference": "PO-18002",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Spill kit refill pack, 120L",
+            "quantity": "4",
+            "unit_price": "79.00",
+            "tax": "63.20",
+            "total": "316.00"
+          }
+        ],
+        "subtotal": "316.00",
+        "tax_amount": "63.20",
+        "total_amount": "379.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "over_billing-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "over_billing-02-inv2",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Refill packs are not on the PO or receipt and the PO is already fully billed.",
+      "issue": "over_billing"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-02",
+  "category": "conflicting_evidence",
+  "description": "Receipt notes positively confirm the delivery (negative control).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25002",
+      "supplier_name": "Fenwick Laboratory Supplies Ltd",
+      "supplier_id": "SUP-1018",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Laboratory stools, height adjustable",
+          "quantity": "12",
+          "unit_price": "96.00",
+          "total": "1152.00"
+        }
+      ],
+      "total_amount": "1152.00",
+      "currency": "GBP",
+      "cost_centre": "CC-LAB-610",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25002",
+      "po_number": "PO-25002",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Laboratory stools, height adjustable",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "All 12 received and inspected, no issues."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-02-inv1",
+      "invoice": {
+        "invoice_number": "FLS-30300",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-25002",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Laboratory stools, height adjustable",
+            "quantity": "12",
+            "unit_price": "96.00",
+            "tax": "230.40",
+            "total": "1152.00"
+          }
+        ],
+        "subtotal": "1152.00",
+        "tax_amount": "230.40",
+        "total_amount": "1382.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Notes agree with the quantities; invoice matches.",
+      "issue": "clean"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "clean-06",
+  "category": "clean",
+  "description": "Consultancy hours invoiced against a timesheet-based receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-61027",
+      "supplier_name": "Harrowgate Consulting LLP",
+      "supplier_id": "SUP-1006",
+      "order_date": "2026-09-15",
+      "delivery_date": "2026-09-29",
+      "line_items": [
+        {
+          "description": "Finance process review, senior consultant, hours",
+          "quantity": "37.5",
+          "unit_price": "95.00",
+          "total": "3562.50"
+        }
+      ],
+      "total_amount": "3562.50",
+      "currency": "GBP",
+      "cost_centre": "CC-FIN-400",
+      "approver": "Daniel Okafor",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-61027",
+      "po_number": "PO-61027",
+      "receipt_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Finance process review, senior consultant, hours",
+          "quantity_received": "37.5"
+        }
+      ],
+      "receiver": "Daniel Okafor",
+      "notes": "Timesheets approved for weeks 41-42."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-06-inv1",
+      "invoice": {
+        "invoice_number": "HC-2026-0311",
+        "supplier_name": "Harrowgate Consulting LLP",
+        "po_reference": "PO-61027",
+        "invoice_date": "2026-10-17",
+        "due_date": "2026-11-16",
+        "line_items": [
+          {
+            "description": "Finance process review, senior consultant, hours",
+            "quantity": "37.5",
+            "unit_price": "95.00",
+            "tax": "712.50",
+            "total": "3562.50"
+          }
+        ],
+        "subtotal": "3562.50",
+        "tax_amount": "712.50",
+        "total_amount": "4275.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-06-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Hours billed equal hours approved; rate matches PO.",
+      "issue": "clean"
+    }
+  ]
+}

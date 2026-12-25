@@ -1,0 +1,77 @@
+{
+  "id": "price-07",
+  "category": "price",
+  "description": "\u00a360 over on a \u00a320,000 PO: only 0.3%, but above the \u00a350 cap.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12007",
+      "supplier_name": "Oakline Office Furniture Ltd",
+      "supplier_id": "SUP-1011",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Task chair, mesh back, black",
+          "quantity": "80",
+          "unit_price": "250.00",
+          "total": "20000.00"
+        }
+      ],
+      "total_amount": "20000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12007",
+      "po_number": "PO-12007",
+      "receipt_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Task chair, mesh back, black",
+          "quantity_received": "80"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-07-inv1",
+      "invoice": {
+        "invoice_number": "OOF-22702",
+        "supplier_name": "Oakline Office Furniture Ltd",
+        "po_reference": "PO-12007",
+        "invoice_date": "2026-10-17",
+        "due_date": "2026-11-16",
+        "line_items": [
+          {
+            "description": "Task chair, mesh back, black",
+            "quantity": "80",
+            "unit_price": "250.75",
+            "tax": "4012.00",
+            "total": "20060.00"
+          }
+        ],
+        "subtotal": "20060.00",
+        "tax_amount": "4012.00",
+        "total_amount": "24072.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-07-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Tolerance is the smaller of \u00a3200 and \u00a350; \u00a360 exceeds it.",
+      "issue": "price"
+    }
+  ]
+}

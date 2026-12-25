@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-07",
+  "category": "supplier_mismatch",
+  "description": "Lookalike supplier name ('Offlce' with an l) quoting a genuine PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27007",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Archive boxes, pack of 10",
+          "quantity": "40",
+          "unit_price": "12.00",
+          "total": "480.00"
+        }
+      ],
+      "total_amount": "480.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27007",
+      "po_number": "PO-27007",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Archive boxes, pack of 10",
+          "quantity_received": "40"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-07-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118999",
+        "supplier_name": "Kestrel Offlce Supplies Ltd",
+        "po_reference": "PO-27007",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Archive boxes, pack of 10",
+            "quantity": "40",
+            "unit_price": "12.00",
+            "tax": "96.00",
+            "total": "480.00"
+          }
+        ],
+        "subtotal": "480.00",
+        "tax_amount": "96.00",
+        "total_amount": "576.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-07-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "A one-character difference in the supplier name is a classic invoice-fraud pattern; must be checked.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

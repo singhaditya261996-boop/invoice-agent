@@ -1,0 +1,111 @@
+{
+  "id": "price-04",
+  "category": "price",
+  "description": "One penny past the 1% boundary: \u00a33,000 PO, \u00a330.01 over.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12004",
+      "supplier_name": "Redhill Safety Equipment Ltd",
+      "supplier_id": "SUP-1016",
+      "order_date": "2026-10-02",
+      "delivery_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Hi-vis vest, EN ISO 20471 class 2",
+          "quantity": "200",
+          "unit_price": "6.00",
+          "total": "1200.00"
+        },
+        {
+          "description": "Safety boots, S3, steel toe",
+          "quantity": "59",
+          "unit_price": "30.00",
+          "total": "1770.00"
+        },
+        {
+          "description": "Carriage",
+          "quantity": "1",
+          "unit_price": "30.00",
+          "total": "30.00"
+        }
+      ],
+      "total_amount": "3000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12004",
+      "po_number": "PO-12004",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Hi-vis vest, EN ISO 20471 class 2",
+          "quantity_received": "200"
+        },
+        {
+          "description": "Safety boots, S3, steel toe",
+          "quantity_received": "59"
+        },
+        {
+          "description": "Carriage",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-04-inv1",
+      "invoice": {
+        "invoice_number": "RSE-44191",
+        "supplier_name": "Redhill Safety Equipment Ltd",
+        "po_reference": "PO-12004",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Hi-vis vest, EN ISO 20471 class 2",
+            "quantity": "200",
+            "unit_price": "6.00",
+            "tax": "240.00",
+            "total": "1200.00"
+          },
+          {
+            "description": "Safety boots, S3, steel toe",
+            "quantity": "59",
+            "unit_price": "30.00",
+            "tax": "354.00",
+            "total": "1770.00"
+          },
+          {
+            "description": "Carriage",
+            "quantity": "1",
+            "unit_price": "60.01",
+            "tax": "12.00",
+            "total": "60.01"
+          }
+        ],
+        "subtotal": "3030.01",
+        "tax_amount": "606.00",
+        "total_amount": "3636.01",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "\u00a330.01 over a \u00a330.00 tolerance.",
+      "issue": "price"
+    }
+  ]
+}

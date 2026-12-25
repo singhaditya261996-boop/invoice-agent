@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-04",
+  "category": "supplier_mismatch",
+  "description": "Invoice from 'Brightwater Plumbing & Heating Ltd'; PO is with 'Brightwater Plumbing Ltd'.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27004",
+      "supplier_name": "Brightwater Plumbing Ltd",
+      "supplier_id": "SUP-1028",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Replacement water heater, 50L unvented",
+          "quantity": "2",
+          "unit_price": "780.00",
+          "total": "1560.00"
+        }
+      ],
+      "total_amount": "1560.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27004",
+      "po_number": "PO-27004",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Replacement water heater, 50L unvented",
+          "quantity_received": "2"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-04-inv1",
+      "invoice": {
+        "invoice_number": "BPH-1180",
+        "supplier_name": "Brightwater Plumbing & Heating Ltd",
+        "po_reference": "PO-27004",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Replacement water heater, 50L unvented",
+            "quantity": "2",
+            "unit_price": "780.00",
+            "tax": "312.00",
+            "total": "1560.00"
+          }
+        ],
+        "subtotal": "1560.00",
+        "tax_amount": "312.00",
+        "total_amount": "1872.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Possibly a different registered company; payment could go to the wrong entity or bank account.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

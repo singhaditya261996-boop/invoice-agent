@@ -1,0 +1,77 @@
+{
+  "id": "formatting-01",
+  "category": "formatting",
+  "description": "Line total does not equal quantity x unit price (25 x \u00a348 shown as \u00a31,250).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28001",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Tarmac repair, per m2",
+          "quantity": "25",
+          "unit_price": "48.00",
+          "total": "1200.00"
+        }
+      ],
+      "total_amount": "1200.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28001",
+      "po_number": "PO-28001",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Tarmac repair, per m2",
+          "quantity_received": "25"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-01-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55500",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-28001",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Tarmac repair, per m2",
+            "quantity": "25",
+            "unit_price": "48.00",
+            "tax": "240.00",
+            "total": "1250.00"
+          }
+        ],
+        "subtotal": "1200.00",
+        "tax_amount": "240.00",
+        "total_amount": "1440.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Line arithmetic is wrong.",
+      "issue": "formatting"
+    }
+  ]
+}

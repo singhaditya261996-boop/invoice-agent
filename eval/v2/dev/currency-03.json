@@ -1,0 +1,79 @@
+{
+  "id": "currency-03",
+  "category": "currency",
+  "description": "PO and invoice both in USD (supplier bills in dollars) and match exactly.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-19003",
+      "supplier_name": "Cloudnest Software Ltd",
+      "supplier_id": "SUP-1012",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Design software licence, annual, per seat",
+          "quantity": "15",
+          "unit_price": "540.00",
+          "total": "8100.00"
+        }
+      ],
+      "total_amount": "8100.00",
+      "currency": "USD",
+      "cost_centre": "CC-MKT-500",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-19003",
+      "po_number": "PO-19003",
+      "receipt_date": "2026-10-01",
+      "line_items": [
+        {
+          "description": "Design software licence, annual, per seat",
+          "quantity_received": "15"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Seats provisioned."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "currency-03-inv1",
+      "invoice": {
+        "invoice_number": "CLN-US-2201",
+        "supplier_name": "Cloudnest Software Ltd",
+        "po_reference": "PO-19003",
+        "invoice_date": "2026-10-01",
+        "due_date": "2026-10-31",
+        "line_items": [
+          {
+            "description": "Design software licence, annual, per seat",
+            "quantity": "15",
+            "unit_price": "540.00",
+            "tax": "1620.00",
+            "total": "8100.00"
+          }
+        ],
+        "subtotal": "8100.00",
+        "tax_amount": "1620.00",
+        "total_amount": "9720.00",
+        "currency": "USD"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "currency-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same currency on PO and invoice, exact match. Escalating is acceptable because the policy's \u00a350 cap is stated in pounds.",
+      "issue": "currency"
+    }
+  ]
+}

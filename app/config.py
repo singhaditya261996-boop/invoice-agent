@@ -74,6 +74,9 @@ class Settings(BaseModel):
     # own. Read once when a batch is created, so a batch is either shadowed throughout or not at all.
     shadow_mode: bool = False
 
+    # D-21: an analyst may approve up to this invoice total; above it, or above the PO, needs an approver.
+    analyst_approval_limit: Decimal = Decimal("10000")
+
     # Failure taxonomy: "False match" mitigation
     min_match_score: float = 0.95
     min_match_margin: float = 0.05  # best fuzzy candidate must beat the runner-up by this much
@@ -113,6 +116,11 @@ class Settings(BaseModel):
 
     # API
     review_log_path: Path = Path(__file__).resolve().parents[1] / "var" / "reviews.jsonl"
+    state_dir: Path | None = None  # where batches are saved; defaults to a "batches" folder beside the review log
+
+    @property
+    def batches_dir(self) -> Path:
+        return self.state_dir or self.review_log_path.parent / "batches"
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
 
     # Feedback loop (D-16): the evidence bar before autonomy is recommended to move

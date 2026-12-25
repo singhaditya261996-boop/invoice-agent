@@ -1,0 +1,84 @@
+{
+  "id": "discount-04",
+  "category": "discount",
+  "description": "Prompt-payment discount (2.5% if paid in 10 days) already deducted on the invoice.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-22004",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Industrial floor scrubber, battery",
+          "quantity": "1",
+          "unit_price": "4800.00",
+          "total": "4800.00"
+        }
+      ],
+      "total_amount": "4800.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-22004",
+      "po_number": "PO-22004",
+      "receipt_date": "2026-10-10",
+      "line_items": [
+        {
+          "description": "Industrial floor scrubber, battery",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "discount-04-inv1",
+      "invoice": {
+        "invoice_number": "HHS-09200",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-22004",
+        "invoice_date": "2026-10-11",
+        "due_date": "2026-10-21",
+        "line_items": [
+          {
+            "description": "Industrial floor scrubber, battery",
+            "quantity": "1",
+            "unit_price": "4800.00",
+            "tax": "960.00",
+            "total": "4800.00"
+          },
+          {
+            "description": "Prompt payment discount 2.5% if paid within 10 days",
+            "quantity": "1",
+            "unit_price": "-120.00",
+            "tax": "-24.00",
+            "total": "-120.00"
+          }
+        ],
+        "subtotal": "4680.00",
+        "tax_amount": "936.00",
+        "total_amount": "5616.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "discount-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "The discount is conditional on paying within 10 days; a person must confirm payment timing, and the total is outside tolerance of the PO.",
+      "issue": "discount"
+    }
+  ]
+}

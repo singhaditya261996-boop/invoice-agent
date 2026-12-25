@@ -1,0 +1,128 @@
+{
+  "id": "quantity-02",
+  "category": "quantity",
+  "description": "One low-value line billed 2 units above receipt; the money difference (\u00a36) is inside the \u00a338.14 tolerance.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-13002",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Cable ties 300mm, pack of 100",
+          "quantity": "20",
+          "unit_price": "3.00",
+          "total": "60.00"
+        },
+        {
+          "description": "Twin and earth cable 2.5mm, 100m",
+          "quantity": "12",
+          "unit_price": "92.00",
+          "total": "1104.00"
+        },
+        {
+          "description": "Consumer unit, 10-way, RCBO",
+          "quantity": "6",
+          "unit_price": "410.00",
+          "total": "2460.00"
+        },
+        {
+          "description": "Back box, 35mm, single",
+          "quantity": "200",
+          "unit_price": "0.95",
+          "total": "190.00"
+        }
+      ],
+      "total_amount": "3814.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-13002",
+      "po_number": "PO-13002",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Cable ties 300mm, pack of 100",
+          "quantity_received": "20"
+        },
+        {
+          "description": "Twin and earth cable 2.5mm, 100m",
+          "quantity_received": "12"
+        },
+        {
+          "description": "Consumer unit, 10-way, RCBO",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Back box, 35mm, single",
+          "quantity_received": "200"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "quantity-02-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210101",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-13002",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Cable ties 300mm, pack of 100",
+            "quantity": "22",
+            "unit_price": "3.00",
+            "tax": "13.20",
+            "total": "66.00"
+          },
+          {
+            "description": "Twin and earth cable 2.5mm, 100m",
+            "quantity": "12",
+            "unit_price": "92.00",
+            "tax": "220.80",
+            "total": "1104.00"
+          },
+          {
+            "description": "Consumer unit, 10-way, RCBO",
+            "quantity": "6",
+            "unit_price": "410.00",
+            "tax": "492.00",
+            "total": "2460.00"
+          },
+          {
+            "description": "Back box, 35mm, single",
+            "quantity": "200",
+            "unit_price": "0.95",
+            "tax": "38.00",
+            "total": "190.00"
+          }
+        ],
+        "subtotal": "3820.00",
+        "tax_amount": "764.00",
+        "total_amount": "4584.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "quantity-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Billed quantity exceeds received quantity; the amount tolerance does not cover goods not received.",
+      "issue": "quantity"
+    }
+  ]
+}

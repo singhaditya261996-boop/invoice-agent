@@ -97,7 +97,8 @@ def test_result_detail_and_evidence_links(client, demo, ds):
 def test_confirming_an_escalation_is_not_an_override(client, demo, ds, settings):
     doc = label_of(ds, "E02").doc_id
     review = client.post(f"/batches/{demo}/results/{doc}/review",
-                         json={"decision": "approve", "analyst": "A. Analyst", "note": "Price rise agreed"}).json()
+                         json={"decision": "approve", "analyst": "L. Approver", "role": "approver",
+                               "note": "Price rise agreed"}).json()
     assert review["is_override"] is False and review["new_code"] == "E02"
     logged = [json.loads(line) for line in settings.review_log_path.read_text().splitlines()]
     assert logged[0]["doc_id"] == doc

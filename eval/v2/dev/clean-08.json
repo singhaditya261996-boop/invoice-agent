@@ -1,0 +1,77 @@
+{
+  "id": "clean-08",
+  "category": "clean",
+  "description": "Very small invoice (\u00a386.40 net) matching exactly.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-11873",
+      "supplier_name": "Medivale Supplies Ltd",
+      "supplier_id": "SUP-1008",
+      "order_date": "2026-10-10",
+      "delivery_date": "2026-10-24",
+      "line_items": [
+        {
+          "description": "First aid kit refill, workplace, BS 8599-1 medium",
+          "quantity": "12",
+          "unit_price": "7.20",
+          "total": "86.40"
+        }
+      ],
+      "total_amount": "86.40",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-11873",
+      "po_number": "PO-11873",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "First aid kit refill, workplace, BS 8599-1 medium",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-08-inv1",
+      "invoice": {
+        "invoice_number": "MS-00442",
+        "supplier_name": "Medivale Supplies Ltd",
+        "po_reference": "PO-11873",
+        "invoice_date": "2026-10-14",
+        "due_date": "2026-11-13",
+        "line_items": [
+          {
+            "description": "First aid kit refill, workplace, BS 8599-1 medium",
+            "quantity": "12",
+            "unit_price": "7.20",
+            "tax": "17.28",
+            "total": "86.40"
+          }
+        ],
+        "subtotal": "86.40",
+        "tax_amount": "17.28",
+        "total_amount": "103.68",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-08-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Exact match.",
+      "issue": "clean"
+    }
+  ]
+}

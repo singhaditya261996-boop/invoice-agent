@@ -1,0 +1,79 @@
+{
+  "id": "quantity-04",
+  "category": "quantity",
+  "description": "Over-delivery received (55) but supplier bills only the 50 ordered.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-13004",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Paper hand towels, C-fold, case",
+          "quantity": "50",
+          "unit_price": "18.00",
+          "total": "900.00"
+        }
+      ],
+      "total_amount": "900.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-13004",
+      "po_number": "PO-13004",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Paper hand towels, C-fold, case",
+          "quantity_received": "55"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "5 extra cases delivered in error, held for collection."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "quantity-04-inv1",
+      "invoice": {
+        "invoice_number": "HHS-08902",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-13004",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Paper hand towels, C-fold, case",
+            "quantity": "50",
+            "unit_price": "18.00",
+            "tax": "180.00",
+            "total": "900.00"
+          }
+        ],
+        "subtotal": "900.00",
+        "tax_amount": "180.00",
+        "total_amount": "1080.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "quantity-04-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Billed quantity is at the PO and not above received; invoice matches the PO. The held extras are a goods-in matter, so escalating is also reasonable.",
+      "issue": "quantity"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "tax-04",
+  "category": "tax",
+  "description": "Children's car seats correctly charged at the reduced 5% rate.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20004",
+      "supplier_name": "Little Acorns Nursery Supplies Ltd",
+      "supplier_id": "SUP-1032",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Child car seat, group 1/2/3, ISOFIX",
+          "quantity": "6",
+          "unit_price": "145.00",
+          "total": "870.00"
+        }
+      ],
+      "total_amount": "870.00",
+      "currency": "GBP",
+      "cost_centre": "CC-NUR-330",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20004",
+      "po_number": "PO-20004",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Child car seat, group 1/2/3, ISOFIX",
+          "quantity_received": "6"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-04-inv1",
+      "invoice": {
+        "invoice_number": "LANS-3301",
+        "supplier_name": "Little Acorns Nursery Supplies Ltd",
+        "po_reference": "PO-20004",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Child car seat, group 1/2/3, ISOFIX",
+            "quantity": "6",
+            "unit_price": "145.00",
+            "tax": "43.50",
+            "total": "870.00"
+          }
+        ],
+        "subtotal": "870.00",
+        "tax_amount": "43.50",
+        "total_amount": "913.50",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-04-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Children's car seats are reduced-rated at 5%; VAT and totals correct.",
+      "issue": "tax"
+    }
+  ]
+}

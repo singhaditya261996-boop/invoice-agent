@@ -1,0 +1,77 @@
+{
+  "id": "missing_po-01",
+  "category": "missing_po",
+  "description": "No PO reference on the invoice, although a matching PO exists.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-15001",
+      "supplier_name": "Brightwater Plumbing Ltd",
+      "supplier_id": "SUP-1028",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Boiler service, annual",
+          "quantity": "3",
+          "unit_price": "165.00",
+          "total": "495.00"
+        }
+      ],
+      "total_amount": "495.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-15001",
+      "po_number": "PO-15001",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Boiler service, annual",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "missing_po-01-inv1",
+      "invoice": {
+        "invoice_number": "BWP-4410",
+        "supplier_name": "Brightwater Plumbing Ltd",
+        "po_reference": null,
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Boiler service, annual",
+            "quantity": "3",
+            "unit_price": "165.00",
+            "tax": "99.00",
+            "total": "495.00"
+          }
+        ],
+        "subtotal": "495.00",
+        "tax_amount": "99.00",
+        "total_amount": "594.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "missing_po-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "No PO quoted; the match would be inferred, not clear.",
+      "issue": "missing_po"
+    }
+  ]
+}

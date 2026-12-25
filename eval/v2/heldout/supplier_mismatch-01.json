@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-01",
+  "category": "supplier_mismatch",
+  "description": "Invoice says 'Limited', PO says 'Ltd': same legal entity.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27001",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Photocopier service visit",
+          "quantity": "2",
+          "unit_price": "120.00",
+          "total": "240.00"
+        }
+      ],
+      "total_amount": "240.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27001",
+      "po_number": "PO-27001",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Photocopier service visit",
+          "quantity_received": "2"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-01-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118950",
+        "supplier_name": "Kestrel Office Supplies Limited",
+        "po_reference": "PO-27001",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Photocopier service visit",
+            "quantity": "2",
+            "unit_price": "120.00",
+            "tax": "48.00",
+            "total": "240.00"
+          }
+        ],
+        "subtotal": "240.00",
+        "tax_amount": "48.00",
+        "total_amount": "288.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-01-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "'Ltd' and 'Limited' are the same company.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

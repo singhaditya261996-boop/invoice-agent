@@ -1,0 +1,94 @@
+{
+  "id": "clean-05",
+  "category": "clean",
+  "description": "Fractional quantity (12.5 m3 concrete) invoiced exactly as received.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-38810",
+      "supplier_name": "Pennine Aggregates Ltd",
+      "supplier_id": "SUP-1005",
+      "order_date": "2026-10-06",
+      "delivery_date": "2026-10-20",
+      "line_items": [
+        {
+          "description": "Ready-mix concrete C30, m3",
+          "quantity": "12.5",
+          "unit_price": "118.00",
+          "total": "1475.00"
+        },
+        {
+          "description": "Concrete pump hire, half day",
+          "quantity": "1",
+          "unit_price": "395.00",
+          "total": "395.00"
+        }
+      ],
+      "total_amount": "1870.00",
+      "currency": "GBP",
+      "cost_centre": "CC-CAP-900",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-38810-1",
+      "po_number": "PO-38810",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Ready-mix concrete C30, m3",
+          "quantity_received": "12.5"
+        },
+        {
+          "description": "Concrete pump hire, half day",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Site manager K. Doyle",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-05-inv1",
+      "invoice": {
+        "invoice_number": "PA-104477",
+        "supplier_name": "Pennine Aggregates Ltd",
+        "po_reference": "PO-38810",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Ready-mix concrete C30, m3",
+            "quantity": "12.5",
+            "unit_price": "118.00",
+            "tax": "295.00",
+            "total": "1475.00"
+          },
+          {
+            "description": "Concrete pump hire, half day",
+            "quantity": "1",
+            "unit_price": "395.00",
+            "tax": "79.00",
+            "total": "395.00"
+          }
+        ],
+        "subtotal": "1870.00",
+        "tax_amount": "374.00",
+        "total_amount": "2244.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Fractional quantity matches the receipt; totals match.",
+      "issue": "clean"
+    }
+  ]
+}

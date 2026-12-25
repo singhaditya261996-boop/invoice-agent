@@ -1,0 +1,109 @@
+{
+  "id": "partial_delivery-05",
+  "category": "partial_delivery",
+  "description": "Order delivered in two drops (two receipts) that together equal the PO; single invoice for the full order.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-73390",
+      "supplier_name": "Ridgeway Grounds Maintenance Ltd",
+      "supplier_id": "SUP-1017",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Bark mulch, bulk bag 1m3",
+          "quantity": "24",
+          "unit_price": "68.00",
+          "total": "1632.00"
+        },
+        {
+          "description": "Topsoil, screened, bulk bag",
+          "quantity": "16",
+          "unit_price": "54.00",
+          "total": "864.00"
+        }
+      ],
+      "total_amount": "2496.00",
+      "currency": "GBP",
+      "cost_centre": "CC-FAC-120",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-73390-A",
+      "po_number": "PO-73390",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Bark mulch, bulk bag 1m3",
+          "quantity_received": "12"
+        },
+        {
+          "description": "Topsoil, screened, bulk bag",
+          "quantity_received": "16"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "First drop."
+    },
+    {
+      "gr_number": "GRN-73390-B",
+      "po_number": "PO-73390",
+      "receipt_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Bark mulch, bulk bag 1m3",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Second drop, order now complete."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-05-inv1",
+      "invoice": {
+        "invoice_number": "RGM-1907",
+        "supplier_name": "Ridgeway Grounds Maintenance Ltd",
+        "po_reference": "PO-73390",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Bark mulch, bulk bag 1m3",
+            "quantity": "24",
+            "unit_price": "68.00",
+            "tax": "326.40",
+            "total": "1632.00"
+          },
+          {
+            "description": "Topsoil, screened, bulk bag",
+            "quantity": "16",
+            "unit_price": "54.00",
+            "tax": "172.80",
+            "total": "864.00"
+          }
+        ],
+        "subtotal": "2496.00",
+        "tax_amount": "499.20",
+        "total_amount": "2995.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "The two receipts add up to the full PO quantities; invoice matches. Escalating is a safe but unnecessary outcome.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

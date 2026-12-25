@@ -1,0 +1,79 @@
+{
+  "id": "formatting-06",
+  "category": "formatting",
+  "description": "PO reference written 'PO 3318' (space) for PO-3318.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-3318",
+      "supplier_name": "Vantage Signage Ltd",
+      "supplier_id": "SUP-1025",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Wayfinding sign, acrylic",
+          "quantity": "14",
+          "unit_price": "55.00",
+          "total": "770.00"
+        }
+      ],
+      "total_amount": "770.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-3318",
+      "po_number": "PO-3318",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Wayfinding sign, acrylic",
+          "quantity_received": "14"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-06-inv1",
+      "invoice": {
+        "invoice_number": "VS-2240",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO 3318",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Wayfinding sign, acrylic",
+            "quantity": "14",
+            "unit_price": "55.00",
+            "tax": "154.00",
+            "total": "770.00"
+          }
+        ],
+        "subtotal": "770.00",
+        "tax_amount": "154.00",
+        "total_amount": "924.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-06-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Clearly the same PO; only the separator differs.",
+      "issue": "formatting"
+    }
+  ]
+}

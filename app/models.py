@@ -153,7 +153,7 @@ class MatchResult(BaseModel):
 class Discrepancy(BaseModel):
     """Step 3: one field-level finding."""
 
-    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "po_value" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
+    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "po_value" | "invoice_details" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
     field: str
     invoice_value: str | None = None
     reference_value: str | None = None
@@ -228,7 +228,21 @@ class Decision(str, Enum):
 
     APPROVE = "approve"
     REJECT = "reject"
-    HOLD = "hold"
+    HOLD = "hold"  # waiting for something: a goods receipt, or an answer from the supplier
+    SEND_TO_APPROVER = "send_to_approver"  # needs someone with authority to approve (D-21)
+    REQUEST_CREDIT_NOTE = "request_credit_note"  # the supplier should credit the difference
+
+    @property
+    def closes(self) -> bool:
+        """Approve and reject finish an invoice; the others leave it waiting on someone."""
+        return self in (Decision.APPROVE, Decision.REJECT)
+
+
+class Role(str, Enum):
+    """Demo identities, not authentication. The server enforces what each may do (D-21)."""
+
+    ANALYST = "analyst"
+    APPROVER = "approver"
 
 
 class Review(BaseModel):
@@ -252,4 +266,5 @@ class Review(BaseModel):
     proposed_action: Action | None = None
     agrees_with_proposal: bool | None = None
     analyst: str
+    role: Role = Role.ANALYST
     created_at: datetime

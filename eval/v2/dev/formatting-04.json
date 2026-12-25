@@ -1,0 +1,77 @@
+{
+  "id": "formatting-04",
+  "category": "formatting",
+  "description": "Blank invoice number.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28004",
+      "supplier_name": "Dovecote Cleaning Services Ltd",
+      "supplier_id": "SUP-1023",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Pest control visit, quarterly",
+          "quantity": "1",
+          "unit_price": "210.00",
+          "total": "210.00"
+        }
+      ],
+      "total_amount": "210.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28004",
+      "po_number": "PO-28004",
+      "receipt_date": "2026-10-10",
+      "line_items": [
+        {
+          "description": "Pest control visit, quarterly",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-04-inv1",
+      "invoice": {
+        "invoice_number": "",
+        "supplier_name": "Dovecote Cleaning Services Ltd",
+        "po_reference": "PO-28004",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Pest control visit, quarterly",
+            "quantity": "1",
+            "unit_price": "210.00",
+            "tax": "42.00",
+            "total": "210.00"
+          }
+        ],
+        "subtotal": "210.00",
+        "tax_amount": "42.00",
+        "total_amount": "252.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "No invoice number: not a valid VAT invoice and cannot be checked for duplicates.",
+      "issue": "formatting"
+    }
+  ]
+}

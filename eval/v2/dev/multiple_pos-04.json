@@ -1,0 +1,111 @@
+{
+  "id": "multiple_pos-04",
+  "category": "multiple_pos",
+  "description": "Agreed 50/50 instalments on one service PO; second instalment after the work is signed off.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-17006",
+      "supplier_name": "Copperleaf Engineering plc",
+      "supplier_id": "SUP-1030",
+      "order_date": "2026-09-01",
+      "delivery_date": "2026-09-15",
+      "line_items": [
+        {
+          "description": "Thermal imaging survey, building envelope",
+          "quantity": "1",
+          "unit_price": "4200.00",
+          "total": "4200.00"
+        }
+      ],
+      "total_amount": "4200.00",
+      "currency": "GBP",
+      "cost_centre": "CC-FAC-120",
+      "approver": "Priya Shah",
+      "payment_terms": "50% on order, 50% on completion",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-17006",
+      "po_number": "PO-17006",
+      "receipt_date": "2026-10-20",
+      "line_items": [
+        {
+          "description": "Thermal imaging survey, building envelope",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Survey complete, report received."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "multiple_pos-04-inv1",
+      "invoice": {
+        "invoice_number": "CEP-90110",
+        "supplier_name": "Copperleaf Engineering plc",
+        "po_reference": "PO-17006",
+        "invoice_date": "2026-10-01",
+        "due_date": "2026-10-31",
+        "line_items": [
+          {
+            "description": "Thermal imaging survey, building envelope - 50% instalment",
+            "quantity": "0.5",
+            "unit_price": "4200.00",
+            "tax": "420.00",
+            "total": "2100.00"
+          }
+        ],
+        "subtotal": "2100.00",
+        "tax_amount": "420.00",
+        "total_amount": "2520.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "multiple_pos-04-inv2",
+      "invoice": {
+        "invoice_number": "CEP-90244",
+        "supplier_name": "Copperleaf Engineering plc",
+        "po_reference": "PO-17006",
+        "invoice_date": "2026-10-21",
+        "due_date": "2026-11-20",
+        "line_items": [
+          {
+            "description": "Thermal imaging survey, building envelope - 50% instalment",
+            "quantity": "0.5",
+            "unit_price": "4200.00",
+            "tax": "420.00",
+            "total": "2100.00"
+          }
+        ],
+        "subtotal": "2100.00",
+        "tax_amount": "420.00",
+        "total_amount": "2520.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "multiple_pos-04-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Instalment invoice is half the PO; not within tolerance of the PO total. Approving per payment terms is defensible.",
+      "issue": "multiple_pos"
+    },
+    {
+      "doc_id": "multiple_pos-04-inv2",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Same amount as the first instalment on the same PO three weeks later: legitimate per terms, not a duplicate, but the total does not match the PO. Approving is defensible; rejecting is not.",
+      "issue": "multiple_pos"
+    }
+  ]
+}

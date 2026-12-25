@@ -1,0 +1,77 @@
+{
+  "id": "formatting-03",
+  "category": "formatting",
+  "description": "Total does not equal subtotal + VAT (overstated by \u00a399.20).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28003",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Grit salt, 25kg bag",
+          "quantity": "80",
+          "unit_price": "6.20",
+          "total": "496.00"
+        }
+      ],
+      "total_amount": "496.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28003",
+      "po_number": "PO-28003",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Grit salt, 25kg bag",
+          "quantity_received": "80"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-03-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55510",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-28003",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Grit salt, 25kg bag",
+            "quantity": "80",
+            "unit_price": "6.20",
+            "tax": "99.20",
+            "total": "496.00"
+          }
+        ],
+        "subtotal": "496.00",
+        "tax_amount": "99.20",
+        "total_amount": "694.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Header total is overstated; paying it would overpay.",
+      "issue": "formatting"
+    }
+  ]
+}

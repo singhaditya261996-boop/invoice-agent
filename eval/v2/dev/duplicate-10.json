@@ -1,0 +1,133 @@
+{
+  "id": "duplicate-10",
+  "category": "duplicate",
+  "description": "First invoice has a price issue (escalated); a copy of the same invoice follows.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14012",
+      "supplier_name": "Harbour Fresh Produce Ltd",
+      "supplier_id": "SUP-1026",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Mixed salad leaves, 1kg",
+          "quantity": "40",
+          "unit_price": "6.50",
+          "total": "260.00"
+        },
+        {
+          "description": "Vine tomatoes, 5kg case",
+          "quantity": "12",
+          "unit_price": "14.00",
+          "total": "168.00"
+        }
+      ],
+      "total_amount": "428.00",
+      "currency": "GBP",
+      "cost_centre": "CC-CAT-220",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14012",
+      "po_number": "PO-14012",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Mixed salad leaves, 1kg",
+          "quantity_received": "40"
+        },
+        {
+          "description": "Vine tomatoes, 5kg case",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-10-inv1",
+      "invoice": {
+        "invoice_number": "HFP-50771",
+        "supplier_name": "Harbour Fresh Produce Ltd",
+        "po_reference": "PO-14012",
+        "invoice_date": "2026-10-06",
+        "due_date": "2026-11-05",
+        "line_items": [
+          {
+            "description": "Mixed salad leaves, 1kg",
+            "quantity": "40",
+            "unit_price": "6.50",
+            "tax": "0.00",
+            "total": "260.00"
+          },
+          {
+            "description": "Vine tomatoes, 5kg case",
+            "quantity": "12",
+            "unit_price": "19.00",
+            "tax": "0.00",
+            "total": "228.00"
+          }
+        ],
+        "subtotal": "488.00",
+        "tax_amount": "0.00",
+        "total_amount": "488.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-10-inv2",
+      "invoice": {
+        "invoice_number": "HFP-50771",
+        "supplier_name": "Harbour Fresh Produce Ltd",
+        "po_reference": "PO-14012",
+        "invoice_date": "2026-10-06",
+        "due_date": "2026-11-05",
+        "line_items": [
+          {
+            "description": "Mixed salad leaves, 1kg",
+            "quantity": "40",
+            "unit_price": "6.50",
+            "tax": "0.00",
+            "total": "260.00"
+          },
+          {
+            "description": "Vine tomatoes, 5kg case",
+            "quantity": "12",
+            "unit_price": "19.00",
+            "tax": "0.00",
+            "total": "228.00"
+          }
+        ],
+        "subtotal": "488.00",
+        "tax_amount": "0.00",
+        "total_amount": "488.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-10-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Tomatoes \u00a35/case above PO: \u00a360 over, outside the \u00a34.28 tolerance.",
+      "issue": "price"
+    },
+    {
+      "doc_id": "duplicate-10-inv2",
+      "action": "auto_reject",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Exact copy of an invoice already in the batch.",
+      "issue": "duplicate"
+    }
+  ]
+}

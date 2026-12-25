@@ -1,0 +1,118 @@
+{
+  "id": "multiple_pos-02",
+  "category": "multiple_pos",
+  "description": "Invoice quotes one PO but also bills goods that are on a second PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-17003",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Bubble wrap, 750mm x 100m",
+          "quantity": "20",
+          "unit_price": "18.40",
+          "total": "368.00"
+        }
+      ],
+      "total_amount": "368.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    },
+    {
+      "po_number": "PO-17004",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-02",
+      "delivery_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Packing tape, 48mm, brown, 36 rolls",
+          "quantity": "10",
+          "unit_price": "22.00",
+          "total": "220.00"
+        }
+      ],
+      "total_amount": "220.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-17003",
+      "po_number": "PO-17003",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Bubble wrap, 750mm x 100m",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    },
+    {
+      "gr_number": "GRN-17004",
+      "po_number": "PO-17004",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Packing tape, 48mm, brown, 36 rolls",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "multiple_pos-02-inv1",
+      "invoice": {
+        "invoice_number": "MP-61455",
+        "supplier_name": "Marlow Packaging Ltd",
+        "po_reference": "PO-17003",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Bubble wrap, 750mm x 100m",
+            "quantity": "20",
+            "unit_price": "18.40",
+            "tax": "73.60",
+            "total": "368.00"
+          },
+          {
+            "description": "Packing tape, 48mm, brown, 36 rolls",
+            "quantity": "10",
+            "unit_price": "22.00",
+            "tax": "44.00",
+            "total": "220.00"
+          }
+        ],
+        "subtotal": "588.00",
+        "tax_amount": "117.60",
+        "total_amount": "705.60",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "multiple_pos-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Packing tape is not on PO-17003; total exceeds that PO by \u00a3220.",
+      "issue": "multiple_pos"
+    }
+  ]
+}

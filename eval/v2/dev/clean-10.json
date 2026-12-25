@@ -1,0 +1,94 @@
+{
+  "id": "clean-10",
+  "category": "clean",
+  "description": "Workwear order; receipt notes positively confirm a full delivery.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-55210",
+      "supplier_name": "Threadline Workwear Ltd",
+      "supplier_id": "SUP-1010",
+      "order_date": "2026-10-03",
+      "delivery_date": "2026-10-17",
+      "line_items": [
+        {
+          "description": "Hi-vis polo shirt, navy/yellow, embroidered",
+          "quantity": "40",
+          "unit_price": "16.40",
+          "total": "656.00"
+        },
+        {
+          "description": "Softshell jacket, embroidered",
+          "quantity": "20",
+          "unit_price": "38.90",
+          "total": "778.00"
+        }
+      ],
+      "total_amount": "1434.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-55210",
+      "po_number": "PO-55210",
+      "receipt_date": "2026-10-17",
+      "line_items": [
+        {
+          "description": "Hi-vis polo shirt, navy/yellow, embroidered",
+          "quantity_received": "40"
+        },
+        {
+          "description": "Softshell jacket, embroidered",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Delivered in full, checked against delivery note DN-55812. No damage."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-10-inv1",
+      "invoice": {
+        "invoice_number": "TW-31876",
+        "supplier_name": "Threadline Workwear Ltd",
+        "po_reference": "PO-55210",
+        "invoice_date": "2026-10-18",
+        "due_date": "2026-11-17",
+        "line_items": [
+          {
+            "description": "Hi-vis polo shirt, navy/yellow, embroidered",
+            "quantity": "40",
+            "unit_price": "16.40",
+            "tax": "131.20",
+            "total": "656.00"
+          },
+          {
+            "description": "Softshell jacket, embroidered",
+            "quantity": "20",
+            "unit_price": "38.90",
+            "tax": "155.60",
+            "total": "778.00"
+          }
+        ],
+        "subtotal": "1434.00",
+        "tax_amount": "286.80",
+        "total_amount": "1720.80",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-10-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Receipt notes confirm full, undamaged delivery; invoice matches.",
+      "issue": "clean"
+    }
+  ]
+}

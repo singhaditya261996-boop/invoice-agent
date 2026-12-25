@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-01",
+  "category": "conflicting_evidence",
+  "description": "Receipt quantity says full, but notes say 4 were rejected as damaged.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25001",
+      "supplier_name": "Oakline Office Furniture Ltd",
+      "supplier_id": "SUP-1011",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Folding table 1800mm",
+          "quantity": "20",
+          "unit_price": "58.00",
+          "total": "1160.00"
+        }
+      ],
+      "total_amount": "1160.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25001",
+      "po_number": "PO-25001",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Folding table 1800mm",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "4 tables rejected on arrival, damaged legs, returned with driver."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-01-inv1",
+      "invoice": {
+        "invoice_number": "OOF-22900",
+        "supplier_name": "Oakline Office Furniture Ltd",
+        "po_reference": "PO-25001",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Folding table 1800mm",
+            "quantity": "20",
+            "unit_price": "58.00",
+            "tax": "232.00",
+            "total": "1160.00"
+          }
+        ],
+        "subtotal": "1160.00",
+        "tax_amount": "232.00",
+        "total_amount": "1392.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Notes contradict the recorded quantity; only 16 may have been accepted.",
+      "issue": "conflicting_evidence"
+    }
+  ]
+}

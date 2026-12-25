@@ -1,0 +1,94 @@
+{
+  "id": "rounding-05",
+  "category": "rounding",
+  "description": "Two small lines where line-level and invoice-level VAT agree; prices end in odd pennies.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-21005",
+      "supplier_name": "Vantage Signage Ltd",
+      "supplier_id": "SUP-1025",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Lanyard, printed, 20mm",
+          "quantity": "37",
+          "unit_price": "0.87",
+          "total": "32.19"
+        },
+        {
+          "description": "ID card holder, clear",
+          "quantity": "37",
+          "unit_price": "0.43",
+          "total": "15.91"
+        }
+      ],
+      "total_amount": "48.10",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-21005",
+      "po_number": "PO-21005",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Lanyard, printed, 20mm",
+          "quantity_received": "37"
+        },
+        {
+          "description": "ID card holder, clear",
+          "quantity_received": "37"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "rounding-05-inv1",
+      "invoice": {
+        "invoice_number": "VS-2160",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO-21005",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Lanyard, printed, 20mm",
+            "quantity": "37",
+            "unit_price": "0.87",
+            "tax": "6.44",
+            "total": "32.19"
+          },
+          {
+            "description": "ID card holder, clear",
+            "quantity": "37",
+            "unit_price": "0.43",
+            "tax": "3.18",
+            "total": "15.91"
+          }
+        ],
+        "subtotal": "48.10",
+        "tax_amount": "9.62",
+        "total_amount": "57.72",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "rounding-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "All figures reconcile to the penny; odd unit prices are not a problem.",
+      "issue": "rounding"
+    }
+  ]
+}

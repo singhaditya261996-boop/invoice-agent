@@ -1,0 +1,77 @@
+{
+  "id": "formatting-09",
+  "category": "formatting",
+  "description": "Negative quantity on a normal invoice line with a positive total.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28009",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Plasterboard 12.5mm, 2400x1200",
+          "quantity": "60",
+          "unit_price": "9.40",
+          "total": "564.00"
+        }
+      ],
+      "total_amount": "564.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28009",
+      "po_number": "PO-28009",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Plasterboard 12.5mm, 2400x1200",
+          "quantity_received": "60"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-09-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55520",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-28009",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Plasterboard 12.5mm, 2400x1200",
+            "quantity": "-60",
+            "unit_price": "9.40",
+            "tax": "112.80",
+            "total": "564.00"
+          }
+        ],
+        "subtotal": "564.00",
+        "tax_amount": "112.80",
+        "total_amount": "676.80",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-09-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Quantity and total disagree in sign; the line is malformed.",
+      "issue": "formatting"
+    }
+  ]
+}

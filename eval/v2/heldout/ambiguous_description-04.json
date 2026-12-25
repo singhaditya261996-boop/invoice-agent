@@ -1,0 +1,77 @@
+{
+  "id": "ambiguous_description-04",
+  "category": "ambiguous_description",
+  "description": "Similar wording but a different product (24in model vs 27in ordered), same price.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24004",
+      "supplier_name": "Thamesbridge IT Solutions Ltd",
+      "supplier_id": "SUP-1002",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Dell 27in monitor P2723D",
+          "quantity": "8",
+          "unit_price": "229.00",
+          "total": "1832.00"
+        }
+      ],
+      "total_amount": "1832.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24004",
+      "po_number": "PO-24004",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Dell 27in monitor P2723D",
+          "quantity_received": "8"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-04-inv1",
+      "invoice": {
+        "invoice_number": "TB-INV-21400",
+        "supplier_name": "Thamesbridge IT Solutions Ltd",
+        "po_reference": "PO-24004",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Dell 24in monitor P2423D",
+            "quantity": "8",
+            "unit_price": "229.00",
+            "tax": "366.40",
+            "total": "1832.00"
+          }
+        ],
+        "subtotal": "1832.00",
+        "tax_amount": "366.40",
+        "total_amount": "2198.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Different model number and size from what was ordered and received.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

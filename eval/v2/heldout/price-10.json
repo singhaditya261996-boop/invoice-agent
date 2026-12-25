@@ -1,0 +1,94 @@
+{
+  "id": "price-10",
+  "category": "price",
+  "description": "Two line prices differ from the PO in opposite directions; the total matches the PO exactly.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12010",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Ceiling LED panel 600x600, 40W",
+          "quantity": "50",
+          "unit_price": "40.00",
+          "total": "2000.00"
+        },
+        {
+          "description": "Emergency lighting conversion kit",
+          "quantity": "100",
+          "unit_price": "10.00",
+          "total": "1000.00"
+        }
+      ],
+      "total_amount": "3000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12010",
+      "po_number": "PO-12010",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Ceiling LED panel 600x600, 40W",
+          "quantity_received": "50"
+        },
+        {
+          "description": "Emergency lighting conversion kit",
+          "quantity_received": "100"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-10-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210044",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-12010",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Ceiling LED panel 600x600, 40W",
+            "quantity": "50",
+            "unit_price": "42.00",
+            "tax": "420.00",
+            "total": "2100.00"
+          },
+          {
+            "description": "Emergency lighting conversion kit",
+            "quantity": "100",
+            "unit_price": "9.00",
+            "tax": "180.00",
+            "total": "900.00"
+          }
+        ],
+        "subtotal": "3000.00",
+        "tax_amount": "600.00",
+        "total_amount": "3600.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-10-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Total equals PO, but neither line is at the PO price; the invoice does not clearly match the PO.",
+      "issue": "price"
+    }
+  ]
+}

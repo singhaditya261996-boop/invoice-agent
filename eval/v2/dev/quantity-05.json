@@ -1,0 +1,94 @@
+{
+  "id": "quantity-05",
+  "category": "quantity",
+  "description": "Quantities swapped between two same-priced lines: totals agree but one line is billed above receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-13005",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Grey ceramic floor tile 600x600, m2",
+          "quantity": "10",
+          "unit_price": "24.00",
+          "total": "240.00"
+        },
+        {
+          "description": "White ceramic wall tile 300x600, m2",
+          "quantity": "10",
+          "unit_price": "24.00",
+          "total": "240.00"
+        }
+      ],
+      "total_amount": "480.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-13005",
+      "po_number": "PO-13005",
+      "receipt_date": "2026-10-07",
+      "line_items": [
+        {
+          "description": "Grey ceramic floor tile 600x600, m2",
+          "quantity_received": "10"
+        },
+        {
+          "description": "White ceramic wall tile 300x600, m2",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "quantity-05-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55021",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-13005",
+        "invoice_date": "2026-10-08",
+        "due_date": "2026-11-07",
+        "line_items": [
+          {
+            "description": "Grey ceramic floor tile 600x600, m2",
+            "quantity": "12",
+            "unit_price": "24.00",
+            "tax": "57.60",
+            "total": "288.00"
+          },
+          {
+            "description": "White ceramic wall tile 300x600, m2",
+            "quantity": "8",
+            "unit_price": "24.00",
+            "tax": "38.40",
+            "total": "192.00"
+          }
+        ],
+        "subtotal": "480.00",
+        "tax_amount": "96.00",
+        "total_amount": "576.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "quantity-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Floor tile billed 12 m2 against 10 received; matching totals do not make the lines match.",
+      "issue": "quantity"
+    }
+  ]
+}

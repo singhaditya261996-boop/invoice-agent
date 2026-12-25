@@ -1,0 +1,79 @@
+{
+  "id": "ambiguous_description-02",
+  "category": "ambiguous_description",
+  "description": "Toner described with reordered words and the same part number.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24002",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "HP 26A black toner CF226A",
+          "quantity": "12",
+          "unit_price": "68.00",
+          "total": "816.00"
+        }
+      ],
+      "total_amount": "816.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24002",
+      "po_number": "PO-24002",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "HP 26A black toner CF226A",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-02-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118801",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-24002",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Toner cartridge CF226A (HP 26A) black LaserJet",
+            "quantity": "12",
+            "unit_price": "68.00",
+            "tax": "163.20",
+            "total": "816.00"
+          }
+        ],
+        "subtotal": "816.00",
+        "tax_amount": "163.20",
+        "total_amount": "979.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Part number CF226A is identical; quantity and price match.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

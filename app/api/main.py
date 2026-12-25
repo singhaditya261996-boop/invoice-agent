@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Literal
 
@@ -23,10 +24,12 @@ from app.api.schemas import (
     InvoiceInput,
     PolicyOverrides,
     PolicySimulation,
+    Check,
     ResultDetail,
     ResultRow,
     ReviewCreate,
 )
+from app import reasons
 from app.api.policy import simulate
 from app.shadow import ShadowReport, agrees
 from app.shadow import report as shadow_report
@@ -44,7 +47,9 @@ from app.models import (
     InvoiceResult,
     PurchaseOrder,
     Review,
+    Role,
 )
+from app.config import RunMode
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
@@ -82,7 +87,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         s = settings
         return {
             "default_mode": s.mode.value,
-            "llm_model": s.llm_model,
+            # The model that actually answers: in demo mode, the one whose responses were recorded.
+            "llm_model": s.model_name,
+            "llm_replayed": s.mode == RunMode.DEMO,
+            "live_allowed": s.mode == RunMode.LIVE,
+            "analyst_approval_limit": str(s.analyst_approval_limit),
             "tolerance": {"pct": str(s.default_tolerance.pct), "absolute_gbp": str(s.default_tolerance.absolute),
                           "rule": "whichever is smaller (D-02)"},
             "auto_approve_confidence": s.auto_approve_confidence,
@@ -100,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/batches", status_code=status.HTTP_201_CREATED)
     def create_batch(body: BatchCreate, background: BackgroundTasks) -> BatchSummary:
+        _allowed_mode(body.mode)
         items = _items(body.invoices)
         batch = registry.create(body.name, body.mode, body.purchase_orders, body.goods_receipts, items,
                                 shadow_mode=body.shadow_mode)
@@ -108,9 +118,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/batches/demo", status_code=status.HTTP_201_CREATED)
     def create_demo_batch(body: DemoBatchCreate, background: BackgroundTasks) -> BatchSummary:
-        """Load the synthetic dataset (data/synthetic) as a batch."""
+        """Load a demo dataset as a batch: the 500 synthetic AP invoices, or the property-management set."""
         from data.generator.dataset import Dataset, stratified_sample
         from data.generator.generate import DEFAULT_OUT
+
+        _allowed_mode(body.mode)
+        if body.dataset == "property":
+            return _summary(_property_batch(body, background))
 
         if not (DEFAULT_OUT / "invoices.json").exists():
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no synthetic dataset; run python -m data.generator.generate")
@@ -126,6 +140,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                                 ds.purchase_orders, ds.goods_receipts, items, shadow_mode=body.shadow_mode)
         background.add_task(batch.run)
         return _summary(batch)
+
+    def _allowed_mode(mode: RunMode | None) -> None:
+        """Paid model calls only when the server itself runs live: a request cannot switch them on."""
+        if mode == RunMode.LIVE and settings.mode != RunMode.LIVE:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "live mode is not enabled on this server")
+
+    def _property_batch(body: DemoBatchCreate, background: BackgroundTasks) -> Batch:
+        from data.property import load as load_property
+
+        pos, grs, invoices, name = load_property()
+        items = [(doc_id, Source("invoice", inv)) for doc_id, inv in invoices][: body.limit or None]
+        batch = registry.create(name, body.mode or RunMode.OFFLINE, pos, grs, items,
+                                shadow_mode=body.shadow_mode, domain="property")
+        background.add_task(batch.run)
+        return batch
 
     @app.get("/batches")
     def list_batches() -> list[BatchSummary]:
@@ -160,7 +189,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return batch
 
     def _detail(batch: Batch, doc_id: str, result: InvoiceResult) -> ResultDetail:
-        return ResultDetail(result=result, review=batch.reviews.get(doc_id))
+        history = batch.history.get(doc_id, [])
+        review = history[-1] if history else None
+        reason, difference = reasons.headline(result)
+        return ResultDetail(
+            result=result, review=review, history=history, status=reasons.status(result, review),
+            reason=reason, difference=difference, checks=[Check(**c) for c in reasons.checks(result)],
+            patterns=reasons.patterns(result), needs_approver=reasons.needs_approver(result, batch.agent.settings),
+        )
 
     # ------------------------------------------------------------------ results (US-02)
 
@@ -171,24 +207,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         action: Action | None = None,
         band: ConfidenceBand | None = None,
         reviewed: bool | None = None,
-        sort: Literal["order", "confidence"] = "order",
+        status_: str | None = Query(None, alias="status"),
+        sort: Literal["order", "confidence", "due"] = "order",
         limit: int = Query(100, ge=1, le=1000),
         offset: int = Query(0, ge=0),
     ) -> list[ResultRow]:
         """Review queue. sort=confidence puts the least certain first (trust design §7.1)."""
         batch = get_batch(batch_id)
-        rows = [_row(r, batch.reviews.get(doc_id)) for doc_id, r in list(batch.results.items())]
+        latest = batch.reviews
+        rows = [_row(r, latest.get(doc_id)) for doc_id, r in list(batch.results.items())]
         rows = [r for r in rows
                 if (code is None or r.code == code) and (action is None or r.action == action)
-                and (band is None or r.band == band) and (reviewed is None or (r.review is not None) == reviewed)]
+                and (band is None or r.band == band) and (reviewed is None or (r.review is not None) == reviewed)
+                and (status_ is None or r.status in status_.split(","))]
         if sort == "confidence":
             rows.sort(key=lambda r: r.confidence)
+        elif sort == "due":  # what AP works to: earliest due first, then the most money
+            rows.sort(key=lambda r: (r.due_date or "9999", -(r.total_amount or 0)))
         return rows[offset: offset + limit]
 
     @app.get("/batches/{batch_id}/results/{doc_id}")
     def get_result_detail(batch_id: str, doc_id: str) -> ResultDetail:
         batch = get_batch(batch_id)
-        return ResultDetail(result=get_result(batch, doc_id), review=batch.reviews.get(doc_id))
+        return _detail(batch, doc_id, get_result(batch, doc_id))
 
     @app.get("/batches/{batch_id}/sources/{doc_id}")
     def get_source(batch_id: str, doc_id: str) -> Response:
@@ -221,7 +262,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/batches/{batch_id}/results/{doc_id}/review", status_code=status.HTTP_201_CREATED)
     def review_result(batch_id: str, doc_id: str, body: ReviewCreate) -> Review:
         batch = get_batch(batch_id)
-        c = get_result(batch, doc_id).classification
+        result = get_result(batch, doc_id)
+        c = result.classification
         new_code = body.new_code if body.new_code is not None else c.code
         is_override = (c.code is not None and new_code != c.code) or \
             (c.action == Action.AUTO_APPROVE and body.decision != Decision.APPROVE) or \
@@ -232,11 +274,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if body.reason == OverrideReason.OTHER and not (body.note or "").strip():
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
                                 "a note is required when the reason is 'other' (D-05)")
+        if body.decision in NEEDS_NOTE and len((body.note or "").strip()) < 3:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                                f"say why: a note is required to {body.decision.value.replace('_', ' ')}")
+        history = batch.history.get(doc_id, [])
+        if body.decision == Decision.APPROVE:
+            why = reasons.needs_approver(result, batch.agent.settings)
+            if why and body.role != Role.APPROVER:
+                raise HTTPException(status.HTTP_403_FORBIDDEN,
+                                    f"an approver must approve this, because {why}; send it to an approver (D-21)")
+            sent = next((r for r in reversed(history) if r.decision == Decision.SEND_TO_APPROVER), None)
+            if why and sent and sent.analyst.strip().lower() == body.analyst.strip().lower():
+                raise HTTPException(status.HTTP_403_FORBIDDEN,
+                                    "the person who sent this for approval cannot also approve it (D-21)")
+        last = history[-1] if history else None
+        if last and (last.decision, last.analyst, last.note, last.new_code) == (
+                body.decision, body.analyst, body.note, new_code) and \
+                (datetime.now(timezone.utc) - last.created_at).total_seconds() < 10:
+            return last  # a double-click or a retried request: record it once
         review = Review(
             doc_id=doc_id, invoice_number=batch.results[doc_id].invoice_number, original_code=c.code,
             original_action=c.action, new_code=new_code, decision=body.decision, is_override=is_override,
-            reason=body.reason, note=body.note, analyst=body.analyst, created_at=datetime.now(timezone.utc),
-            proposed_action=c.proposed_action,
+            reason=body.reason, note=body.note, analyst=body.analyst, role=body.role,
+            created_at=datetime.now(timezone.utc), proposed_action=c.proposed_action,
         )
         if c.proposed_action is not None:  # D-17: disagreeing with a proposal is not an override
             review.agrees_with_proposal = agrees(c.proposed_action, c.code, review)
@@ -287,14 +347,38 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=list(AuditRecord.model_fields))
         writer.writeheader()
-        writer.writerows(r.model_dump(mode="json") for r in records)
+        writer.writerows({k: _cell(v) for k, v in r.model_dump(mode="json").items()} for r in records)
         return Response(buf.getvalue(), media_type="text/csv",
                         headers={"Content-Disposition": f'attachment; filename="audit-{batch.id}.csv"'})
+
+    @app.get("/batches/{batch_id}/decisions", response_model=None)
+    def decisions(batch_id: str, format: Literal["json", "csv"] = "json") -> list[Review] | Response:
+        """Every decision ever recorded on this batch, oldest first: the full audit history."""
+        batch = get_batch(batch_id)
+        events = sorted((r for rs in batch.history.values() for r in rs), key=lambda r: r.created_at)
+        if format == "json":
+            return events
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=list(Review.model_fields))
+        writer.writeheader()
+        writer.writerows({k: _cell(v) for k, v in e.model_dump(mode="json").items()} for e in events)
+        return Response(buf.getvalue(), media_type="text/csv",
+                        headers={"Content-Disposition": f'attachment; filename="decisions-{batch.id}.csv"'})
 
     return app
 
 
 # ---------------------------------------------------------------------- helpers
+
+
+NEEDS_NOTE = {Decision.REJECT, Decision.HOLD, Decision.REQUEST_CREDIT_NOTE}
+
+
+def _cell(value):
+    """Stop a spreadsheet treating supplier-supplied text as a formula when the export is opened."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + value
+    return value
 
 
 def _next_doc_id(n: int, taken) -> str:
@@ -318,11 +402,13 @@ def _items(inputs: list[InvoiceInput], start: int = 1, taken=()) -> list[tuple[s
 def _summary(batch: Batch) -> BatchSummary:
     results = list(batch.results.values())
     escalated = [r for r in results if r.classification.action == Action.ESCALATE]
+    latest = batch.reviews
+    counts = Counter(reasons.status(r, latest.get(r.doc_id)) for r in results)
     return BatchSummary(
-        id=batch.id, name=batch.name, mode=batch.mode, shadow_mode=batch.shadow_mode, status=batch.status.value,
-        created_at=batch.created_at,
+        id=batch.id, name=batch.name, mode=batch.mode, shadow_mode=batch.shadow_mode, domain=batch.domain,
+        status=batch.status.value, created_at=batch.created_at,
         total=batch.total, processed=len(results), failed=len(batch.errors), escalated=len(escalated),
-        pending_review=sum(r.doc_id not in batch.reviews for r in escalated),
+        pending_review=counts["to_decide"], counts=dict(counts),
     )
 
 
@@ -330,6 +416,7 @@ def _row(r: InvoiceResult, review: Review | None) -> ResultRow:
     inv = r.extraction.invoice
     po = r.match.matched_po if r.match else None
     c = r.classification
+    reason, difference = reasons.headline(r)
     return ResultRow(
         doc_id=r.doc_id, invoice_number=r.invoice_number,
         supplier_name=inv.supplier_name if inv else None, total_amount=inv.total_amount if inv else None,
@@ -337,6 +424,8 @@ def _row(r: InvoiceResult, review: Review | None) -> ResultRow:
         code=c.code, action=c.action, proposed_action=c.proposed_action, confidence=c.confidence, band=c.band,
         summary=r.brief.summary if r.brief else c.rationale,
         review=review.decision if review else None, is_override=bool(review and review.is_override),
+        status=reasons.status(r, review), reason=reason, difference=difference,
+        due_date=inv.due_date.isoformat() if inv else None, currency=inv.currency if inv else "GBP",
     )
 
 

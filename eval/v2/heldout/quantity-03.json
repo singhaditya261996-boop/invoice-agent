@@ -1,0 +1,77 @@
+{
+  "id": "quantity-03",
+  "category": "quantity",
+  "description": "Over-delivery accepted at goods-in (55 received vs 50 ordered) and billed at 55.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-13003",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Paper hand towels, C-fold, case",
+          "quantity": "50",
+          "unit_price": "18.00",
+          "total": "900.00"
+        }
+      ],
+      "total_amount": "900.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-13003",
+      "po_number": "PO-13003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Paper hand towels, C-fold, case",
+          "quantity_received": "55"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "5 extra cases delivered and kept."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "quantity-03-inv1",
+      "invoice": {
+        "invoice_number": "HHS-08901",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-13003",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Paper hand towels, C-fold, case",
+            "quantity": "55",
+            "unit_price": "18.00",
+            "tax": "198.00",
+            "total": "990.00"
+          }
+        ],
+        "subtotal": "990.00",
+        "tax_amount": "198.00",
+        "total_amount": "1188.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "quantity-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Billed above the PO quantity and \u00a390 over the PO total; extra goods need a buyer's approval.",
+      "issue": "quantity"
+    }
+  ]
+}

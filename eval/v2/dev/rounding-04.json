@@ -1,0 +1,79 @@
+{
+  "id": "rounding-04",
+  "category": "rounding",
+  "description": "Header total is 1p more than subtotal + VAT.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-21004",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Plant hire, mini digger, per day",
+          "quantity": "4",
+          "unit_price": "145.00",
+          "total": "580.00"
+        }
+      ],
+      "total_amount": "580.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-21004",
+      "po_number": "PO-21004",
+      "receipt_date": "2026-10-11",
+      "line_items": [
+        {
+          "description": "Plant hire, mini digger, per day",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "rounding-04-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55300",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-21004",
+        "invoice_date": "2026-10-12",
+        "due_date": "2026-11-11",
+        "line_items": [
+          {
+            "description": "Plant hire, mini digger, per day",
+            "quantity": "4",
+            "unit_price": "145.00",
+            "tax": "116.00",
+            "total": "580.00"
+          }
+        ],
+        "subtotal": "580.00",
+        "tax_amount": "116.00",
+        "total_amount": "696.01",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "rounding-04-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Total does not equal subtotal plus VAT (1p out); trivial, but the document does not add up. Approving is defensible.",
+      "issue": "rounding"
+    }
+  ]
+}

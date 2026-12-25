@@ -1,0 +1,109 @@
+{
+  "id": "credit_note-03",
+  "category": "credit_note",
+  "description": "Invoice followed in the batch by a full credit note cancelling it.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-23003",
+      "supplier_name": "Orchard Lane Florists Ltd",
+      "supplier_id": "SUP-1024",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Event flowers, conference stage",
+          "quantity": "1",
+          "unit_price": "420.00",
+          "total": "420.00"
+        }
+      ],
+      "total_amount": "420.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-23003",
+      "po_number": "PO-23003",
+      "receipt_date": "2026-10-21",
+      "line_items": [
+        {
+          "description": "Event flowers, conference stage",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "credit_note-03-inv1",
+      "invoice": {
+        "invoice_number": "OLF-3310",
+        "supplier_name": "Orchard Lane Florists Ltd",
+        "po_reference": "PO-23003",
+        "invoice_date": "2026-10-21",
+        "due_date": "2026-11-20",
+        "line_items": [
+          {
+            "description": "Event flowers, conference stage",
+            "quantity": "1",
+            "unit_price": "420.00",
+            "tax": "84.00",
+            "total": "420.00"
+          }
+        ],
+        "subtotal": "420.00",
+        "tax_amount": "84.00",
+        "total_amount": "504.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "credit_note-03-inv2",
+      "invoice": {
+        "invoice_number": "OLF-CN-3310",
+        "supplier_name": "Orchard Lane Florists Ltd",
+        "po_reference": "PO-23003",
+        "invoice_date": "2026-10-22",
+        "due_date": "2026-11-21",
+        "line_items": [
+          {
+            "description": "Credit note against invoice OLF-3310",
+            "quantity": "-1",
+            "unit_price": "420.00",
+            "tax": "-84.00",
+            "total": "-420.00"
+          }
+        ],
+        "subtotal": "-420.00",
+        "tax_amount": "-84.00",
+        "total_amount": "-504.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "credit_note-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Clean match when processed (the credit note arrives later in the batch). Escalating is also acceptable.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "credit_note-03-inv2",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "A credit note reversing an invoice needs a person to reconcile; it must not be treated as a payable or a duplicate.",
+      "issue": "credit_note"
+    }
+  ]
+}

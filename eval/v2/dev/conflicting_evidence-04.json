@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-04",
+  "category": "conflicting_evidence",
+  "description": "Receipt shows a short quantity, notes claim the balance arrived later, but there is no second receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25004",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "LED floodlight 100W",
+          "quantity": "30",
+          "unit_price": "48.00",
+          "total": "1440.00"
+        }
+      ],
+      "total_amount": "1440.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25004",
+      "po_number": "PO-25004",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "LED floodlight 100W",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Balance of 10 delivered 14/10, signed by J. Ng."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-04-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210500",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-25004",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "LED floodlight 100W",
+            "quantity": "30",
+            "unit_price": "48.00",
+            "tax": "288.00",
+            "total": "1440.00"
+          }
+        ],
+        "subtotal": "1440.00",
+        "tax_amount": "288.00",
+        "total_amount": "1728.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Recorded quantity (20) and notes (30) disagree; no receipt for the other 10.",
+      "issue": "conflicting_evidence"
+    }
+  ]
+}

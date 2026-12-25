@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-03",
+  "category": "supplier_mismatch",
+  "description": "'PLC' vs 'plc'.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27003",
+      "supplier_name": "Copperleaf Engineering plc",
+      "supplier_id": "SUP-1030",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Laser cutting, stainless 3mm, per sheet",
+          "quantity": "18",
+          "unit_price": "86.00",
+          "total": "1548.00"
+        }
+      ],
+      "total_amount": "1548.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27003",
+      "po_number": "PO-27003",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Laser cutting, stainless 3mm, per sheet",
+          "quantity_received": "18"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-03-inv1",
+      "invoice": {
+        "invoice_number": "CEP-90400",
+        "supplier_name": "Copperleaf Engineering PLC",
+        "po_reference": "PO-27003",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Laser cutting, stainless 3mm, per sheet",
+            "quantity": "18",
+            "unit_price": "86.00",
+            "tax": "309.60",
+            "total": "1548.00"
+          }
+        ],
+        "subtotal": "1548.00",
+        "tax_amount": "309.60",
+        "total_amount": "1857.60",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Case only.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

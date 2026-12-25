@@ -1,0 +1,109 @@
+{
+  "id": "duplicate-09",
+  "category": "duplicate",
+  "description": "Same invoice number and PO re-sent with a different amount (possibly a corrected invoice).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14011",
+      "supplier_name": "Vantage Signage Ltd",
+      "supplier_id": "SUP-1025",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Vinyl window graphics, supply and fit",
+          "quantity": "1",
+          "unit_price": "880.00",
+          "total": "880.00"
+        }
+      ],
+      "total_amount": "880.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14011",
+      "po_number": "PO-14011",
+      "receipt_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Vinyl window graphics, supply and fit",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-09-inv1",
+      "invoice": {
+        "invoice_number": "VS-2088",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO-14011",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Vinyl window graphics, supply and fit",
+            "quantity": "1",
+            "unit_price": "880.00",
+            "tax": "176.00",
+            "total": "880.00"
+          }
+        ],
+        "subtotal": "880.00",
+        "tax_amount": "176.00",
+        "total_amount": "1056.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-09-inv2",
+      "invoice": {
+        "invoice_number": "VS-2088",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO-14011",
+        "invoice_date": "2026-10-20",
+        "due_date": "2026-11-19",
+        "line_items": [
+          {
+            "description": "Vinyl window graphics, supply and fit",
+            "quantity": "1",
+            "unit_price": "920.00",
+            "tax": "184.00",
+            "total": "920.00"
+          }
+        ],
+        "subtotal": "920.00",
+        "tax_amount": "184.00",
+        "total_amount": "1104.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-09-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-09-inv2",
+      "action": "escalate",
+      "acceptable": [
+        "auto_reject"
+      ],
+      "reason": "Same number and PO as a processed invoice but a different amount: could be a duplicate or a revised invoice; a person should check. The policy's literal duplicate definition would also allow rejection.",
+      "issue": "duplicate"
+    }
+  ]
+}

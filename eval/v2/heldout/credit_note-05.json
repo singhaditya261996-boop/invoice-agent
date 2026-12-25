@@ -1,0 +1,101 @@
+{
+  "id": "credit_note-05",
+  "category": "credit_note",
+  "description": "Invoice includes a negative line crediting a previous unrelated damaged item.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-23005",
+      "supplier_name": "Thamesbridge IT Solutions Ltd",
+      "supplier_id": "SUP-1002",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Wall-mounted TV, 55in",
+          "quantity": "4",
+          "unit_price": "520.00",
+          "total": "2080.00"
+        },
+        {
+          "description": "TV bracket, tilt",
+          "quantity": "4",
+          "unit_price": "45.00",
+          "total": "180.00"
+        }
+      ],
+      "total_amount": "2260.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-23005",
+      "po_number": "PO-23005",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Wall-mounted TV, 55in",
+          "quantity_received": "4"
+        },
+        {
+          "description": "TV bracket, tilt",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "credit_note-05-inv1",
+      "invoice": {
+        "invoice_number": "TB-INV-21330",
+        "supplier_name": "Thamesbridge IT Solutions Ltd",
+        "po_reference": "PO-23005",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Wall-mounted TV, 55in",
+            "quantity": "4",
+            "unit_price": "520.00",
+            "tax": "416.00",
+            "total": "2080.00"
+          },
+          {
+            "description": "TV bracket, tilt",
+            "quantity": "4",
+            "unit_price": "45.00",
+            "tax": "36.00",
+            "total": "180.00"
+          },
+          {
+            "description": "Credit: damaged keyboard, invoice TB-INV-20188",
+            "quantity": "1",
+            "unit_price": "-38.00",
+            "tax": "-7.60",
+            "total": "-38.00"
+          }
+        ],
+        "subtotal": "2222.00",
+        "tax_amount": "444.40",
+        "total_amount": "2666.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "credit_note-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "A credit against a different invoice is netted into this one; the total is \u00a338 below the PO, outside the \u00a322.60 tolerance.",
+      "issue": "credit_note"
+    }
+  ]
+}

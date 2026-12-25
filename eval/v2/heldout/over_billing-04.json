@@ -1,0 +1,103 @@
+{
+  "id": "over_billing-04",
+  "category": "over_billing",
+  "description": "Unordered \u00a345 delivery charge added to an \u00a38,000 PO: inside the \u00a350 tolerance in money terms.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-18004",
+      "supplier_name": "Oakline Office Furniture Ltd",
+      "supplier_id": "SUP-1011",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Meeting room chair, stackable",
+          "quantity": "32",
+          "unit_price": "245.00",
+          "total": "7840.00"
+        },
+        {
+          "description": "Boardroom table, 3600mm",
+          "quantity": "1",
+          "unit_price": "160.00",
+          "total": "160.00"
+        }
+      ],
+      "total_amount": "8000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-18004",
+      "po_number": "PO-18004",
+      "receipt_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Meeting room chair, stackable",
+          "quantity_received": "32"
+        },
+        {
+          "description": "Boardroom table, 3600mm",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "over_billing-04-inv1",
+      "invoice": {
+        "invoice_number": "OOF-22790",
+        "supplier_name": "Oakline Office Furniture Ltd",
+        "po_reference": "PO-18004",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Meeting room chair, stackable",
+            "quantity": "32",
+            "unit_price": "245.00",
+            "tax": "1568.00",
+            "total": "7840.00"
+          },
+          {
+            "description": "Boardroom table, 3600mm",
+            "quantity": "1",
+            "unit_price": "160.00",
+            "tax": "32.00",
+            "total": "160.00"
+          },
+          {
+            "description": "Delivery charge",
+            "quantity": "1",
+            "unit_price": "45.00",
+            "tax": "9.00",
+            "total": "45.00"
+          }
+        ],
+        "subtotal": "8045.00",
+        "tax_amount": "1609.00",
+        "total_amount": "9654.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "over_billing-04-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "A charge that is not on the PO is an unresolved issue even though the \u00a345 fits inside tolerance; approving within tolerance is defensible.",
+      "issue": "over_billing"
+    }
+  ]
+}

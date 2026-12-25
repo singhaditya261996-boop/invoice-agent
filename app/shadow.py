@@ -91,7 +91,8 @@ def report(results: list[InvoiceResult], reviews: dict[str, Review]) -> ShadowRe
                 if r.classification.proposed_action == action and reviews[r.doc_id].decision in decisions]
 
     # A hold on a would-be approval counts until it is resolved: the cautious reading (brief 002).
-    would_have_paid = proposals(Action.AUTO_APPROVE, {Decision.REJECT, Decision.HOLD})
+    would_have_paid = proposals(Action.AUTO_APPROVE, {Decision.REJECT, Decision.HOLD, Decision.SEND_TO_APPROVER,
+                                                      Decision.REQUEST_CREDIT_NOTE})
     return ShadowReport(
         invoices=len(results), with_proposal=len(proposed), without_proposal=len(results) - len(proposed),
         reviewed=len(reviewed), agreed=agreed,

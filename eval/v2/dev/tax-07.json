@@ -1,0 +1,94 @@
+{
+  "id": "tax-07",
+  "category": "tax",
+  "description": "Header VAT total does not equal the sum of line VAT (\u00a3300 vs \u00a3292).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20007",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Hand dryer, high speed",
+          "quantity": "4",
+          "unit_price": "320.00",
+          "total": "1280.00"
+        },
+        {
+          "description": "Wall-mounted soap dispenser",
+          "quantity": "10",
+          "unit_price": "18.00",
+          "total": "180.00"
+        }
+      ],
+      "total_amount": "1460.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20007",
+      "po_number": "PO-20007",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Hand dryer, high speed",
+          "quantity_received": "4"
+        },
+        {
+          "description": "Wall-mounted soap dispenser",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-07-inv1",
+      "invoice": {
+        "invoice_number": "HHS-09100",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-20007",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Hand dryer, high speed",
+            "quantity": "4",
+            "unit_price": "320.00",
+            "tax": "256.00",
+            "total": "1280.00"
+          },
+          {
+            "description": "Wall-mounted soap dispenser",
+            "quantity": "10",
+            "unit_price": "18.00",
+            "tax": "36.00",
+            "total": "180.00"
+          }
+        ],
+        "subtotal": "1460.00",
+        "tax_amount": "300.00",
+        "total_amount": "1760.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-07-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Header VAT overstated by \u00a38 against the line VAT and 20% of the net.",
+      "issue": "tax"
+    }
+  ]
+}

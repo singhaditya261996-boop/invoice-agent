@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 
 from app.agent.classifier import TAXONOMY
 from app.agent.llm import LLM
@@ -62,6 +63,8 @@ E02_ADVICE = {
                  "Confirm the agreed currency with {approver} (PO approver), and request a corrected invoice if it is wrong."),
     "po_value": ("The purchase order has no value, so there is nothing to check the amount against.",
                  "Ask {approver} (PO approver) to confirm the agreed amount and update the PO."),
+    "invoice_details": ("The invoice is missing details it needs to be valid and checked for duplicates.",
+                        "Ask the supplier to reissue it with a unique invoice number and correct dates."),
     "line_arithmetic": ("The invoice's own lines and totals disagree, so I cannot tell which amount is right.",
                         "Return it to the supplier for an invoice whose lines add up."),
     "billed_to_date": ("This purchase order would be billed for more than its total.",
@@ -206,7 +209,11 @@ def _recommendation(classification: Classification, invoice: Invoice, match: Mat
     if code == EC.E06:
         return f"Check whether {po.po_number} was already fully invoiced; if so, reject this invoice or request a credit."
     if code == EC.E07:
-        return "Request a corrected invoice with VAT at the standard rate before approving."
+        rates = {round(l.tax / l.total, 3) for l in invoice.line_items if l.total}
+        if rates & {Decimal("0"), Decimal("0.05")}:
+            return ("Check whether the 0% or 5% lines are right for these goods (many foods and books are "
+                    "zero-rated). If they are, approve; if not, request a corrected invoice.")
+        return "Request a corrected invoice with the right VAT before approving."
     if code == EC.E08:
         return ("Confirm the supplier's legal entity and bank details before paying; the invoicing company "
                 "may be a different entity from the one on the PO.")

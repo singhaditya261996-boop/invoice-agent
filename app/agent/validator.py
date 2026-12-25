@@ -51,7 +51,9 @@ GR_NOTES_SCHEMA = {
 }
 
 _SHORTFALL_WORDS = re.compile(
-    r"\b(returned|return|rejected|damaged|missing|short|backorder|back-order|partial|faulty|sent back)\b", re.I)
+    r"\b(returned|return|rejected|refused|damaged|broken|crushed|leaking|missing|short|shortfall|backorder|"
+    r"back-order|back order|partial|faulty|defective|sent back|wrong|incorrect|replace|replaced|replacement|"
+    r"not as ordered|to follow|outstanding)\b|\bonly (got|received|delivered)\b|\b\d+ of \d+\b", re.I)
 _UNITS = re.compile(r"(\d+)\s*(?:units?\b|x\b|missing\b)", re.I)
 
 
@@ -137,6 +139,9 @@ def validate(
     # Tax (E07): independent of the PO
     found += _check_tax(invoice, settings, checked)
 
+    # Invoice details (E02): without these it is not a valid VAT invoice, or cannot be duplicate-checked
+    found += _check_invoice_details(invoice)
+
     # Duplicates (E04)
     duplicates = _check_duplicate(invoice, po, store, settings, checked)
     found += duplicates
@@ -160,6 +165,21 @@ def _check_supplier(invoice: Invoice, po_name: str, checked: list[str]) -> list[
         check="supplier_name", field="supplier_name", invoice_value=invoice.supplier_name, reference_value=po_name,
         detail=f"Invoice supplier {invoice.supplier_name!r} vs PO supplier {po_name!r} (similarity {similarity:.2f})",
         suggested_code=EC.E08, confidence=0.85 if similarity >= 0.85 else 0.95,
+    )]
+
+
+def _check_invoice_details(invoice: Invoice) -> list[Discrepancy]:
+    problems = []
+    if not invoice.invoice_number.strip():
+        problems.append("no invoice number")
+    if invoice.due_date < invoice.invoice_date:
+        problems.append(f"due date {invoice.due_date} is before the invoice date {invoice.invoice_date}")
+    if not problems:
+        return []
+    return [Discrepancy(
+        check="invoice_details", field="invoice", invoice_value=invoice.invoice_number,
+        detail="The invoice is incomplete: " + "; ".join(problems),
+        suggested_code=EC.E02, confidence=0.97,
     )]
 
 

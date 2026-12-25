@@ -29,7 +29,7 @@ const NOTE_HINT: Record<Decision, string> = {
 /** Same engine, different words: a property manager has rate cards and task logs, not POs and goods receipts. */
 export function localise(text: string, domain?: string): string {
   if (domain !== "property") return text;
-  return text.replace(/purchase orders/g, "rate cards").replace(/purchase order/g, "rate card")
+  return text.replace(/^PO\b/, "Rate card").replace(/purchase orders/g, "rate cards").replace(/purchase order/g, "rate card")
     .replace(/\bthe PO\b/g, "the rate card").replace(/\bPO\b/g, "rate card")
     .replace(/goods receipt/gi, "task log").replace(/billed but not received/g, "billed but not completed");
 }
@@ -643,7 +643,9 @@ function DecisionBar({ d, batchId, domain, onDecided }: {
 
   const submitRef = useRef(submit);
   submitRef.current = submit;
-  const decided = !!last && (last.decision === "approve" || last.decision === "reject") && !reopen;
+  const auto = c.action === "auto_approve" || c.action === "auto_reject";
+  // Closed by a person, or settled by the agent and not yet touched: no live buttons until asked for.
+  const decided = !reopen && (last ? last.decision === "approve" || last.decision === "reject" : auto);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -663,13 +665,20 @@ function DecisionBar({ d, batchId, domain, onDecided }: {
   const msg = staged === "request_credit_note" ? supplierMessage(d, domain) : null;
   const shell = "fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-page/95 backdrop-blur lg:sticky lg:bottom-0";
 
-  if (decided && last) {
+  if (decided) {
     return (
       <div className={shell}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-7">
-          <p className="flex-1"><span className="font-semibold">{DECISION_DONE[last.decision]}</span> by {last.analyst}
-            {last.role === "approver" ? " (approver)" : ""} · {new Date(last.created_at).toLocaleString("en-GB")}</p>
-          <Button variant="secondary" onClick={() => setReopen(true)}>Change decision</Button>
+          {last ? (
+            <p className="flex-1"><span className="font-semibold">{DECISION_DONE[last.decision]}</span> by {last.analyst}
+              {last.role === "approver" ? " (approver)" : ""} · {new Date(last.created_at).toLocaleString("en-GB")}</p>
+          ) : (
+            <p className="flex-1"><span className="font-semibold">
+              {c.action === "auto_approve" ? "Approved automatically" : "Rejected automatically"}</span>
+              <span className="text-ink-2"> by the agent, within the rules it is allowed to act on. Nothing to do unless
+                the evidence looks wrong.</span></p>
+          )}
+          <Button variant="secondary" onClick={() => setReopen(true)}>{last ? "Change decision" : "Reverse or change"}</Button>
         </div>
       </div>
     );

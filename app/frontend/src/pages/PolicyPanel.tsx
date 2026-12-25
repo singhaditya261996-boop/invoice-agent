@@ -30,7 +30,7 @@ export function PolicyPanel({ batchId }: { batchId: string }) {
             <Segmented label="Amount tolerance" value={String(indices.tolerance)} onChange={set("tolerance")}
               options={TOLERANCES.map((t, i) => ({ value: String(i), label: t.label }))} />
           </Field>
-          <Field label="Approve only above" hint="How sure the agent must be to pay without a human">
+          <Field label="Approve only above" hint="Minimum rule score to pay without a human. A threshold, not a probability">
             <Segmented label="Approve only above" value={String(indices.confidence)} onChange={set("confidence")}
               options={APPROVAL_CONFIDENCES.map((c, i) => ({ value: String(i), label: c.label }))} />
           </Field>

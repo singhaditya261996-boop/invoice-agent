@@ -11,15 +11,15 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 | # | Phase | Status | Output |
 |---|---|---|---|
 | 1 | Understand existing product | done | `baseline/` screenshots (17), notes below |
-| 2 | Independent audit (6 perspectives) | in progress | `audit/` |
-| 3 | Customer and competitor research | in progress | `research/` |
-| 4 | Redefine product experience | todo | |
-| 5 | UI/UX redesign (3 directions) | todo | `design/` |
-| 6 | AI reliability and explainability | todo | |
-| 7 | Exception investigation experience | todo | |
-| 8 | Evaluation v2 (dev + held-out) | todo | `eval/v2/` |
-| 9 | Property-management scenario | todo | |
-| 10 | Engineering quality | todo | |
+| 2 | Independent audit (6 perspectives) | done | `audit/` (3 reviewer files covering 6 perspectives, `synthesis.md` top-20) |
+| 3 | Customer and competitor research | done | `research/` |
+| 4 | Redefine product experience | done | `design/decision.md`, workflow in this log |
+| 5 | UI/UX redesign (3 directions) | done (refinement continues) | `design/prototypes/`, `design/screens/`, reviews, `decision.md`; implemented in `app/frontend` |
+| 6 | AI reliability and explainability | mostly done | provenance labels, no percentages, rule-suggested next step |
+| 7 | Exception investigation experience | done | workbench + investigation + decision bar |
+| 8 | Evaluation v2 (dev + held-out) | dev scored; held-out pending final run | `eval/v2/` |
+| 9 | Property-management scenario | done | `data/property/` |
+| 10 | Engineering quality | in progress | persistence, tests, e2e journeys |
 | 11 | Portfolio materials | todo | |
 | 12 | Independent final review | todo | |
 
@@ -35,3 +35,40 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
   - The decision panel offers Approve / Reject / Hold, needs a typed name, and keeps only the latest review: no history.
   - Batches live in memory, so decisions on a batch are lost on restart.
 - Known from the December audit: the benchmark is circular (generator shares the agent's assumptions); PRs #4 and #5 fixed eight wrong-approval or data-loss defects.
+
+### 25 Dec — Phases 2–5
+
+- Audit by three subagents (product/hiring, AP/finance ops, engineering/design); synthesis in `audit/synthesis.md`.
+- Research by two subagents: AP competitors and customer problems; property-management scenario (verdict: realistic as a hypothesis only; sources mostly US).
+- Three prototypes (`design/prototypes/a-ledger.html`, `b-workbench.html`, `c-evidence-desk.html`), screenshotted, reviewed by three simulated reviewers (AP analyst picked B, designer A, hiring manager C). Chosen: a hybrid, A's visual system + B's workflow + C's evidence pane. Reasons in `design/decision.md`. Alternatives kept.
+
+### 25 Dec — Backend workflow (commit `54bd056`)
+
+- Five decisions: approve, reject, hold, send to approver, request credit note. A note is required for reject, hold and credit note.
+- **D-21 (to write up):** approving needs the approver role when the invoice is above the PO, or over the analyst limit (£10,000). Whoever sent it to the approver cannot approve it. Repeat submissions within 10 s are recorded once.
+- Full decision history per invoice, plus an export of every decision. CSV cells are escaped against formula injection.
+- Batches persist to `var/batches/` (gitignored) and are restored on start, including duplicate history. This supersedes D-14 (in-memory only).
+- `app/reasons.py` adds the plain-language reason, the money at stake, checks with real outcomes (a missing goods receipt is "not checked", not a green tick), price patterns, and a status per invoice.
+- Engine fixes from v2 dev misses: wider delivery-note warning words; incomplete invoice details escalate; corrected VAT advice. tax-03 (zero-rated books) still escalates on purpose: approving it would widen autonomy (**D-22, to write up**).
+- Live mode can no longer be requested by a client unless the server itself runs live.
+- v2 dev split after these fixes: strict 0.913, acceptable 0.9855, false approvals 0, recall 1.0; the only miss is tax-03. Held-out not looked at yet.
+
+### 25 Dec — Frontend redesign (commit `e77b1e5`)
+
+- Implemented the hybrid in `app/frontend`. Visual passes 1–2 done from screenshots (scratchpad `pass1/`, `pass2/`). Fixed:
+  - noise from relative due dates on old synthetic data;
+  - property wording;
+  - action-bar overflow on phone and at 1280 px;
+  - "Confidence 96%" in brief text;
+  - reduced-rate VAT recommended for rejection.
+- Rule-suggested next step (`reasons.recommended`), shown as the primary button and never applied automatically.
+- E2E journey script `app/frontend/e2e/journeys.mjs`: 15 checks, all pass. Playwright is **not** added as a dependency (that needs agreement); the script takes the module path.
+- **Decision for the owner:** 5 recorded VAT briefs in the hosted demo no longer replay, because the advice they paraphrased was wrong and has been corrected. They fall back to template text, recorded in the audit trail. Re-recording needs a live API run of a few pence, which needs approval.
+
+### Next
+
+1. Visual pass 3: analytics, policy and home screens; drawers; contrast check.
+2. Regenerate the screenshots and ask a fresh designer subagent to review.
+3. v2 final run, dev and held-out, for baseline, PR5 and improved, then `eval/v2/REPORT.md`.
+4. Decision log D-21, D-22, D-23 (persistence); brief and acceptance scenarios; README and portfolio docs.
+5. Final six-perspective review, then corrections.

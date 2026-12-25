@@ -308,7 +308,7 @@ function DashboardView({ batchId, refreshKey, shadow }: { batchId: string; refre
               key: a, label: ACTION_LABELS[a], value: d.by_action[a] ?? 0, color: ACTION_COLORS[a],
             }))} />
           </Card>
-          <Card title="How confident it was">
+          <Card title="Certainty bands (rule score, not a probability)">
             <StackedBar label="Confidence bands" segments={(["green", "amber", "red"] as Band[]).map((b) => ({
               key: b, label: BAND_LABELS[b], value: d.by_band[b] ?? 0, color: BAND_COLORS[b].color,
               icon: BAND_COLORS[b].icon,
@@ -360,7 +360,7 @@ function DashboardView({ batchId, refreshKey, shadow }: { batchId: string; refre
             </ul>
           )}
           <div className="mt-5 border-t border-line pt-4 text-sm">
-            <div className="mb-2 font-medium">Audit trail (US-05)</div>
+            <div className="mb-2 font-medium">Audit trail</div>
             <div className="flex flex-wrap gap-2">
               <a className="text-accent hover:underline" href={api.auditUrl(batchId)} download>All decisions (CSV)</a>
               <span className="text-muted">·</span>

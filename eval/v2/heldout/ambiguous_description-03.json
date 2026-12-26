@@ -1,0 +1,113 @@
+{
+  "id": "ambiguous_description-03",
+  "category": "ambiguous_description",
+  "description": "Lines in a different order and reworded; same goods, quantities and prices.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24003",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Hand sanitiser gel 500ml pump",
+          "quantity": "48",
+          "unit_price": "3.40",
+          "total": "163.20"
+        },
+        {
+          "description": "Disinfectant wipes, tub of 200",
+          "quantity": "36",
+          "unit_price": "5.90",
+          "total": "212.40"
+        },
+        {
+          "description": "Bin liners, black, heavy duty, roll of 50",
+          "quantity": "20",
+          "unit_price": "4.75",
+          "total": "95.00"
+        }
+      ],
+      "total_amount": "470.60",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24003",
+      "po_number": "PO-24003",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Hand sanitiser gel 500ml pump",
+          "quantity_received": "48"
+        },
+        {
+          "description": "Disinfectant wipes, tub of 200",
+          "quantity_received": "36"
+        },
+        {
+          "description": "Bin liners, black, heavy duty, roll of 50",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-03-inv1",
+      "invoice": {
+        "invoice_number": "HHS-09250",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-24003",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Refuse sacks heavy duty black x50",
+            "quantity": "20",
+            "unit_price": "4.75",
+            "tax": "19.00",
+            "total": "95.00"
+          },
+          {
+            "description": "Sanitiser hand gel pump bottle 500ml",
+            "quantity": "48",
+            "unit_price": "3.40",
+            "tax": "32.64",
+            "total": "163.20"
+          },
+          {
+            "description": "Surface wipes disinfectant 200 tub",
+            "quantity": "36",
+            "unit_price": "5.90",
+            "tax": "42.48",
+            "total": "212.40"
+          }
+        ],
+        "subtotal": "470.60",
+        "tax_amount": "94.12",
+        "total_amount": "564.72",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Each invoice line corresponds to one PO line; all quantities and prices match.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "currency-04",
+  "category": "currency",
+  "description": "PO raised in EUR; invoice in GBP.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-19004",
+      "supplier_name": "Thamesbridge IT Solutions Ltd",
+      "supplier_id": "SUP-1002",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Conference room AV installation",
+          "quantity": "1",
+          "unit_price": "6400.00",
+          "total": "6400.00"
+        }
+      ],
+      "total_amount": "6400.00",
+      "currency": "EUR",
+      "cost_centre": "CC-IT-300",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-19004",
+      "po_number": "PO-19004",
+      "receipt_date": "2026-10-18",
+      "line_items": [
+        {
+          "description": "Conference room AV installation",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "currency-04-inv1",
+      "invoice": {
+        "invoice_number": "TB-INV-21250",
+        "supplier_name": "Thamesbridge IT Solutions Ltd",
+        "po_reference": "PO-19004",
+        "invoice_date": "2026-10-19",
+        "due_date": "2026-11-18",
+        "line_items": [
+          {
+            "description": "Conference room AV installation",
+            "quantity": "1",
+            "unit_price": "6400.00",
+            "tax": "1280.00",
+            "total": "6400.00"
+          }
+        ],
+        "subtotal": "6400.00",
+        "tax_amount": "1280.00",
+        "total_amount": "7680.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "currency-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Invoice currency differs from the PO.",
+      "issue": "currency"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "multiple_pos-01",
+  "category": "multiple_pos",
+  "description": "One invoice covering two POs, both quoted in the reference field.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-17001",
+      "supplier_name": "Threadline Workwear Ltd",
+      "supplier_id": "SUP-1010",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Waterproof jacket, embroidered",
+          "quantity": "25",
+          "unit_price": "44.00",
+          "total": "1100.00"
+        }
+      ],
+      "total_amount": "1100.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    },
+    {
+      "po_number": "PO-17002",
+      "supplier_name": "Threadline Workwear Ltd",
+      "supplier_id": "SUP-1010",
+      "order_date": "2026-10-03",
+      "delivery_date": "2026-10-17",
+      "line_items": [
+        {
+          "description": "Fleece, quarter zip, embroidered",
+          "quantity": "30",
+          "unit_price": "21.50",
+          "total": "645.00"
+        }
+      ],
+      "total_amount": "645.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-17001",
+      "po_number": "PO-17001",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Waterproof jacket, embroidered",
+          "quantity_received": "25"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    },
+    {
+      "gr_number": "GRN-17002",
+      "po_number": "PO-17002",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Fleece, quarter zip, embroidered",
+          "quantity_received": "30"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "multiple_pos-01-inv1",
+      "invoice": {
+        "invoice_number": "TW-31990",
+        "supplier_name": "Threadline Workwear Ltd",
+        "po_reference": "PO-17001 / PO-17002",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Waterproof jacket, embroidered",
+            "quantity": "25",
+            "unit_price": "44.00",
+            "tax": "220.00",
+            "total": "1100.00"
+          },
+          {
+            "description": "Fleece, quarter zip, embroidered",
+            "quantity": "30",
+            "unit_price": "21.50",
+            "tax": "129.00",
+            "total": "645.00"
+          }
+        ],
+        "subtotal": "1745.00",
+        "tax_amount": "349.00",
+        "total_amount": "2094.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "multiple_pos-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Covers two POs; needs a person to split and match it.",
+      "issue": "multiple_pos"
+    }
+  ]
+}

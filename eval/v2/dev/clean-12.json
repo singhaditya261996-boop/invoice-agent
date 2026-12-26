@@ -1,0 +1,77 @@
+{
+  "id": "clean-12",
+  "category": "clean",
+  "description": "Annual software subscription with a service confirmation receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-80021",
+      "supplier_name": "Cloudnest Software Ltd",
+      "supplier_id": "SUP-1012",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Expense management platform, annual subscription, 40 users",
+          "quantity": "40",
+          "unit_price": "60.00",
+          "total": "2400.00"
+        }
+      ],
+      "total_amount": "2400.00",
+      "currency": "GBP",
+      "cost_centre": "CC-IT-300",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-80021",
+      "po_number": "PO-80021",
+      "receipt_date": "2026-10-01",
+      "line_items": [
+        {
+          "description": "Expense management platform, annual subscription, 40 users",
+          "quantity_received": "40"
+        }
+      ],
+      "receiver": "IT Service Desk",
+      "notes": "Licences provisioned and active."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-12-inv1",
+      "invoice": {
+        "invoice_number": "CLN-4471",
+        "supplier_name": "Cloudnest Software Ltd",
+        "po_reference": "PO-80021",
+        "invoice_date": "2026-10-01",
+        "due_date": "2026-10-31",
+        "line_items": [
+          {
+            "description": "Expense management platform, annual subscription, 40 users",
+            "quantity": "40",
+            "unit_price": "60.00",
+            "tax": "480.00",
+            "total": "2400.00"
+          }
+        ],
+        "subtotal": "2400.00",
+        "tax_amount": "480.00",
+        "total_amount": "2880.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-12-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Exact match; licences confirmed active.",
+      "issue": "clean"
+    }
+  ]
+}

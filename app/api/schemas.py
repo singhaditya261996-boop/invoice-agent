@@ -20,6 +20,7 @@ from app.models import (
     OverrideReason,
     PurchaseOrder,
     Review,
+    Role,
 )
 
 
@@ -51,6 +52,7 @@ class DemoBatchCreate(BaseModel):
     shadow_mode: bool | None = None  # D-17; can turn it on, not off
     input: Literal["structured", "documents"] = "structured"  # documents require an LLM (live or demo fixtures)
     limit: int | None = Field(default=None, ge=1)
+    dataset: Literal["ap", "facilities"] = "ap"  # facilities: the nine-invoice sample in data/facilities
 
 
 class BatchSummary(BaseModel):
@@ -58,13 +60,15 @@ class BatchSummary(BaseModel):
     name: str
     mode: RunMode
     shadow_mode: bool = False
+    domain: str = "ap"
     status: str
     created_at: datetime
     total: int
     processed: int
     failed: int
     escalated: int
-    pending_review: int
+    pending_review: int  # still to decide
+    counts: dict[str, int] = Field(default_factory=dict)  # by workflow status: to_decide, waiting, with_approver, done
 
 
 class ResultRow(BaseModel):
@@ -84,11 +88,31 @@ class ResultRow(BaseModel):
     summary: str
     review: Decision | None
     is_override: bool
+    status: str = "to_decide"  # to_decide · waiting · with_approver · done · auto_approved · auto_rejected
+    reason: str = ""  # the specific problem in plain words
+    difference: Decimal | None = None  # money the problem concerns; positive means more than agreed
+    due_date: str | None = None
+    currency: str = "GBP"
+
+
+class Check(BaseModel):
+    label: str
+    outcome: Literal["passed", "failed", "not_checked"]
+    source: str  # where the evidence came from: calculated, purchase order, goods receipt, AI model…
 
 
 class ResultDetail(BaseModel):
     result: InvoiceResult
     review: Review | None
+    history: list[Review] = Field(default_factory=list)
+    status: str = "to_decide"
+    reason: str = ""
+    difference: Decimal | None = None
+    checks: list[Check] = Field(default_factory=list)
+    patterns: list[str] = Field(default_factory=list)
+    needs_approver: str | None = None  # why an analyst alone may not approve it (D-21)
+    recommended: str = "hold"            # suggested next step, from rules (app/reasons.py)
+    recommended_why: str = ""
 
 
 class ReviewCreate(BaseModel):
@@ -97,6 +121,7 @@ class ReviewCreate(BaseModel):
     reason: OverrideReason | None = None  # required when this overrides the agent (D-05)
     note: str | None = None
     analyst: str = Field(min_length=1)
+    role: Role = Role.ANALYST
 
 
 class AuditRecord(BaseModel):
@@ -124,6 +149,14 @@ class AuditRecord(BaseModel):
     reviewed_by: str | None
     review_reason: str | None
     is_override: bool
+    # Brief 004: who acted, under which rules, and what could not be checked
+    actor_type: Literal["agent", "person", "system"] = "agent"
+    agent_decision: str = ""          # what the agent did or, in shadow mode, proposed
+    person_decision: str | None = None
+    person_role: str | None = None
+    settings_version: str = ""
+    policy_version: str = ""
+    checks_not_performed: str = ""
 
 
 # --------------------------------------------------------------------------- policy sandbox

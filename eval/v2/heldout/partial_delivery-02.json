@@ -1,0 +1,113 @@
+{
+  "id": "partial_delivery-02",
+  "category": "partial_delivery",
+  "description": "Multi-line order with one line short; invoice bills the received quantities only.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-41877",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-04",
+      "delivery_date": "2026-10-18",
+      "line_items": [
+        {
+          "description": "Cat6 patch lead 2m, grey",
+          "quantity": "200",
+          "unit_price": "1.45",
+          "total": "290.00"
+        },
+        {
+          "description": "24-port patch panel, Cat6",
+          "quantity": "8",
+          "unit_price": "46.00",
+          "total": "368.00"
+        },
+        {
+          "description": "Cable management bar 1U",
+          "quantity": "8",
+          "unit_price": "9.50",
+          "total": "76.00"
+        }
+      ],
+      "total_amount": "734.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-41877",
+      "po_number": "PO-41877",
+      "receipt_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Cat6 patch lead 2m, grey",
+          "quantity_received": "200"
+        },
+        {
+          "description": "24-port patch panel, Cat6",
+          "quantity_received": "5"
+        },
+        {
+          "description": "Cable management bar 1U",
+          "quantity_received": "8"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "3 patch panels on back order."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-02-inv1",
+      "invoice": {
+        "invoice_number": "SEW-209915",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-41877",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Cat6 patch lead 2m, grey",
+            "quantity": "200",
+            "unit_price": "1.45",
+            "tax": "58.00",
+            "total": "290.00"
+          },
+          {
+            "description": "24-port patch panel, Cat6",
+            "quantity": "5",
+            "unit_price": "46.00",
+            "tax": "46.00",
+            "total": "230.00"
+          },
+          {
+            "description": "Cable management bar 1U",
+            "quantity": "8",
+            "unit_price": "9.50",
+            "tax": "15.20",
+            "total": "76.00"
+          }
+        ],
+        "subtotal": "596.00",
+        "tax_amount": "119.20",
+        "total_amount": "715.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-02-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Invoice bills exactly what was received, but is \u00a3138 below the PO total, outside tolerance; policy says escalate. Approval is defensible because nothing unreceived is billed.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "clean-11",
+  "category": "clean",
+  "description": "Six-line furniture order including delivery line on the PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-70316",
+      "supplier_name": "Oakline Office Furniture Ltd",
+      "supplier_id": "SUP-1011",
+      "order_date": "2026-09-30",
+      "delivery_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Height-adjustable desk 1600x800",
+          "quantity": "6",
+          "unit_price": "389.00",
+          "total": "2334.00"
+        },
+        {
+          "description": "Task chair, mesh back",
+          "quantity": "6",
+          "unit_price": "214.00",
+          "total": "1284.00"
+        },
+        {
+          "description": "Pedestal, 3 drawer, lockable",
+          "quantity": "6",
+          "unit_price": "119.00",
+          "total": "714.00"
+        },
+        {
+          "description": "Monitor arm, dual",
+          "quantity": "6",
+          "unit_price": "72.50",
+          "total": "435.00"
+        },
+        {
+          "description": "Acoustic desk screen",
+          "quantity": "6",
+          "unit_price": "58.00",
+          "total": "348.00"
+        },
+        {
+          "description": "Delivery and installation",
+          "quantity": "1",
+          "unit_price": "240.00",
+          "total": "240.00"
+        }
+      ],
+      "total_amount": "5355.00",
+      "currency": "GBP",
+      "cost_centre": "CC-FAC-120",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-70316",
+      "po_number": "PO-70316",
+      "receipt_date": "2026-10-21",
+      "line_items": [
+        {
+          "description": "Height-adjustable desk 1600x800",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Task chair, mesh back",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Pedestal, 3 drawer, lockable",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Monitor arm, dual",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Acoustic desk screen",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Delivery and installation",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Facilities desk",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-11-inv1",
+      "invoice": {
+        "invoice_number": "OOF-22671",
+        "supplier_name": "Oakline Office Furniture Ltd",
+        "po_reference": "PO-70316",
+        "invoice_date": "2026-10-22",
+        "due_date": "2026-11-21",
+        "line_items": [
+          {
+            "description": "Height-adjustable desk 1600x800",
+            "quantity": "6",
+            "unit_price": "389.00",
+            "tax": "466.80",
+            "total": "2334.00"
+          },
+          {
+            "description": "Task chair, mesh back",
+            "quantity": "6",
+            "unit_price": "214.00",
+            "tax": "256.80",
+            "total": "1284.00"
+          },
+          {
+            "description": "Pedestal, 3 drawer, lockable",
+            "quantity": "6",
+            "unit_price": "119.00",
+            "tax": "142.80",
+            "total": "714.00"
+          },
+          {
+            "description": "Monitor arm, dual",
+            "quantity": "6",
+            "unit_price": "72.50",
+            "tax": "87.00",
+            "total": "435.00"
+          },
+          {
+            "description": "Acoustic desk screen",
+            "quantity": "6",
+            "unit_price": "58.00",
+            "tax": "69.60",
+            "total": "348.00"
+          },
+          {
+            "description": "Delivery and installation",
+            "quantity": "1",
+            "unit_price": "240.00",
+            "tax": "48.00",
+            "total": "240.00"
+          }
+        ],
+        "subtotal": "5355.00",
+        "tax_amount": "1071.00",
+        "total_amount": "6426.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-11-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Exact match including the ordered delivery line.",
+      "issue": "clean"
+    }
+  ]
+}

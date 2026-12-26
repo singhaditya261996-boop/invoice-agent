@@ -1,0 +1,94 @@
+{
+  "id": "tax-09",
+  "category": "tax",
+  "description": "VAT arithmetic \u00a35 too high on one line (and carried into the totals consistently).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20009",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Electrical testing, PAT, per item",
+          "quantity": "420",
+          "unit_price": "1.60",
+          "total": "672.00"
+        },
+        {
+          "description": "Fixed wire testing, per circuit",
+          "quantity": "36",
+          "unit_price": "14.00",
+          "total": "504.00"
+        }
+      ],
+      "total_amount": "1176.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20009",
+      "po_number": "PO-20009",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Electrical testing, PAT, per item",
+          "quantity_received": "420"
+        },
+        {
+          "description": "Fixed wire testing, per circuit",
+          "quantity_received": "36"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-09-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210300",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-20009",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Electrical testing, PAT, per item",
+            "quantity": "420",
+            "unit_price": "1.60",
+            "tax": "139.40",
+            "total": "672.00"
+          },
+          {
+            "description": "Fixed wire testing, per circuit",
+            "quantity": "36",
+            "unit_price": "14.00",
+            "tax": "100.80",
+            "total": "504.00"
+          }
+        ],
+        "subtotal": "1176.00",
+        "tax_amount": "240.20",
+        "total_amount": "1416.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-09-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Line VAT is \u00a35 more than 20% of the line net.",
+      "issue": "tax"
+    }
+  ]
+}

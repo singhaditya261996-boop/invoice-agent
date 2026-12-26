@@ -1,0 +1,77 @@
+{
+  "id": "clean-04",
+  "category": "clean",
+  "description": "Single-line quarterly window-cleaning service.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-2026-0193",
+      "supplier_name": "Clearpane Window Services Ltd",
+      "supplier_id": "SUP-1004",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "External window cleaning, head office, quarterly",
+          "quantity": "1",
+          "unit_price": "480.00",
+          "total": "480.00"
+        }
+      ],
+      "total_amount": "480.00",
+      "currency": "GBP",
+      "cost_centre": "CC-FAC-120",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-2026-1180",
+      "po_number": "PO-2026-0193",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "External window cleaning, head office, quarterly",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Facilities desk",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-04-inv1",
+      "invoice": {
+        "invoice_number": "CW/00871",
+        "supplier_name": "Clearpane Window Services Ltd",
+        "po_reference": "PO-2026-0193",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "External window cleaning, head office, quarterly",
+            "quantity": "1",
+            "unit_price": "480.00",
+            "tax": "96.00",
+            "total": "480.00"
+          }
+        ],
+        "subtotal": "480.00",
+        "tax_amount": "96.00",
+        "total_amount": "576.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-04-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Single-line service invoice matches PO and service receipt.",
+      "issue": "clean"
+    }
+  ]
+}

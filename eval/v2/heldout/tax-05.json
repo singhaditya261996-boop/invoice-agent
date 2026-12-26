@@ -1,0 +1,128 @@
+{
+  "id": "tax-05",
+  "category": "tax",
+  "description": "Mixed rates on one invoice: food zero-rated, cleaning and disposables at 20%, all correct.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20005",
+      "supplier_name": "Quayside Coffee Roasters Ltd",
+      "supplier_id": "SUP-1027",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Tea bags, catering pack of 1100",
+          "quantity": "6",
+          "unit_price": "24.00",
+          "total": "144.00"
+        },
+        {
+          "description": "Semi-skimmed milk, 2 pint",
+          "quantity": "48",
+          "unit_price": "1.10",
+          "total": "52.80"
+        },
+        {
+          "description": "Washing-up liquid 5L",
+          "quantity": "4",
+          "unit_price": "9.50",
+          "total": "38.00"
+        },
+        {
+          "description": "Paper cups 8oz, sleeve of 1000",
+          "quantity": "3",
+          "unit_price": "36.00",
+          "total": "108.00"
+        }
+      ],
+      "total_amount": "342.80",
+      "currency": "GBP",
+      "cost_centre": "CC-CAT-220",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20005",
+      "po_number": "PO-20005",
+      "receipt_date": "2026-10-05",
+      "line_items": [
+        {
+          "description": "Tea bags, catering pack of 1100",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Semi-skimmed milk, 2 pint",
+          "quantity_received": "48"
+        },
+        {
+          "description": "Washing-up liquid 5L",
+          "quantity_received": "4"
+        },
+        {
+          "description": "Paper cups 8oz, sleeve of 1000",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-05-inv1",
+      "invoice": {
+        "invoice_number": "QCR-1214",
+        "supplier_name": "Quayside Coffee Roasters Ltd",
+        "po_reference": "PO-20005",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "Tea bags, catering pack of 1100",
+            "quantity": "6",
+            "unit_price": "24.00",
+            "tax": "0.00",
+            "total": "144.00"
+          },
+          {
+            "description": "Semi-skimmed milk, 2 pint",
+            "quantity": "48",
+            "unit_price": "1.10",
+            "tax": "0.00",
+            "total": "52.80"
+          },
+          {
+            "description": "Washing-up liquid 5L",
+            "quantity": "4",
+            "unit_price": "9.50",
+            "tax": "7.60",
+            "total": "38.00"
+          },
+          {
+            "description": "Paper cups 8oz, sleeve of 1000",
+            "quantity": "3",
+            "unit_price": "36.00",
+            "tax": "21.60",
+            "total": "108.00"
+          }
+        ],
+        "subtotal": "342.80",
+        "tax_amount": "29.20",
+        "total_amount": "372.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Each line carries the correct VAT rate; totals match the PO.",
+      "issue": "tax"
+    }
+  ]
+}

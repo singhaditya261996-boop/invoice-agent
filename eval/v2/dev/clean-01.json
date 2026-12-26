@@ -1,0 +1,128 @@
+{
+  "id": "clean-01",
+  "category": "clean",
+  "description": "Four-line stationery order, invoice matches PO and goods receipt exactly.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-10482",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-09-28",
+      "delivery_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity": "20",
+          "unit_price": "21.50",
+          "total": "430.00"
+        },
+        {
+          "description": "Black ballpoint pens, box of 50",
+          "quantity": "6",
+          "unit_price": "8.75",
+          "total": "52.50"
+        },
+        {
+          "description": "Lever arch files, pack of 10",
+          "quantity": "8",
+          "unit_price": "14.20",
+          "total": "113.60"
+        },
+        {
+          "description": "Sticky notes 76x76mm, pack of 12",
+          "quantity": "10",
+          "unit_price": "6.90",
+          "total": "69.00"
+        }
+      ],
+      "total_amount": "665.10",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-77120",
+      "po_number": "PO-10482",
+      "receipt_date": "2026-10-03",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity_received": "20"
+        },
+        {
+          "description": "Black ballpoint pens, box of 50",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Lever arch files, pack of 10",
+          "quantity_received": "8"
+        },
+        {
+          "description": "Sticky notes 76x76mm, pack of 12",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-01-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118342",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-10482",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "A4 copier paper 80gsm, box of 5 reams",
+            "quantity": "20",
+            "unit_price": "21.50",
+            "tax": "86.00",
+            "total": "430.00"
+          },
+          {
+            "description": "Black ballpoint pens, box of 50",
+            "quantity": "6",
+            "unit_price": "8.75",
+            "tax": "10.50",
+            "total": "52.50"
+          },
+          {
+            "description": "Lever arch files, pack of 10",
+            "quantity": "8",
+            "unit_price": "14.20",
+            "tax": "22.72",
+            "total": "113.60"
+          },
+          {
+            "description": "Sticky notes 76x76mm, pack of 12",
+            "quantity": "10",
+            "unit_price": "6.90",
+            "tax": "13.80",
+            "total": "69.00"
+          }
+        ],
+        "subtotal": "665.10",
+        "tax_amount": "133.02",
+        "total_amount": "798.12",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-01-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Same supplier, PO, quantities received and prices; VAT 20% correct.",
+      "issue": "clean"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "duplicate-11",
+  "category": "duplicate",
+  "description": "Duplicate resubmitted under a supplier-name variant (Ltd vs Limited).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14013",
+      "supplier_name": "Quayside Coffee Roasters Ltd",
+      "supplier_id": "SUP-1027",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Branded coffee beans, 1kg",
+          "quantity": "24",
+          "unit_price": "17.50",
+          "total": "420.00"
+        }
+      ],
+      "total_amount": "420.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14013",
+      "po_number": "PO-14013",
+      "receipt_date": "2026-10-05",
+      "line_items": [
+        {
+          "description": "Branded coffee beans, 1kg",
+          "quantity_received": "24"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-11-inv1",
+      "invoice": {
+        "invoice_number": "QCR-1180",
+        "supplier_name": "Quayside Coffee Roasters Ltd",
+        "po_reference": "PO-14013",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "Branded coffee beans, 1kg",
+            "quantity": "24",
+            "unit_price": "17.50",
+            "tax": "84.00",
+            "total": "420.00"
+          }
+        ],
+        "subtotal": "420.00",
+        "tax_amount": "84.00",
+        "total_amount": "504.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-11-inv2",
+      "invoice": {
+        "invoice_number": "QCR-1180",
+        "supplier_name": "Quayside Coffee Roasters Limited",
+        "po_reference": "PO-14013",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "Branded coffee beans, 1kg",
+            "quantity": "24",
+            "unit_price": "17.50",
+            "tax": "84.00",
+            "total": "420.00"
+          }
+        ],
+        "subtotal": "420.00",
+        "tax_amount": "84.00",
+        "total_amount": "504.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-11-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-11-inv2",
+      "action": "auto_reject",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same invoice number, PO, amount and date; 'Limited' is the same legal entity as 'Ltd'.",
+      "issue": "duplicate"
+    }
+  ]
+}

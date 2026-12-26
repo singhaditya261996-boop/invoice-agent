@@ -1,0 +1,111 @@
+{
+  "id": "tax-06",
+  "category": "tax",
+  "description": "Mixed rates where a zero-rated food line is charged 20%.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20006",
+      "supplier_name": "Quayside Coffee Roasters Ltd",
+      "supplier_id": "SUP-1027",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Tea bags, catering pack of 1100",
+          "quantity": "6",
+          "unit_price": "24.00",
+          "total": "144.00"
+        },
+        {
+          "description": "Semi-skimmed milk, 2 pint",
+          "quantity": "48",
+          "unit_price": "1.10",
+          "total": "52.80"
+        },
+        {
+          "description": "Washing-up liquid 5L",
+          "quantity": "4",
+          "unit_price": "9.50",
+          "total": "38.00"
+        }
+      ],
+      "total_amount": "234.80",
+      "currency": "GBP",
+      "cost_centre": "CC-CAT-220",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20006",
+      "po_number": "PO-20006",
+      "receipt_date": "2026-10-05",
+      "line_items": [
+        {
+          "description": "Tea bags, catering pack of 1100",
+          "quantity_received": "6"
+        },
+        {
+          "description": "Semi-skimmed milk, 2 pint",
+          "quantity_received": "48"
+        },
+        {
+          "description": "Washing-up liquid 5L",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-06-inv1",
+      "invoice": {
+        "invoice_number": "QCR-1215",
+        "supplier_name": "Quayside Coffee Roasters Ltd",
+        "po_reference": "PO-20006",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "Tea bags, catering pack of 1100",
+            "quantity": "6",
+            "unit_price": "24.00",
+            "tax": "28.80",
+            "total": "144.00"
+          },
+          {
+            "description": "Semi-skimmed milk, 2 pint",
+            "quantity": "48",
+            "unit_price": "1.10",
+            "tax": "0.00",
+            "total": "52.80"
+          },
+          {
+            "description": "Washing-up liquid 5L",
+            "quantity": "4",
+            "unit_price": "9.50",
+            "tax": "7.60",
+            "total": "38.00"
+          }
+        ],
+        "subtotal": "234.80",
+        "tax_amount": "36.40",
+        "total_amount": "271.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-06-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Tea is zero-rated food but is charged 20% VAT.",
+      "issue": "tax"
+    }
+  ]
+}

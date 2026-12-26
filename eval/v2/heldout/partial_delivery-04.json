@@ -1,0 +1,94 @@
+{
+  "id": "partial_delivery-04",
+  "category": "partial_delivery",
+  "description": "Receipt notes say part is on back order; invoice bills everything.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-60415",
+      "supplier_name": "Redhill Safety Equipment Ltd",
+      "supplier_id": "SUP-1016",
+      "order_date": "2026-10-02",
+      "delivery_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Safety helmet, white, EN397",
+          "quantity": "80",
+          "unit_price": "9.80",
+          "total": "784.00"
+        },
+        {
+          "description": "Ear defenders, SNR 30",
+          "quantity": "80",
+          "unit_price": "12.40",
+          "total": "992.00"
+        }
+      ],
+      "total_amount": "1776.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-60415",
+      "po_number": "PO-60415",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Safety helmet, white, EN397",
+          "quantity_received": "80"
+        },
+        {
+          "description": "Ear defenders, SNR 30",
+          "quantity_received": "60"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "20 ear defenders on back order, expected w/c 2 Nov."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-04-inv1",
+      "invoice": {
+        "invoice_number": "RSE-44107",
+        "supplier_name": "Redhill Safety Equipment Ltd",
+        "po_reference": "PO-60415",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Safety helmet, white, EN397",
+            "quantity": "80",
+            "unit_price": "9.80",
+            "tax": "156.80",
+            "total": "784.00"
+          },
+          {
+            "description": "Ear defenders, SNR 30",
+            "quantity": "80",
+            "unit_price": "12.40",
+            "tax": "198.40",
+            "total": "992.00"
+          }
+        ],
+        "subtotal": "1776.00",
+        "tax_amount": "355.20",
+        "total_amount": "2131.20",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "20 ear defenders billed but not yet received.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

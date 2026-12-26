@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -153,7 +154,7 @@ class MatchResult(BaseModel):
 class Discrepancy(BaseModel):
     """Step 3: one field-level finding."""
 
-    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "po_value" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
+    check: str  # "amount" | "quantity" | "gr_notes" | "line_items" | "tax" | "currency" | "line_arithmetic" | "billed_to_date" | "po_value" | "invoice_details" | "supplier_name" | "po_status" | "duplicate" | "po_reference"
     field: str
     invoice_value: str | None = None
     reference_value: str | None = None
@@ -162,11 +163,21 @@ class Discrepancy(BaseModel):
     confidence: float = Field(default=0.95, ge=0, le=1)  # strength of the evidence for this finding
 
 
+class SkippedCheck(BaseModel):
+    """A check that could not run, and why. Never shown or counted as a pass (brief 004, D-25)."""
+
+    check: str
+    label: str
+    reason: str
+    required_for_approval: bool = True
+
+
 class ValidationResult(BaseModel):
     """Step 3."""
 
     discrepancies: list[Discrepancy] = Field(default_factory=list)
     checks_performed: list[str] = Field(default_factory=list)
+    checks_not_performed: list[SkippedCheck] = Field(default_factory=list)
     goods_receipt: GoodsReceipt | None = None
 
 
@@ -194,6 +205,9 @@ class EscalationBrief(BaseModel):
     what_i_could_not_resolve: str
     recommended_action: str
     evidence: list[str]  # document references: invoice, PO, GR
+    # Who wrote the summary, the unresolved line and the recommendation. The other sections are
+    # always template-filled from the checks.
+    narrative_source: Literal["template", "ai"] = "template"
 
 
 class LLMCall(BaseModel):
@@ -228,7 +242,21 @@ class Decision(str, Enum):
 
     APPROVE = "approve"
     REJECT = "reject"
-    HOLD = "hold"
+    HOLD = "hold"  # waiting for something: a goods receipt, or an answer from the supplier
+    SEND_TO_APPROVER = "send_to_approver"  # needs someone with authority to approve (D-21)
+    REQUEST_CREDIT_NOTE = "request_credit_note"  # the supplier should credit the difference
+
+    @property
+    def closes(self) -> bool:
+        """Approve and reject finish an invoice; the others leave it waiting on someone."""
+        return self in (Decision.APPROVE, Decision.REJECT)
+
+
+class Role(str, Enum):
+    """Demo identities, not authentication. The server enforces what each may do (D-21)."""
+
+    ANALYST = "analyst"
+    APPROVER = "approver"
 
 
 class Review(BaseModel):
@@ -251,5 +279,8 @@ class Review(BaseModel):
     # D-17 shadow mode: the agent's proposal, and whether the analyst's decision matched it
     proposed_action: Action | None = None
     agrees_with_proposal: bool | None = None
+    settings_version: str | None = None  # the rules in force when the decision was made (brief 004)
+    policy_version: str | None = None
     analyst: str
+    role: Role = Role.ANALYST
     created_at: datetime

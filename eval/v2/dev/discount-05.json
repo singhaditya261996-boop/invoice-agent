@@ -1,0 +1,86 @@
+{
+  "id": "discount-05",
+  "category": "discount",
+  "description": "Prompt-payment discount offered on a zero-value information line; amounts match the PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-22005",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Pressure washer, 160 bar",
+          "quantity": "2",
+          "unit_price": "640.00",
+          "total": "1280.00"
+        }
+      ],
+      "total_amount": "1280.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-22005",
+      "po_number": "PO-22005",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Pressure washer, 160 bar",
+          "quantity_received": "2"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "discount-05-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55360",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-22005",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Pressure washer, 160 bar",
+            "quantity": "2",
+            "unit_price": "640.00",
+            "tax": "256.00",
+            "total": "1280.00"
+          },
+          {
+            "description": "Note: 2% settlement discount available if paid within 7 days",
+            "quantity": "1",
+            "unit_price": "0.00",
+            "tax": "0.00",
+            "total": "0.00"
+          }
+        ],
+        "subtotal": "1280.00",
+        "tax_amount": "256.00",
+        "total_amount": "1536.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "discount-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "The discount is optional and not deducted; the billed goods match. Escalating is acceptable so someone can decide whether to take the discount.",
+      "issue": "discount"
+    }
+  ]
+}

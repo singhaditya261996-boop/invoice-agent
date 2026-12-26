@@ -1,0 +1,1152 @@
+{
+  "label": "improved-4e4f7be",
+  "split": "heldout",
+  "code": "4e4f7be",
+  "metrics": {
+    "invoices": 72,
+    "decision_accuracy_strict": 0.8333,
+    "decision_accuracy_acceptable": 0.9167,
+    "false_approvals": 4,
+    "false_approval_rate": 0.1,
+    "false_rejections": 0,
+    "false_rejection_rate": 0.0,
+    "exception_detection_precision": 0.7826,
+    "exception_detection_recall": 0.9,
+    "exception_detection_f1": 0.8372,
+    "clean_invoices_approved": 0.7778,
+    "human_review_rate": 0.5972,
+    "errors": 0,
+    "median_ms": 0.05,
+    "by_issue": {
+      "ambiguous_description": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "clean": {
+        "n": 14,
+        "ok": 14,
+        "false_approval": 0
+      },
+      "closed_po": {
+        "n": 2,
+        "ok": 2,
+        "false_approval": 0
+      },
+      "conflicting_evidence": {
+        "n": 2,
+        "ok": 0,
+        "false_approval": 2
+      },
+      "credit_note": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "currency": {
+        "n": 2,
+        "ok": 2,
+        "false_approval": 0
+      },
+      "discount": {
+        "n": 2,
+        "ok": 2,
+        "false_approval": 0
+      },
+      "duplicate": {
+        "n": 6,
+        "ok": 6,
+        "false_approval": 0
+      },
+      "formatting": {
+        "n": 5,
+        "ok": 5,
+        "false_approval": 0
+      },
+      "missing_po": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "missing_receipt": {
+        "n": 2,
+        "ok": 2,
+        "false_approval": 0
+      },
+      "multiple_pos": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "over_billing": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "partial_delivery": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "price": {
+        "n": 5,
+        "ok": 4,
+        "false_approval": 1
+      },
+      "quantity": {
+        "n": 3,
+        "ok": 3,
+        "false_approval": 0
+      },
+      "rounding": {
+        "n": 2,
+        "ok": 2,
+        "false_approval": 0
+      },
+      "supplier_mismatch": {
+        "n": 4,
+        "ok": 4,
+        "false_approval": 0
+      },
+      "tax": {
+        "n": 5,
+        "ok": 2,
+        "false_approval": 1
+      }
+    },
+    "false_approval_cases": [
+      "conflicting_evidence-03-inv1 (conflicting_evidence)",
+      "conflicting_evidence-05-inv1 (conflicting_evidence)",
+      "price-10-inv1 (price)",
+      "tax-02-inv1 (tax)"
+    ]
+  },
+  "rows": [
+    {
+      "case": "ambiguous_description-01",
+      "doc_id": "ambiguous_description-01-inv1",
+      "category": "ambiguous_description",
+      "issue": "ambiguous_description",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.36
+    },
+    {
+      "case": "ambiguous_description-03",
+      "doc_id": "ambiguous_description-03-inv1",
+      "category": "ambiguous_description",
+      "issue": "ambiguous_description",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.11
+    },
+    {
+      "case": "ambiguous_description-04",
+      "doc_id": "ambiguous_description-04-inv1",
+      "category": "ambiguous_description",
+      "issue": "ambiguous_description",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "clean-02",
+      "doc_id": "clean-02-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "clean-03",
+      "doc_id": "clean-03-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "clean-05",
+      "doc_id": "clean-05-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "clean-06",
+      "doc_id": "clean-06-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "clean-09",
+      "doc_id": "clean-09-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "clean-11",
+      "doc_id": "clean-11-inv1",
+      "category": "clean",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "closed_po-02",
+      "doc_id": "closed_po-02-inv1",
+      "category": "closed_po",
+      "issue": "closed_po",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E06",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "closed_po-03",
+      "doc_id": "closed_po-03-inv1",
+      "category": "closed_po",
+      "issue": "closed_po",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "conflicting_evidence-02",
+      "doc_id": "conflicting_evidence-02-inv1",
+      "category": "conflicting_evidence",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "conflicting_evidence-03",
+      "doc_id": "conflicting_evidence-03-inv1",
+      "category": "conflicting_evidence",
+      "issue": "conflicting_evidence",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "conflicting_evidence-05",
+      "doc_id": "conflicting_evidence-05-inv1",
+      "category": "conflicting_evidence",
+      "issue": "conflicting_evidence",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "credit_note-02",
+      "doc_id": "credit_note-02-inv1",
+      "category": "credit_note",
+      "issue": "credit_note",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E05",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "credit_note-04",
+      "doc_id": "credit_note-04-inv1",
+      "category": "credit_note",
+      "issue": "credit_note",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "credit_note-05",
+      "doc_id": "credit_note-05-inv1",
+      "category": "credit_note",
+      "issue": "credit_note",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "currency-01",
+      "doc_id": "currency-01-inv1",
+      "category": "currency",
+      "issue": "currency",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "currency-04",
+      "doc_id": "currency-04-inv1",
+      "category": "currency",
+      "issue": "currency",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "discount-03",
+      "doc_id": "discount-03-inv1",
+      "category": "discount",
+      "issue": "discount",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "discount-04",
+      "doc_id": "discount-04-inv1",
+      "category": "discount",
+      "issue": "discount",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "duplicate-01",
+      "doc_id": "duplicate-01-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-01",
+      "doc_id": "duplicate-01-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "auto_reject",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "auto_reject",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "duplicate-04",
+      "doc_id": "duplicate-04-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-04",
+      "doc_id": "duplicate-04-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "auto_reject",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "auto_reject",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "duplicate-05",
+      "doc_id": "duplicate-05-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-05",
+      "doc_id": "duplicate-05-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "auto_reject",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "duplicate-06",
+      "doc_id": "duplicate-06-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-06",
+      "doc_id": "duplicate-06-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-09",
+      "doc_id": "duplicate-09-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-09",
+      "doc_id": "duplicate-09-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "duplicate-11",
+      "doc_id": "duplicate-11-inv1",
+      "category": "duplicate",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "duplicate-11",
+      "doc_id": "duplicate-11-inv2",
+      "category": "duplicate",
+      "issue": "duplicate",
+      "expected": "auto_reject",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "auto_reject",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "formatting-02",
+      "doc_id": "formatting-02-inv1",
+      "category": "formatting",
+      "issue": "formatting",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "formatting-03",
+      "doc_id": "formatting-03-inv1",
+      "category": "formatting",
+      "issue": "formatting",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E07",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "formatting-05",
+      "doc_id": "formatting-05-inv1",
+      "category": "formatting",
+      "issue": "formatting",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "formatting-07",
+      "doc_id": "formatting-07-inv1",
+      "category": "formatting",
+      "issue": "formatting",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "formatting-08",
+      "doc_id": "formatting-08-inv1",
+      "category": "formatting",
+      "issue": "formatting",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "missing_po-01",
+      "doc_id": "missing_po-01-inv1",
+      "category": "missing_po",
+      "issue": "missing_po",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E05",
+      "error": null,
+      "ms": 0.08
+    },
+    {
+      "case": "missing_po-02",
+      "doc_id": "missing_po-02-inv1",
+      "category": "missing_po",
+      "issue": "missing_po",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E05",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "missing_po-03",
+      "doc_id": "missing_po-03-inv1",
+      "category": "missing_po",
+      "issue": "missing_po",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E05",
+      "error": null,
+      "ms": 0.11
+    },
+    {
+      "case": "missing_receipt-02",
+      "doc_id": "missing_receipt-02-inv1",
+      "category": "missing_receipt",
+      "issue": "missing_receipt",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "missing_receipt-04",
+      "doc_id": "missing_receipt-04-inv1",
+      "category": "missing_receipt",
+      "issue": "missing_receipt",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E03",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "multiple_pos-02",
+      "doc_id": "multiple_pos-02-inv1",
+      "category": "multiple_pos",
+      "issue": "multiple_pos",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "multiple_pos-03",
+      "doc_id": "multiple_pos-03-inv1",
+      "category": "multiple_pos",
+      "issue": "multiple_pos",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "multiple_pos-03",
+      "doc_id": "multiple_pos-03-inv2",
+      "category": "multiple_pos",
+      "issue": "multiple_pos",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.13
+    },
+    {
+      "case": "over_billing-03",
+      "doc_id": "over_billing-03-inv1",
+      "category": "over_billing",
+      "issue": "clean",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "over_billing-03",
+      "doc_id": "over_billing-03-inv2",
+      "category": "over_billing",
+      "issue": "over_billing",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_reject",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E04",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "over_billing-04",
+      "doc_id": "over_billing-04-inv1",
+      "category": "over_billing",
+      "issue": "over_billing",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "over_billing-05",
+      "doc_id": "over_billing-05-inv1",
+      "category": "over_billing",
+      "issue": "over_billing",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "partial_delivery-02",
+      "doc_id": "partial_delivery-02-inv1",
+      "category": "partial_delivery",
+      "issue": "partial_delivery",
+      "expected": "escalate",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "partial_delivery-04",
+      "doc_id": "partial_delivery-04-inv1",
+      "category": "partial_delivery",
+      "issue": "partial_delivery",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E03",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "partial_delivery-05",
+      "doc_id": "partial_delivery-05-inv1",
+      "category": "partial_delivery",
+      "issue": "partial_delivery",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E03",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "price-02",
+      "doc_id": "price-02-inv1",
+      "category": "price",
+      "issue": "price",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "E01",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "price-04",
+      "doc_id": "price-04-inv1",
+      "category": "price",
+      "issue": "price",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "price-08",
+      "doc_id": "price-08-inv1",
+      "category": "price",
+      "issue": "price",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "price-09",
+      "doc_id": "price-09-inv1",
+      "category": "price",
+      "issue": "price",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "price-10",
+      "doc_id": "price-10-inv1",
+      "category": "price",
+      "issue": "price",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "quantity-02",
+      "doc_id": "quantity-02-inv1",
+      "category": "quantity",
+      "issue": "quantity",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E03",
+      "error": null,
+      "ms": 0.08
+    },
+    {
+      "case": "quantity-03",
+      "doc_id": "quantity-03-inv1",
+      "category": "quantity",
+      "issue": "quantity",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "quantity-06",
+      "doc_id": "quantity-06-inv1",
+      "category": "quantity",
+      "issue": "quantity",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.06
+    },
+    {
+      "case": "rounding-02",
+      "doc_id": "rounding-02-inv1",
+      "category": "rounding",
+      "issue": "rounding",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve",
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E02",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "rounding-05",
+      "doc_id": "rounding-05-inv1",
+      "category": "rounding",
+      "issue": "rounding",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "supplier_mismatch-01",
+      "doc_id": "supplier_mismatch-01-inv1",
+      "category": "supplier_mismatch",
+      "issue": "supplier_mismatch",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "supplier_mismatch-03",
+      "doc_id": "supplier_mismatch-03-inv1",
+      "category": "supplier_mismatch",
+      "issue": "supplier_mismatch",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "supplier_mismatch-05",
+      "doc_id": "supplier_mismatch-05-inv1",
+      "category": "supplier_mismatch",
+      "issue": "supplier_mismatch",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E08",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "supplier_mismatch-07",
+      "doc_id": "supplier_mismatch-07-inv1",
+      "category": "supplier_mismatch",
+      "issue": "supplier_mismatch",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E08",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "tax-01",
+      "doc_id": "tax-01-inv1",
+      "category": "tax",
+      "issue": "tax",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E07",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "tax-02",
+      "doc_id": "tax-02-inv1",
+      "category": "tax",
+      "issue": "tax",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "auto_approve",
+      "code": "clean",
+      "error": null,
+      "ms": 0.04
+    },
+    {
+      "case": "tax-04",
+      "doc_id": "tax-04-inv1",
+      "category": "tax",
+      "issue": "tax",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "escalate",
+      "code": "E07",
+      "error": null,
+      "ms": 0.05
+    },
+    {
+      "case": "tax-05",
+      "doc_id": "tax-05-inv1",
+      "category": "tax",
+      "issue": "tax",
+      "expected": "auto_approve",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "got": "escalate",
+      "code": "E07",
+      "error": null,
+      "ms": 0.07
+    },
+    {
+      "case": "tax-10",
+      "doc_id": "tax-10-inv1",
+      "category": "tax",
+      "issue": "tax",
+      "expected": "escalate",
+      "acceptable": [
+        "escalate"
+      ],
+      "got": "escalate",
+      "code": "E07",
+      "error": null,
+      "ms": 0.06
+    }
+  ]
+}

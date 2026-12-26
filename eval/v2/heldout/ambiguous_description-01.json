@@ -1,0 +1,79 @@
+{
+  "id": "ambiguous_description-01",
+  "category": "ambiguous_description",
+  "description": "Same paper described differently on PO and invoice.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24001",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity": "30",
+          "unit_price": "21.50",
+          "total": "645.00"
+        }
+      ],
+      "total_amount": "645.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24001",
+      "po_number": "PO-24001",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity_received": "30"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-01-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118800",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-24001",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Paper A4 80g white 5x500 sheets",
+            "quantity": "30",
+            "unit_price": "21.50",
+            "tax": "129.00",
+            "total": "645.00"
+          }
+        ],
+        "subtotal": "645.00",
+        "tax_amount": "129.00",
+        "total_amount": "774.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-01-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same goods (5 reams of 500 = one box), same quantity and price.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

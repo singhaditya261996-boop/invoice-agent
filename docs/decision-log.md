@@ -193,6 +193,8 @@ be revisited with measurements.
 
 ## D-14: Batches are in-memory; only reviews persist
 
+*Superseded by [D-23](#d-23-batches-and-every-decision-are-saved-to-disk).*
+
 **Decision.** Batch results live in the API process. Analyst reviews are appended to a JSONL log.
 
 **Rationale.** MVP scope: the demo dataset reprocesses in about a second, so losing batches on
@@ -371,3 +373,152 @@ authority.
 notes now go to a person, with or without a model. That is the trade D-06 already makes: a review costs
 minutes, and paying for rejected goods costs money. None of the 284 notes in the synthetic data is
 affected, so the size of that cost on real notes is unknown.
+
+## D-21: Paying more than the PO needs an approver, and a person cannot check their own work
+
+**Decision.** People now have five decisions instead of three:
+- approve;
+- reject;
+- hold;
+- send to approver;
+- request credit note.
+
+Some decisions are restricted:
+- **Approving above the PO needs the approver role.** This covers an invoice above its PO on amount, billed-to-date, PO value, an unordered line, currency or offsetting line prices.
+- **So does any invoice over £10,000** (`analyst_approval_limit`).
+- **The person who sent an invoice to the approver cannot approve it.**
+- **Reject, hold and request credit note each need a note.**
+- **A repeat submission within ten seconds is recorded once.**
+
+**Evidence.**
+- The upgrade audit's AP review: approve/reject/hold does not match how exceptions are actually resolved. The usual outcomes are a credit note, waiting for a receipt, or the budget holder's sign-off (`docs/upgrade/audit/reviewer-b-ap-and-finance-ops.md`).
+- The competitor research: approval routing and segregation of duties are standard in AP tools (`docs/upgrade/research/`).
+- The previous screen let anyone approve an invoice £2,000 above its PO with a typed name.
+
+**Rationale.** D-06 says a wrong approval costs money and a wrong escalation costs minutes. An analyst approving spend the PO never authorised is a wrong approval, made by a person instead of the agent. The rule sits on the server, so the UI cannot be bypassed.
+
+**Cost and limits.**
+- Identity is a name and a role picked in the browser. That is a demo stand-in for sign-in: the server enforces the rules for whatever role is claimed. A real deployment needs authentication.
+- The £10,000 limit is a placeholder, not a researched figure.
+
+## D-22: Certainty is shown as a band, and correct reduced-rate VAT still goes to a person
+
+**Decision.**
+- **No percentages.** The classification score is no longer shown as a percentage anywhere a person decides: not in the queue, the investigation screen or the brief text. The UI shows high, medium or low, labelled as a rule score, not a probability.
+- **Reduced-rate VAT escalates.** Invoices whose VAT is not 20% on every line still escalate, even when 0% or 5% is correct for the goods. The advice and the suggested next step now say to confirm the rate, not to demand a corrected invoice.
+
+**Evidence.**
+- *Certainty.* D-04 already found the score uncalibrated. The live pilot measured 10.2% calibration error. The baseline screens showed "97% High" on invoices that needed a person, which reads as "97% likely fine".
+- *VAT.* The v2 suite labels correct zero-rated and reduced-rate invoices as safe to approve: dev tax-03, held-out tax-04 and tax-05. The old advice told analysts to request a corrected invoice, which is wrong for zero-rated books or food.
+
+**Rationale.**
+- *Certainty.* A number that looks like a probability but isn't one misleads the person making the decision.
+- *VAT.* Approving reduced-rate lines needs to know what the goods are. Rules can't know that, and letting the agent approve them would widen its autonomy, which needs evidence (D-16). The cost is three deliberate misses on v2 and a higher review rate.
+
+**Not done.** A model-assisted VAT check that may only add an escalation, following the D-20 pattern. It would catch zero-rated goods charged 20%, the one wrong approval still open on the v2 held-out set.
+
+## D-23: Batches and every decision are saved to disk
+
+**Decision.**
+- Each batch is written atomically to `var/batches/<id>.json` when it finishes and after every decision, and is restored on start.
+- The restore rebuilds the duplicate history, so a resubmitted invoice is still caught after a restart.
+- Every decision is kept in order. The latest one sets the invoice's status.
+
+**Evidence.**
+- The upgrade audit: a restart lost every batch and its decisions.
+- An audit trail that keeps only the last decision cannot show that an invoice was held, then sent for approval, then approved.
+
+**Rationale.**
+- *History.* D-14 kept only reviews on disk because batches could be regenerated. With holds and approvals spread over days, a batch's state is the work itself.
+- *Files.* A JSON file per batch is enough for one process and avoids adding a database (a project rule: no unnecessary infrastructure).
+
+**Limit.** One process, no locking. Concurrent writers would need a database.
+
+## D-24: Quality is measured on an independently written held-out set; the 500-invoice benchmark is a regression gate
+
+**Decision.**
+- Product quality is reported on `eval/v2`, cases written by an agent that saw only the data schema and the policy, split into dev and held-out.
+- The 500-invoice generated benchmark stays as a CI gate, but is no longer quoted as accuracy.
+- A held-out figure is quoted as unbiased only for the commit that was scored before anyone looked at the held-out cases.
+
+**Evidence.**
+- Every version scores 100% on the generated benchmark, including versions later shown to approve wrongly.
+- On v2, development work took dev to zero wrong approvals while held-out still found 4 (`eval/v2/REPORT.md`).
+
+**Rationale.** The generator shares the agent's assumptions, so it cannot find what both get wrong. A held-out set only stays honest if fixes made after reading it are labelled as post-hoc.
+
+## D-25: A check that did not run blocks auto-approval at any threshold
+
+**Decision.** Every validation result lists the checks that could not run, each with its reason: "no purchase order matched" or "no goods receipt found". If any check required for approval is on that list, `apply_autonomy_rules` refuses auto-approval, whatever the confidence or threshold. Reviewers see these checks as their own "Not checked" group, never as passes, and the audit export lists them.
+
+**Evidence.**
+- Before this, a missing goods receipt blocked approval only because a confidence factor (0.85) lowered the score below the 95% threshold.
+- With the threshold set to 85%, one of the policy sandbox's options, a clean invoice with no goods receipt was approved automatically. Found on 25 December while verifying the independent research's claim B01.
+- Design guidance lists "silent pass on missing data" as an anti-pattern (UI-25, UI-02).
+
+**Rationale.** A threshold expresses how sure the rules must be about what they checked. It cannot speak for a check that never ran. Tying the two together made a policy change into a payment-safety change, unseen.
+
+**Cost.** None under default settings: all 500 invoices keep their outcome, and both gates pass. Sandbox scenarios with low thresholds now show fewer approvals, which is the correct answer.
+
+## D-26: Duplicates are checked across uploaded batches; recurring bills are named, and can be recognised behind a setting
+
+**Decision.**
+- *Shared history.* Uploaded batches share one invoice history, rebuilt in order from saved batches on restart, and duplicate checks run against it. Demo replays do not share it, because they re-run the same fixed sample.
+- *Recurring bills.* A bill on the same PO for the same amount with a new invoice number, at least 25 days after the earlier one, is described as a probable recurring bill instead of a bare duplicate. With `recognise_recurring_bills` on, it raises no duplicate finding at all. The setting defaults off.
+- *Dashboard.* It counts duplicate flags, and how many people confirmed or dismissed them.
+
+**Evidence.**
+- *Cost of duplicates.* Duplicate payments are the costliest AP error in the public record (AP-051, AP-052).
+- *Noisy warnings.* Users say most duplicate warnings are recurring bills, which trains them to ignore warnings (AP-003 to AP-005).
+- *Scope gap.* The README listed within-batch checks as a limitation.
+
+**Rationale.**
+- *Why the setting defaults off.* Dropping a warning can let an invoice be paid that is escalated today, so CLAUDE.md rule 3 puts it behind a setting that keeps today's behaviour.
+- *Why little would change today.* In this engine a recurring bill on a blanket PO still escalates as a part-bill (D-19).
+- *The flag counts.* They make the warning's precision visible, which is the complaint incumbents face.
+
+**Limits.**
+- History covers invoices processed by this tool only.
+- One process, no locking (D-23).
+
+## D-27: The property scenario is a separate billback auditor, not purchase-order matching
+
+**Decision.**
+- *Removed.* The earlier property example mapped rate card to purchase order and task log to goods receipt. Its data is re-homed as a facilities-services AP sample.
+- *Added.* Short-term rental work is now a separate module, `scenarios/str_billback`, with its own data model shaped like Guesty's public API, seven deterministic checks, owner-charge explanations and its own decision log.
+- *Tolerance.* An expense may exceed its rate card or agreed quote by 5% (`billback_rate_tolerance`). Owner markups must match the management agreement exactly.
+
+**Evidence.**
+- *No POs.* The independent research found no purchase order object in Guesty's Open API or help centre, and lists PO matching for vacation rentals under features to avoid.
+- *The real gap.* It found expense-on-task without a documented rate check or approval step, and one first-hand complaint about billing back completed tasks (GU-001).
+- *What is already served.* The bigger pains, payout, statements and trust accounting, are served by existing tools.
+
+**Rationale.** Reusing the AP engine with renamed fields looked efficient but described a workflow the domain does not have. A separate module shows the same principles in a model that fits:
+- facts from deterministic checks;
+- not-checked states;
+- a person's decision before money moves;
+- explanations whose figures trace to records.
+
+It also keeps the speculative work removable.
+
+**Cost and limits.**
+- *Placeholder figures.* The 5% tolerance and the 25-day recurring interval (D-26) are placeholders, not researched figures.
+- *Untested need.* Evidence for the need is moderate at best, and untested with any manager (AS04, AS13, AS14).
+- *Partner territory.* Topkey already sells billback into Guesty, so a platform may see this as partner territory.
+
+## D-28: Approval authority follows what authorised the spend, and the agent's limit is stated
+
+**Decision.**
+- *Approver role.* Approving an invoice now also needs the approver role when no PO authorises the spend (E05), when the PO is closed (E06), or when the invoice bills for goods or work not yet received (E03).
+- *Notes.* Approving any invoice with an exception needs a note.
+- *Resubmissions.* An invoice resembling one a person rejected is escalated, not auto-rejected, because it may be the corrected resubmission.
+- *Agent limit.* A new setting, `agent_approval_limit`, caps the size of invoice the agent may approve alone. It defaults to none, today's behaviour, and the controller summary says so in words.
+
+**Evidence.** The final finance-operations review of 25 December found:
+- an analyst could approve an invoice with no PO and ten checks not run, without a note;
+- a rejected invoice resent with a PO reference scored 0.90 as a duplicate and would be auto-rejected;
+- the agent auto-approves invoices of any size, while a person needs the approver role above £10,000. On the synthetic set that is 103 of 340 automatic approvals.
+
+**Rationale.** Spend that no open PO and receipt cover is the budget holder's call. The agent limit is not switched on here: removing about 30% of automatic approvals is a trade-off for the owner. Hiding the inconsistency would be worse than either choice, so it is reported.
+
+**Cost.** More invoices need an approver: no-PO, closed-PO and short-delivery approvals. That is the control a finance team would expect, at the price of slower approvals for those categories.

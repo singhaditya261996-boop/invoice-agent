@@ -9,7 +9,9 @@ export type Mode = "demo" | "live" | "offline";
 export type Code = "clean" | "E01" | "E02" | "E03" | "E04" | "E05" | "E06" | "E07" | "E08";
 export type Action = "auto_approve" | "auto_reject" | "escalate";
 export type Band = "green" | "amber" | "red";
-export type Decision = "approve" | "reject" | "hold";
+export type Decision = "approve" | "reject" | "hold" | "send_to_approver" | "request_credit_note";
+export type Role = "analyst" | "approver";
+import type { Status } from "./format";
 export type OverrideReason =
   | "agent_misidentified_po"
   | "amount_difference_is_contractual_adjustment"
@@ -25,6 +27,8 @@ export interface BatchSummary {
   name: string;
   mode: Mode;
   shadow_mode: boolean;
+  domain?: string;
+  counts?: Partial<Record<Status, number>>;
   status: "queued" | "processing" | "complete";
   created_at: string;
   total: number;
@@ -49,6 +53,11 @@ export interface ResultRow {
   summary: string;
   review: Decision | null;
   is_override: boolean;
+  status: Status;
+  reason: string;
+  difference: string | null;
+  due_date: string | null;
+  currency: string;
 }
 
 export interface LineItem {
@@ -112,6 +121,7 @@ export interface Brief {
   what_i_could_not_resolve: string;
   recommended_action: string;
   evidence: string[];
+  narrative_source?: "template" | "ai";
 }
 
 export interface InvoiceResult {
@@ -160,14 +170,30 @@ export interface Review {
   reason: OverrideReason | null;
   note: string | null;
   analyst: string;
+  role?: Role;
   created_at: string;
   proposed_action?: Action | null;
   agrees_with_proposal?: boolean | null;
 }
 
+export interface Check {
+  label: string;
+  outcome: "passed" | "failed" | "not_checked";
+  source: string;
+}
+
 export interface ResultDetail {
   result: InvoiceResult;
   review: Review | null;
+  history: Review[];
+  status: Status;
+  reason: string;
+  difference: string | null;
+  checks: Check[];
+  patterns: string[];
+  needs_approver: string | null;
+  recommended: Decision;
+  recommended_why: string;
 }
 
 export interface Dashboard {
@@ -194,6 +220,10 @@ export interface Dashboard {
 export interface AgentConfig {
   default_mode: Mode;
   llm_model: string;
+  llm_replayed?: boolean;
+  live_allowed?: boolean;
+  analyst_approval_limit?: string;
+  billback_demo_enabled?: boolean;
   tolerance: { pct: string; absolute_gbp: string; rule: string };
   auto_approve_confidence: number;
   auto_reject_duplicate_confidence: number;
@@ -290,6 +320,15 @@ export interface ShadowReport {
   would_have_rejected: ShadowCase[];
 }
 
+export interface ReviewBody {
+  decision: Decision;
+  new_code?: Code | null;
+  reason?: OverrideReason | null;
+  note?: string;
+  analyst: string;
+  role: Role;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -326,7 +365,8 @@ export interface ResultFilters {
   action?: Action;
   band?: Band;
   reviewed?: boolean;
-  sort?: "order" | "confidence";
+  sort?: "order" | "confidence" | "due";
+  status?: string;
   limit?: number;
   offset?: number;
 }
@@ -335,7 +375,8 @@ const liveApi = {
   config: () => request<AgentConfig>("/config"),
   batches: () => request<BatchSummary[]>("/batches"),
   batch: (id: string) => request<BatchSummary>(`/batches/${id}`),
-  createDemo: (body: { mode: Mode; input: "structured" | "documents"; limit?: number; shadow_mode?: boolean }) =>
+  createDemo: (body: { mode: Mode; input: "structured" | "documents"; limit?: number; shadow_mode?: boolean;
+    dataset?: "ap" | "facilities" }) =>
     request<BatchSummary>("/batches/demo", json(body)),
   createBatch: (body: unknown) => request<BatchSummary>("/batches", json(body)),
   results: (id: string, f: ResultFilters) => {
@@ -344,8 +385,9 @@ const liveApi = {
     return request<ResultRow[]>(`/batches/${id}/results?${q}`);
   },
   result: (id: string, doc: string) => request<ResultDetail>(`/batches/${id}/results/${doc}`),
-  review: (id: string, doc: string, body: { decision: Decision; new_code?: Code | null; reason?: OverrideReason | null;
-    note?: string; analyst: string }) => request<Review>(`/batches/${id}/results/${doc}/review`, json(body)),
+  review: (id: string, doc: string, body: ReviewBody) => request<Review>(`/batches/${id}/results/${doc}/review`, json(body)),
+  decisions: (id: string) => request<Review[]>(`/batches/${id}/decisions`),
+  decisionsUrl: (id: string) => `${BASE}/batches/${id}/decisions?format=csv`,
   dashboard: (id: string) => request<Dashboard>(`/batches/${id}/dashboard`),
   purchaseOrder: (id: string, po: string) => request<PurchaseOrder>(`/batches/${id}/purchase-orders/${po}`),
   goodsReceipt: (id: string, po: string) =>
@@ -366,9 +408,39 @@ const liveApi = {
   shadow: (id: string) => request<ShadowReport>(`/batches/${id}/shadow`),
   simulate: (id: string, indices: PolicyIndices) =>
     request<PolicySimulation>(`/batches/${id}/simulate`, json(scenarioBody(indices))),
+  billback: () => request<BillbackView>("/billback"),
+  billbackReview: (id: string, body: { decision: "approve" | "correct"; note?: string; corrected_amount?: string;
+    analyst: string; role: Role }) => request<BillbackEvent>(`/billback/items/${id}/review`, json(body)),
+  billbackExplanation: (chargeId: string, body: { decision: "approve" | "edit"; text?: string; analyst: string }) =>
+    request<BillbackEvent>(`/billback/charges/${chargeId}/explanation`, json(body)),
+  billbackAuditUrl: () => `${BASE}/billback/audit?format=csv`,
   auditUrl: (id: string, action?: Action) =>
     `${BASE}/batches/${id}/audit?format=csv${action ? `&action=${action}` : ""}`,
 };
+
+export interface BillbackFinding { check: string; title: string; detail: string; expected: string | null;
+  actual: string | null; evidence: string[] }
+export interface BillbackEvent { subject: string; kind: "item" | "explanation"; decision: string; note: string | null;
+  corrected_amount: string | null; text: string | null; analyst: string; role: string; actor_type: string;
+  settings_version: string; created_at: string }
+export interface BillbackItem {
+  id: string; kind: "task" | "expense"; listingId: string; listing: string; ownerId: string; vendor: string;
+  taskId: string | null; expenseId: string | null; chargeId: string | null; description: string;
+  amount: string | null; at_stake: string | null; status: "flagged" | "not_checked" | "clean";
+  findings: BillbackFinding[]; not_checked: { check: string; label: string; reason: string }[]; passed: string[];
+  resolution: BillbackEvent | null; history: BillbackEvent[];
+}
+export interface OwnerChargeView {
+  chargeId: string; itemId: string; ownerId: string; owner: string; listing: string; amount: string; text: string;
+  figures: Record<string, string>; unverified: string[]; blocked_by: string[]; unresolved: string[];
+  state: "draft" | "approve" | "edit"; edited_by: string | null; source: string;
+}
+export interface BillbackView {
+  name: string; settings_version: string;
+  summary: { records: number; flagged: number; not_checked: number; clean: number; resolved: number;
+    by_check: Record<string, number>; missed_billbacks_value: string };
+  checks: Record<string, string>; items: BillbackItem[]; owner_charges: OwnerChargeView[];
+}
 
 // Chosen at build time. staticApi imports only types from this module, so there is no runtime cycle.
 export const api = (STATIC_DEMO ? staticApi : liveApi) as typeof liveApi;

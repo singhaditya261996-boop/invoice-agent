@@ -28,6 +28,7 @@ from app.models import (
     Invoice,
     MatchResult,
     POStatus,
+    SkippedCheck,
     ValidationResult,
 )
 
@@ -51,7 +52,11 @@ GR_NOTES_SCHEMA = {
 }
 
 _SHORTFALL_WORDS = re.compile(
-    r"\b(returned|return|rejected|damaged|missing|short|backorder|back-order|partial|faulty|sent back)\b", re.I)
+    r"\b(returned|return|rejected|refused|damaged|broken|crushed|leaking|missing|short|shortfall|backorder|"
+    r"back-order|back order|partial|faulty|defective|sent back|wrong|incorrect|replace|replaced|replacement|"
+    r"not as ordered|to follow|outstanding|quarantined?|quarantining|hold|awaiting|disputed?)\b|"
+    r"\bonly (got|received|delivered)\b|\b\d+ of \d+\b|\bdo not pay\b|\bdon'?t pay\b|"
+    r"\bpending (qa|inspection|sign-?off|approval|check)", re.I)
 _UNITS = re.compile(r"(\d+)\s*(?:units?\b|x\b|missing\b)", re.I)
 
 
@@ -127,15 +132,22 @@ def validate(
         # Amount vs tolerance (E01 / E02)
         found += _check_amount(invoice, po, settings, checked)
 
+        # Line prices that offset each other, so the total still matches (E02)
+        found += _check_offsetting_prices(invoice, po, settings)
+
         # Line items and quantities vs PO and GR (E03), GR notes (LLM)
         gr = lookup_goods_receipt(store, po.po_number)
         found += _check_quantities(invoice, po, gr, llm, checked)
+        found += _check_receipt_date(po, gr)
 
     # Line arithmetic (E02): documents that fail this never get here, but structured input does
     found += _check_line_arithmetic(invoice)
 
     # Tax (E07): independent of the PO
     found += _check_tax(invoice, settings, checked)
+
+    # Invoice details (E02): without these it is not a valid VAT invoice, or cannot be duplicate-checked
+    found += _check_invoice_details(invoice)
 
     # Duplicates (E04)
     duplicates = _check_duplicate(invoice, po, store, settings, checked)
@@ -146,7 +158,28 @@ def validate(
     if po and not duplicates:
         found += _check_billed_to_date(invoice, po, store, settings)
 
-    return ValidationResult(discrepancies=found, checks_performed=checked, goods_receipt=gr)
+    return ValidationResult(discrepancies=found, checks_performed=checked, goods_receipt=gr,
+                            checks_not_performed=_skipped(po, gr))
+
+
+# What each check needs, so a check that cannot run is listed, not silently left out (D-25).
+_PO_CHECKS = [
+    ("po_status", "PO is open"), ("supplier_name", "Supplier matches the PO"), ("currency", "Currency matches the PO"),
+    ("amount", "Amount within tolerance of the PO"), ("offsetting_prices", "Line prices match the PO"),
+    ("quantity", "Quantities match the PO"), ("billed_to_date", "PO not already fully billed"),
+]
+_GR_CHECKS = [
+    ("goods_receipt", "Billed quantities were received"), ("gr_notes", "Delivery notes report no problem"),
+    ("receipt_date", "Receipt dated after the PO"),
+]
+
+
+def _skipped(po, gr: GoodsReceipt | None) -> list[SkippedCheck]:
+    if po is None:
+        return [SkippedCheck(check=c, label=l, reason="no purchase order matched") for c, l in _PO_CHECKS + _GR_CHECKS]
+    if gr is None:
+        return [SkippedCheck(check=c, label=l, reason="no goods receipt found") for c, l in _GR_CHECKS]
+    return []
 
 
 def _check_supplier(invoice: Invoice, po_name: str, checked: list[str]) -> list[Discrepancy]:
@@ -160,6 +193,21 @@ def _check_supplier(invoice: Invoice, po_name: str, checked: list[str]) -> list[
         check="supplier_name", field="supplier_name", invoice_value=invoice.supplier_name, reference_value=po_name,
         detail=f"Invoice supplier {invoice.supplier_name!r} vs PO supplier {po_name!r} (similarity {similarity:.2f})",
         suggested_code=EC.E08, confidence=0.85 if similarity >= 0.85 else 0.95,
+    )]
+
+
+def _check_invoice_details(invoice: Invoice) -> list[Discrepancy]:
+    problems = []
+    if not invoice.invoice_number.strip():
+        problems.append("no invoice number")
+    if invoice.due_date < invoice.invoice_date:
+        problems.append(f"due date {invoice.due_date} is before the invoice date {invoice.invoice_date}")
+    if not problems:
+        return []
+    return [Discrepancy(
+        check="invoice_details", field="invoice", invoice_value=invoice.invoice_number,
+        detail="The invoice is incomplete: " + "; ".join(problems),
+        suggested_code=EC.E02, confidence=0.97,
     )]
 
 
@@ -225,6 +273,37 @@ def _check_amount(invoice: Invoice, po, settings: Settings, checked: list[str]) 
         detail=(f"Invoice subtotal {gbp(invoice.subtotal)} vs PO total {gbp(po.total_amount)}: "
                 f"difference {gbp(delta, signed=True)} ({pct:+.2%}), tolerance {gbp(limit)}"),
         suggested_code=EC.E01 if within else EC.E02, confidence=0.97,
+    )]
+
+
+def _check_offsetting_prices(invoice: Invoice, po, settings: Settings) -> list[Discrepancy]:
+    """Line prices that differ from the PO in both directions can net to the PO total. The amount check
+    passes, but the invoice does not match what was ordered (v2 held-out case price-10)."""
+    po_lines = {description_key(l.description): l for l in po.line_items}
+    deltas = [l.quantity * (l.unit_price - po_lines[k].unit_price) for l in invoice.line_items
+              if (k := description_key(l.description)) in po_lines]
+    limit = money(settings.tolerance_for(po.supplier_id, po.cost_centre).limit_for(po.total_amount))
+    gross, net = sum((abs(d) for d in deltas), Decimal(0)), sum(deltas, Decimal(0))
+    if gross <= limit or abs(net) > limit:  # no real price change, or the amount check already caught it
+        return []
+    return [Discrepancy(
+        check="offsetting_prices", field="line_items", invoice_value=str(gross), reference_value=str(net),
+        detail=(f"Line prices differ from PO {po.po_number} by {gbp(gross)} in total but offset each other "
+                f"(net {gbp(net, signed=True)}), so the total matches while the lines do not"),
+        suggested_code=EC.E02, confidence=0.9,
+    )]
+
+
+def _check_receipt_date(po, gr: GoodsReceipt | None) -> list[Discrepancy]:
+    """Goods recorded as received before they were ordered: a data error or a retrospective PO."""
+    if not gr or gr.receipt_date >= po.order_date:
+        return []
+    return [Discrepancy(
+        check="receipt_date", field="goods_receipt.receipt_date", invoice_value=str(gr.receipt_date),
+        reference_value=str(po.order_date),
+        detail=(f"Goods receipt {gr.gr_number} is dated {gr.receipt_date}, before PO {po.po_number} was raised "
+                f"on {po.order_date}"),
+        suggested_code=EC.E03, confidence=0.8,
     )]
 
 
@@ -329,22 +408,37 @@ def _check_duplicate(invoice: Invoice, po, store: DataStore, settings: Settings,
         checked.append(f"No prior invoice from this supplier for {gbp(invoice.total_amount)} "
                        f"within ±{settings.duplicate_date_window_days} day(s), or with the same invoice number")
         return []
+    # An exact resend (same invoice number) outranks any other reading, such as a recurring bill (final review).
+    hits = sorted(hits, key=lambda h: h[0].invoice.invoice_number != invoice.invoice_number)
     prior, basis = hits[0]
     same_number = prior.invoice.invoice_number == invoice.invoice_number
     same_po = po is not None and prior.po_number == po.po_number
     ref = f"{prior.doc_id} / {prior.invoice.invoice_number}" if prior.doc_id else prior.invoice.invoice_number
-    if not prior.verified:
+    if prior.rejected_by_person:
+        # Resubmitting a rejected invoice is what suppliers are asked to do. A person decides whether this is it.
+        confidence = 0.8
+        detail = (f"Resembles invoice {prior.invoice.invoice_number} ({prior.doc_id}), which a person rejected; "
+                  "this may be the corrected resubmission")
+    elif not prior.verified:
         # The prior's data is unreliable, so never auto-reject on it; but never let this through either.
         confidence = 0.8
         detail = (f"Resembles invoice {prior.invoice.invoice_number} ({prior.doc_id}), which is awaiting manual "
                   "data entry (same supplier and invoice number, PO reference, or amount); this may be a "
                   "resubmission of it")
     elif basis == "po":
-        # Could be a resubmission (or a misread date); could be a legitimate equal instalment. A human decides.
+        # Could be a resubmission (or a misread date); could be a legitimate equal instalment. A human decides,
+        # unless the pattern is a recurring bill and that recognition is switched on (D-26).
         days = abs((invoice.invoice_date - prior.invoice.invoice_date).days)
+        recurring = not same_number and days >= settings.recurring_bill_min_days
+        if recurring and settings.recognise_recurring_bills:
+            checked.append(f"Same PO {po.po_number} and amount as {prior.invoice.invoice_number}, {days} days earlier, "
+                           "with a new invoice number: treated as a recurring bill, not a duplicate")
+            return []
         confidence = 0.8
         detail = (f"Same PO {po.po_number} and amount ({gbp(invoice.total_amount)}) as prior invoice "
-                  f"{prior.invoice.invoice_number}, dated {days} days apart")
+                  f"{prior.invoice.invoice_number}, dated {days} days apart"
+                  + (" with a new invoice number: probably a recurring bill; check the service period" if recurring
+                     else ""))
     elif basis == "invoice_number":
         confidence = 0.8
         detail = (f"Same supplier and invoice number as prior invoice {prior.invoice.invoice_number} "

@@ -2,7 +2,7 @@
 
 Where InvoiceAgent sits among products that already handle invoice exceptions with AI, what they do
 that it does not, and what — if anything — is distinctive about it. Researched December 2026 from
-public material. **Almost all of it is vendor marketing**, so it describes what vendors say their
+public material, and updated on 25 December 2026 after an independent review (see [evidence review](research/evidence-review.md)). **Almost all of it is vendor marketing**, so it describes what vendors say their
 products do, not what they demonstrably do; performance figures are omitted for that reason.
 
 ## The market in one paragraph
@@ -34,29 +34,44 @@ and portals, extraction across many languages and formats, learning from years o
 history, security certifications, and customers. InvoiceAgent is a prototype on synthetic data, and
 nothing below changes that.
 
-## What might be distinctive
+## 2026 releases that changed this page
 
-These are ideas, not moats; any of the vendors above could build them. Each is something **not found
-in the public material reviewed**, which is weaker than "they do not do it".
+Added 25 December 2026 from an independent desk review of 19 AP vendors, 12 accounting platforms and 26 property platforms. The review's competitor matrix holds the source URLs for each row. These are vendor claims, not tested capabilities.
 
-1. **Authority is separate from confidence.** The public descriptions gate autonomy mainly on
-   confidence and rules. InvoiceAgent adds a per-category permission that no confidence can override
-   — paying above the PO is never the agent's call
-   ([D-16](decision-log.md#d-16-autonomy-is-recommended-by-evidence-never-widened-by-the-agent-itself)) —
-   and a third test: does an action exist that settles the exception at the right amount
-   ([D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))?
-2. **Autonomy is a decision with a number attached.** The policy sandbox shows which invoices would
-   change hands under a proposed rule, the money that would then be paid unseen, and whether those
-   bills are wrong. Vendors describe configurable thresholds; not the cost of changing them.
-3. **Autonomy is earned on evidence, with a statistical bar.** Recommendations to widen require a
-   minimum sample and an upper confidence bound, and shadow mode measures agreement on a customer's
-   own invoices before anything is switched on.
+| Vendor | What changed |
+|---|---|
+| **Basware** | A Matching Agent (September 2026) that explains why a three-way match failed and recommends fixes. "Scenario Simulation" appears on a customer roadmap page, enterprise, with no confirmed release date |
+| **Nanonets** | An AP agent with a user-set confidence threshold, sign-off modes and a decision log |
+| **Phacet Labs** | A three-way matching agent with tolerances, confidence scores and logged human decisions, on Pennylane, Sage and NetSuite |
+| **Business Central** (Microsoft) | A Payables Agent that proposes PO line matches, with human review on every draft |
+| **Yardi** | Smart Approval (May 2026): confidence-gated approval with a plain-language decision log, in property management |
+| **AppFolio** | Realm-X accounting features, including flags for duplicate and irregular bills (property management) |
+| **Coupa** | Acquired Rossum (May 2026) |
+
+**What this means: explanations and confidence routing are now common.** An agent that explains a failed match in plain language and routes by confidence is what Basware, Nanonets, Phacet, Yardi and others now sell. InvoiceAgent's briefs and confidence bands are table stakes, not a differentiator.
+
+## What might still be distinctive
+
+Narrowed in December 2026. Both items below were **not found in the public material reviewed**, which is weaker than "nobody does it". Any large vendor could add them in a release cycle.
+
+1. **Shadow mode that reports agreement before the agent may act.** The agent proposes and people decide every invoice. The dashboard then reports agreement by category, and every invoice a person stopped that the agent would have paid ([D-17](decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)). None of the 19 AP vendors reviewed described this.
+2. **A policy sandbox that replays a batch under proposed autonomy rules.** It names the invoices that would change hands, the money that would then be paid unseen, and whether those bills are wrong ([D-18](decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions)). The closest found is Basware's Scenario Simulation, listed on a roadmap page, not confirmed as released.
+
+**Design choices, not differentiators:**
+- Authority kept separate from confidence (D-16);
+- checks that could not run never count towards approval (D-25);
+- a controller summary with rule versions (brief 004).
+
+Vendors may well do these without saying so publicly.
+
+**Not tested with any buyer.** Whether controllers would require a shadow-mode agreement report before enabling autonomy is untested. It is the riskiest assumption behind this whole page (AS06, AS18 in the research's assumptions register).
 
 ## What that implies
 
 - **It is a feature set, not a company.** As a standalone AP product it would compete with suites
   that already own the ERP connection and the customer. The transferable part is the trust and
-  governance layer — what a controller needs to see before signing off autonomy.
+  governance layer: what a controller needs to see before signing off autonomy. The independent review of
+  December 2026 reached the same conclusion: the strongest path is a feature or integration for existing platforms.
 - **The buyer for that layer is the controller,** not the AP team. That changes the pitch from "saves
   analyst time" ([business case](business-case.md)) to "lets you prove the agent is safe before you
   let it act", and it makes the controller interview in the [research plan](research/research-plan.md)

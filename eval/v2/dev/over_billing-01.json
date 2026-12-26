@@ -1,0 +1,109 @@
+{
+  "id": "over_billing-01",
+  "category": "over_billing",
+  "description": "Two stage invoices of 60% each against one PO: cumulative 120%.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-18001",
+      "supplier_name": "Fenwick Laboratory Supplies Ltd",
+      "supplier_id": "SUP-1018",
+      "order_date": "2026-09-15",
+      "delivery_date": "2026-09-29",
+      "line_items": [
+        {
+          "description": "Laboratory fridge, 400L, spark-free",
+          "quantity": "2",
+          "unit_price": "2450.00",
+          "total": "4900.00"
+        }
+      ],
+      "total_amount": "4900.00",
+      "currency": "GBP",
+      "cost_centre": "CC-LAB-610",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-18001",
+      "po_number": "PO-18001",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Laboratory fridge, 400L, spark-free",
+          "quantity_received": "2"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "over_billing-01-inv1",
+      "invoice": {
+        "invoice_number": "FLS-30101",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-18001",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Laboratory fridge, 400L, spark-free - stage payment 60%",
+            "quantity": "1.2",
+            "unit_price": "2450.00",
+            "tax": "588.00",
+            "total": "2940.00"
+          }
+        ],
+        "subtotal": "2940.00",
+        "tax_amount": "588.00",
+        "total_amount": "3528.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "over_billing-01-inv2",
+      "invoice": {
+        "invoice_number": "FLS-30140",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-18001",
+        "invoice_date": "2026-10-27",
+        "due_date": "2026-11-26",
+        "line_items": [
+          {
+            "description": "Laboratory fridge, 400L, spark-free - stage payment 60%",
+            "quantity": "1.2",
+            "unit_price": "2450.00",
+            "tax": "588.00",
+            "total": "2940.00"
+          }
+        ],
+        "subtotal": "2940.00",
+        "tax_amount": "588.00",
+        "total_amount": "3528.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "over_billing-01-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Partial (60%) invoice: total not within tolerance of the PO.",
+      "issue": "multiple_pos"
+    },
+    {
+      "doc_id": "over_billing-01-inv2",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Together with the earlier invoice, billing reaches 120% of the PO.",
+      "issue": "over_billing"
+    }
+  ]
+}

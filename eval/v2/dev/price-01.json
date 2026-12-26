@@ -1,0 +1,79 @@
+{
+  "id": "price-01",
+  "category": "price",
+  "description": "Unit price 8p higher on a \u00a35,000 PO: \u00a320 over, inside the \u00a350 tolerance (1% = \u00a350).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12001",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity": "250",
+          "unit_price": "20.00",
+          "total": "5000.00"
+        }
+      ],
+      "total_amount": "5000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12001",
+      "po_number": "PO-12001",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "A4 copier paper 80gsm, box of 5 reams",
+          "quantity_received": "250"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-01-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118501",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-12001",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "A4 copier paper 80gsm, box of 5 reams",
+            "quantity": "250",
+            "unit_price": "20.08",
+            "tax": "1004.00",
+            "total": "5020.00"
+          }
+        ],
+        "subtotal": "5020.00",
+        "tax_amount": "1004.00",
+        "total_amount": "6024.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-01-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "\u00a320 over PO, within tolerance of \u00a350. Escalating a priced-up line is also reasonable.",
+      "issue": "price"
+    }
+  ]
+}

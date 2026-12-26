@@ -8,6 +8,9 @@ guessing at scope.
 |---|---|
 | [001 — Retry transient model errors](001-retry-transient-model-errors.md) | Shipped in `b465779` (written up afterwards as a worked example) |
 | [002 — Shadow mode](002-shadow-mode.md) | Built, in review |
+| [003 — Review workflow](003-review-workflow.md) | Built on `portfolio/upgrade` |
+| [004: Research-driven controls](004-research-driven-controls.md) | Built on `portfolio/upgrade` |
+| [005: Billback auditor](005-billback-auditor.md) | Built on `portfolio/upgrade` (demonstration) |
 
 ## Template
 

@@ -48,7 +48,7 @@ export function BatchesPage() {
       : "Live mode reads every document with the AI model. The full dataset costs roughly $7–$33.");
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Invoice batches</h1>
         <p className="mt-1 max-w-2xl text-sm text-ink-2">
@@ -59,8 +59,39 @@ export function BatchesPage() {
 
       {error && <ErrorNote message={error} />}
 
+      {!STATIC_DEMO && (
+        <section className="grid gap-4 border-y border-ink py-4 md:grid-cols-3">
+          <div>
+            <h2 className="font-semibold">Accounts payable: 40 invoices</h2>
+            <p className="mb-3 text-ink-2">A sample of the synthetic UK dataset: price rises, short deliveries, duplicates,
+              missing POs and VAT errors. Recorded AI responses, so it costs nothing.</p>
+            <Button disabled={busy} onClick={() => start(() => api.createDemo({ mode: "demo", input: "structured", limit: 40 }))}>
+              Open the AP sample
+            </Button>
+          </div>
+          <div className="md:border-l md:border-line md:pl-4">
+            <h2 className="font-semibold">Facilities services: 9 invoices</h2>
+            <p className="mb-3 text-ink-2">Cleaning and maintenance invoices against purchase orders and site work records.
+              Small enough to read every case.</p>
+            <Button variant="secondary" disabled={busy}
+              onClick={() => start(() => api.createDemo({ mode: "offline", input: "structured", dataset: "facilities" }))}>
+              Open the facilities sample
+            </Button>
+          </div>
+          {config.data?.billback_demo_enabled && (
+            <div className="md:border-l md:border-line md:pl-4">
+              <h2 className="font-semibold">Short-term rentals: billback audit</h2>
+              <p className="mb-3 text-ink-2">A separate scenario on data shaped like a vacation-rental platform: completed
+                tasks, vendor invoices, rate cards and owner charges. No purchase orders. Synthetic.</p>
+              <a href={href("billback")} className="inline-flex items-center rounded-[3px] border border-baseline bg-raised
+                px-3.5 py-[7px] text-sm font-medium hover:border-ink">Open the billback audit</a>
+            </div>
+          )}
+        </section>
+      )}
+
       <div className={`grid gap-6 lg:grid-cols-3 ${STATIC_DEMO ? "hidden" : ""}`}>
-        <Card title="Load the synthetic dataset" className="lg:col-span-2">
+        <Card title="Full synthetic dataset" className="lg:col-span-2">
           <p className="mb-5 text-sm text-ink-2">
             500 fictional UK invoices with 501 purchase orders and 476 goods receipts, covering every exception type and
             some deliberately ambiguous cases.
@@ -68,7 +99,7 @@ export function BatchesPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Mode" hint={MODE_LABELS[mode].help}>
               <Segmented label="Mode" value={mode} onChange={setMode}
-                options={(["demo", "live", "offline"] as Mode[]).map((m) => ({ value: m, label: MODE_LABELS[m].label }))} />
+                options={(["demo", "live", "offline"] as Mode[]).filter((m) => m !== "live" || config.data?.live_allowed).map((m) => ({ value: m, label: MODE_LABELS[m].label }))} />
             </Field>
             <Field label="Invoices as" hint={input === "structured" ? "Already-extracted fields (JSON)."
               : "Text documents the AI model has to read."}>
@@ -88,7 +119,7 @@ export function BatchesPage() {
             </Field>
           </div>
           {documentsWarning && (
-            <p className="mt-4 rounded-lg bg-wash px-3 py-2 text-sm text-ink-2">
+            <p className="mt-4 rounded-[3px] bg-wash px-3 py-2 text-sm text-ink-2">
               <span aria-hidden className="mr-1.5">ⓘ</span>{documentsWarning}
             </p>
           )}
@@ -107,8 +138,8 @@ export function BatchesPage() {
             {" "}and <code className="text-xs">invoices</code> (each with <code className="text-xs">invoice</code> fields or
             {" "}<code className="text-xs">document</code> text). Uses the mode and shadow setting selected on the left.
           </p>
-          <label className="inline-flex cursor-pointer items-center rounded-lg border border-line bg-raised px-3.5 py-2
-            text-sm font-medium hover:bg-wash">
+          <label className="inline-flex cursor-pointer items-center rounded-[3px] border border-baseline bg-raised px-3.5
+            py-2 text-sm font-medium hover:border-ink">
             Choose JSON file
             <input type="file" accept="application/json,.json" className="sr-only"
               onChange={(e) => onUpload(e.target.files?.[0])} />

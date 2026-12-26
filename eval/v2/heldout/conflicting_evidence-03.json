@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-03",
+  "category": "conflicting_evidence",
+  "description": "Receipt notes say goods are on QA hold and not to be paid until sign-off.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25003",
+      "supplier_name": "Fenwick Laboratory Supplies Ltd",
+      "supplier_id": "SUP-1018",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Fume cupboard filter, carbon",
+          "quantity": "8",
+          "unit_price": "275.00",
+          "total": "2200.00"
+        }
+      ],
+      "total_amount": "2200.00",
+      "currency": "GBP",
+      "cost_centre": "CC-LAB-610",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25003",
+      "po_number": "PO-25003",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Fume cupboard filter, carbon",
+          "quantity_received": "8"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Quarantined pending QA inspection. Do not pay until QA sign-off."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-03-inv1",
+      "invoice": {
+        "invoice_number": "FLS-30301",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-25003",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Fume cupboard filter, carbon",
+            "quantity": "8",
+            "unit_price": "275.00",
+            "tax": "440.00",
+            "total": "2200.00"
+          }
+        ],
+        "subtotal": "2200.00",
+        "tax_amount": "440.00",
+        "total_amount": "2640.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Goods-in explicitly says not to pay yet.",
+      "issue": "conflicting_evidence"
+    }
+  ]
+}

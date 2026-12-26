@@ -1,0 +1,84 @@
+{
+  "id": "over_billing-05",
+  "category": "over_billing",
+  "description": "Unordered \u00a3120 installation charge on a \u00a33,000 PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-18005",
+      "supplier_name": "Vantage Signage Ltd",
+      "supplier_id": "SUP-1025",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Signage, aluminium composite, 1200x800",
+          "quantity": "5",
+          "unit_price": "600.00",
+          "total": "3000.00"
+        }
+      ],
+      "total_amount": "3000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-18005",
+      "po_number": "PO-18005",
+      "receipt_date": "2026-10-20",
+      "line_items": [
+        {
+          "description": "Signage, aluminium composite, 1200x800",
+          "quantity_received": "5"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "over_billing-05-inv1",
+      "invoice": {
+        "invoice_number": "VS-2131",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO-18005",
+        "invoice_date": "2026-10-21",
+        "due_date": "2026-11-20",
+        "line_items": [
+          {
+            "description": "Signage, aluminium composite, 1200x800",
+            "quantity": "5",
+            "unit_price": "600.00",
+            "tax": "600.00",
+            "total": "3000.00"
+          },
+          {
+            "description": "Installation, two operatives",
+            "quantity": "1",
+            "unit_price": "120.00",
+            "tax": "24.00",
+            "total": "120.00"
+          }
+        ],
+        "subtotal": "3120.00",
+        "tax_amount": "624.00",
+        "total_amount": "3744.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "over_billing-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Installation not on the PO; \u00a3120 over a \u00a330 tolerance.",
+      "issue": "over_billing"
+    }
+  ]
+}

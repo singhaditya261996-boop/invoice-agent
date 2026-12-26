@@ -1,0 +1,127 @@
+{
+  "tester": "SIM-T03",
+  "session_seed": 7,
+  "simulated": true,
+  "decisions": [
+    {
+      "case_id": "DOC-0299",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 40914
+    },
+    {
+      "case_id": "DOC-0311",
+      "condition": "without_brief",
+      "decision": "do_not_pay",
+      "ms": 8806
+    },
+    {
+      "case_id": "DOC-0361",
+      "condition": "without_brief",
+      "decision": "do_not_pay",
+      "ms": 43364
+    },
+    {
+      "case_id": "DOC-0060",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 34506
+    },
+    {
+      "case_id": "DOC-0462",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 45866
+    },
+    {
+      "case_id": "DOC-0187",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 25647
+    },
+    {
+      "case_id": "DOC-0093",
+      "condition": "without_brief",
+      "decision": "do_not_pay",
+      "ms": 47907
+    },
+    {
+      "case_id": "DOC-0023",
+      "condition": "with_brief",
+      "decision": "pay",
+      "ms": 33145
+    },
+    {
+      "case_id": "DOC-0063",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 56529
+    },
+    {
+      "case_id": "DOC-0079",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 16470
+    },
+    {
+      "case_id": "DOC-0337",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 44789
+    },
+    {
+      "case_id": "DOC-0365",
+      "condition": "with_brief",
+      "decision": "pay",
+      "ms": 11678
+    },
+    {
+      "case_id": "DOC-0046",
+      "condition": "with_brief",
+      "decision": "pay",
+      "ms": 31903
+    },
+    {
+      "case_id": "DOC-0070",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 21096
+    },
+    {
+      "case_id": "DOC-0397",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 39780
+    },
+    {
+      "case_id": "DOC-0486",
+      "condition": "without_brief",
+      "decision": "do_not_pay",
+      "ms": 30680
+    },
+    {
+      "case_id": "DOC-0176",
+      "condition": "with_brief",
+      "decision": "pay",
+      "ms": 43396
+    },
+    {
+      "case_id": "DOC-0059",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 48137
+    },
+    {
+      "case_id": "DOC-0155",
+      "condition": "without_brief",
+      "decision": "pay",
+      "ms": 47312
+    },
+    {
+      "case_id": "DOC-0052",
+      "condition": "with_brief",
+      "decision": "do_not_pay",
+      "ms": 23047
+    }
+  ]
+}

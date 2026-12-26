@@ -1,0 +1,109 @@
+{
+  "id": "duplicate-04",
+  "category": "duplicate",
+  "description": "Same invoice resubmitted with the number reformatted (INV-00731 vs INV731).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14004",
+      "supplier_name": "Fenwick Laboratory Supplies Ltd",
+      "supplier_id": "SUP-1018",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Lab balance calibration, on site",
+          "quantity": "3",
+          "unit_price": "145.00",
+          "total": "435.00"
+        }
+      ],
+      "total_amount": "435.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14004",
+      "po_number": "PO-14004",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Lab balance calibration, on site",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-04-inv1",
+      "invoice": {
+        "invoice_number": "INV-00731",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-14004",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Lab balance calibration, on site",
+            "quantity": "3",
+            "unit_price": "145.00",
+            "tax": "87.00",
+            "total": "435.00"
+          }
+        ],
+        "subtotal": "435.00",
+        "tax_amount": "87.00",
+        "total_amount": "522.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-04-inv2",
+      "invoice": {
+        "invoice_number": "INV731",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-14004",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Lab balance calibration, on site",
+            "quantity": "3",
+            "unit_price": "145.00",
+            "tax": "87.00",
+            "total": "435.00"
+          }
+        ],
+        "subtotal": "435.00",
+        "tax_amount": "87.00",
+        "total_amount": "522.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-04-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-04-inv2",
+      "action": "auto_reject",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same invoice number once punctuation and leading zeros are ignored; same supplier, PO, amount, date.",
+      "issue": "duplicate"
+    }
+  ]
+}

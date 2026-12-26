@@ -317,3 +317,82 @@ def test_the_model_can_still_add_a_warning_the_keywords_miss():
 def test_a_note_both_agree_is_fine_is_approved():
     r = _with_note("Delivered in full", indicates_shortfall=False, units_not_received=None, explanation="fine")
     assert outcome(r) == (EC.CLEAN, Action.AUTO_APPROVE)
+
+
+# ------------------------------------------------------------------ found by the independent v2 held-out set
+# These were wrongly approved by commit 4e4f7be on eval/v2 held-out cases. Fixed after seeing them, so the
+# post-fix held-out score is no longer an unbiased estimate (eval/v2/REPORT.md).
+
+
+def test_line_prices_that_offset_each_other_are_not_approved():
+    """v2 price-10: each line is off the PO price, in opposite directions, so the total still matches."""
+    r, = process(invoice(lines=(("Widget", 10, 105), ("Gadget", 5, 30))))
+    assert r.invoice_number and outcome(r)[1] == Action.ESCALATE
+    assert any(d.check == "offsetting_prices" for d in r.validation.discrepancies)
+
+
+def test_goods_received_before_they_were_ordered_are_not_approved():
+    """v2 conflicting_evidence-05: a receipt dated before the PO is a data error or a retrospective PO."""
+    early = receipt().model_copy(update={"receipt_date": date(2025, 12, 20)})
+    r, = process(invoice(), receipts=[early])
+    assert outcome(r)[1] == Action.ESCALATE
+
+
+@pytest.mark.parametrize("note", ["Quarantined pending QA inspection. Do not pay until QA sign-off.",
+                                  "On hold: awaiting inspection", "Disputed with supplier"])
+def test_delivery_notes_that_say_not_to_pay_are_not_approved(note):
+    """v2 conflicting_evidence-03."""
+    r, = process(invoice(), receipts=[receipt().model_copy(update={"notes": note})])
+    assert outcome(r)[1] == Action.ESCALATE
+
+
+# ------------------------------------------------------------------ brief 004: checks that did not run (D-25)
+
+
+def test_no_po_lists_po_checks_as_not_checked():
+    r, = process(invoice(ref=None, supplier_name="Unrelated Trading Ltd"))
+    assert r.match.matched_po is None
+    skipped = {s.check: s.reason for s in r.validation.checks_not_performed}
+    assert {"po_status", "amount", "quantity", "goods_receipt"} <= skipped.keys()
+    assert set(skipped.values()) == {"no purchase order matched"}
+
+
+def test_no_goods_receipt_lists_receipt_checks_as_not_checked():
+    r, = process(invoice(), receipts=[])
+    skipped = {s.check: s.reason for s in r.validation.checks_not_performed}
+    assert skipped["goods_receipt"] == "no goods receipt found" and "amount" not in skipped
+    full, = process(invoice())
+    assert full.validation.checks_not_performed == []
+
+
+@pytest.mark.parametrize("threshold", [0.95, 0.85, 0.5, 0.0])
+def test_no_auto_approval_when_a_required_check_did_not_run_even_with_loose_thresholds(threshold):
+    """Before D-25 a lowered threshold (the sandbox offers 85%) approved an invoice nobody had received."""
+    loose = S.model_copy(update={"auto_approve_confidence": threshold})
+    r, = process(invoice(), receipts=[], settings=loose)
+    assert outcome(r)[1] == Action.ESCALATE
+    assert "could not run" in r.classification.rationale
+
+
+# ------------------------------------------------------------------ D-28: from the final finance-ops review
+
+
+def test_an_agent_approval_limit_stops_large_automatic_approvals():
+    big = invoice(lines=(("Widget", 100, 100), ("Gadget", 5, 40)))
+    pos, grs = [po(lines=(("Widget", 100, 100), ("Gadget", 5, 40)))], [receipt((("Widget", 100), ("Gadget", 5)))]
+    r, = process(big, pos=pos, receipts=grs)
+    assert outcome(r)[1] == Action.AUTO_APPROVE  # today's default: no limit on the agent
+    capped = S.model_copy(update={"agent_approval_limit": D(10000)})
+    r, = process(big, pos=pos, receipts=grs, settings=capped)
+    assert outcome(r)[1] == Action.ESCALATE and "limit for the agent" in r.classification.rationale
+
+
+def test_a_resubmission_after_a_person_rejected_it_is_never_auto_rejected():
+    from app.agent.pipeline import InvoiceAgent
+    from app.agent.tools import DataStore
+    agent = InvoiceAgent(DataStore([po()], [receipt()]), S, None)
+    agent.store.record("B-1/DOC-1", invoice("INV-9"), po())
+    agent.store.processed[-1].rejected_by_person = True
+    r = agent.process(invoice("INV-9"), "DOC-2")
+    assert outcome(r) == (EC.E04, Action.ESCALATE)
+    assert "corrected resubmission" in r.validation.discrepancies[0].detail

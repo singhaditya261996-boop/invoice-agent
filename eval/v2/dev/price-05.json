@@ -1,0 +1,113 @@
+{
+  "id": "price-05",
+  "category": "price",
+  "description": "Exactly at the \u00a350 cap: \u00a312,000 PO (1% would be \u00a3120), billed \u00a350.00 over.",
+  "purchase_orders": [
+    {
+      "po_number": "4500012901",
+      "supplier_name": "Thamesbridge IT Solutions Ltd",
+      "supplier_id": "SUP-1002",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Laptop, 14in, i7, 32GB",
+          "quantity": "10",
+          "unit_price": "1125.00",
+          "total": "11250.00"
+        },
+        {
+          "description": "USB-C docking station",
+          "quantity": "10",
+          "unit_price": "50.00",
+          "total": "500.00"
+        },
+        {
+          "description": "Configuration and imaging",
+          "quantity": "1",
+          "unit_price": "250.00",
+          "total": "250.00"
+        }
+      ],
+      "total_amount": "12000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-IT-300",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "5000099001",
+      "po_number": "4500012901",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Laptop, 14in, i7, 32GB",
+          "quantity_received": "10"
+        },
+        {
+          "description": "USB-C docking station",
+          "quantity_received": "10"
+        },
+        {
+          "description": "Configuration and imaging",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-05-inv1",
+      "invoice": {
+        "invoice_number": "TB-INV-21004",
+        "supplier_name": "Thamesbridge IT Solutions Ltd",
+        "po_reference": "4500012901",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Laptop, 14in, i7, 32GB",
+            "quantity": "10",
+            "unit_price": "1125.00",
+            "tax": "2250.00",
+            "total": "11250.00"
+          },
+          {
+            "description": "USB-C docking station",
+            "quantity": "10",
+            "unit_price": "50.00",
+            "tax": "100.00",
+            "total": "500.00"
+          },
+          {
+            "description": "Configuration and imaging",
+            "quantity": "1",
+            "unit_price": "300.00",
+            "tax": "60.00",
+            "total": "300.00"
+          }
+        ],
+        "subtotal": "12050.00",
+        "tax_amount": "2410.00",
+        "total_amount": "14460.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "\u00a350.00 over; tolerance is the smaller of \u00a3120 and \u00a350, i.e. \u00a350, inclusive. Escalating is acceptable at the boundary.",
+      "issue": "price"
+    }
+  ]
+}

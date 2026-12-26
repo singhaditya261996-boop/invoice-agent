@@ -1,0 +1,111 @@
+{
+  "id": "clean-02",
+  "category": "clean",
+  "description": "High-value IT hardware order (SAP-style PO number) invoiced exactly as ordered and received.",
+  "purchase_orders": [
+    {
+      "po_number": "4500012345",
+      "supplier_name": "Thamesbridge IT Solutions Ltd",
+      "supplier_id": "SUP-1002",
+      "order_date": "2026-10-02",
+      "delivery_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Lenovo ThinkPad T14 Gen 5, 16GB/512GB",
+          "quantity": "10",
+          "unit_price": "1185.00",
+          "total": "11850.00"
+        },
+        {
+          "description": "USB-C docking station",
+          "quantity": "10",
+          "unit_price": "142.00",
+          "total": "1420.00"
+        },
+        {
+          "description": "24in monitor, IPS, height adjustable",
+          "quantity": "10",
+          "unit_price": "168.00",
+          "total": "1680.00"
+        }
+      ],
+      "total_amount": "14950.00",
+      "currency": "GBP",
+      "cost_centre": "CC-IT-300",
+      "approver": "Mark Ellis",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "5000098812",
+      "po_number": "4500012345",
+      "receipt_date": "2026-10-12",
+      "line_items": [
+        {
+          "description": "Lenovo ThinkPad T14 Gen 5, 16GB/512GB",
+          "quantity_received": "10"
+        },
+        {
+          "description": "USB-C docking station",
+          "quantity_received": "10"
+        },
+        {
+          "description": "24in monitor, IPS, height adjustable",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "IT Service Desk",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-02-inv1",
+      "invoice": {
+        "invoice_number": "TB-INV-20931",
+        "supplier_name": "Thamesbridge IT Solutions Ltd",
+        "po_reference": "4500012345",
+        "invoice_date": "2026-10-13",
+        "due_date": "2026-11-12",
+        "line_items": [
+          {
+            "description": "Lenovo ThinkPad T14 Gen 5, 16GB/512GB",
+            "quantity": "10",
+            "unit_price": "1185.00",
+            "tax": "2370.00",
+            "total": "11850.00"
+          },
+          {
+            "description": "USB-C docking station",
+            "quantity": "10",
+            "unit_price": "142.00",
+            "tax": "284.00",
+            "total": "1420.00"
+          },
+          {
+            "description": "24in monitor, IPS, height adjustable",
+            "quantity": "10",
+            "unit_price": "168.00",
+            "tax": "336.00",
+            "total": "1680.00"
+          }
+        ],
+        "subtotal": "14950.00",
+        "tax_amount": "2990.00",
+        "total_amount": "17940.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Exact three-way match on a \u00a314,950 order.",
+      "issue": "clean"
+    }
+  ]
+}

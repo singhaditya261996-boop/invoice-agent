@@ -1,0 +1,98 @@
+{
+  "id": "missing_receipt-02",
+  "category": "missing_receipt",
+  "description": "A receipt exists, but for a different PO from the same supplier.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-16002",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Shrink wrap film 25mu, 600mm",
+          "quantity": "30",
+          "unit_price": "21.00",
+          "total": "630.00"
+        }
+      ],
+      "total_amount": "630.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    },
+    {
+      "po_number": "PO-16003",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Void fill paper, 360m roll",
+          "quantity": "30",
+          "unit_price": "21.00",
+          "total": "630.00"
+        }
+      ],
+      "total_amount": "630.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-16003",
+      "po_number": "PO-16003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Void fill paper, 360m roll",
+          "quantity_received": "30"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "missing_receipt-02-inv1",
+      "invoice": {
+        "invoice_number": "MP-61400",
+        "supplier_name": "Marlow Packaging Ltd",
+        "po_reference": "PO-16002",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Shrink wrap film 25mu, 600mm",
+            "quantity": "30",
+            "unit_price": "21.00",
+            "tax": "126.00",
+            "total": "630.00"
+          }
+        ],
+        "subtotal": "630.00",
+        "tax_amount": "126.00",
+        "total_amount": "756.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "missing_receipt-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "No receipt against PO-16002; the receipt on file is for PO-16003.",
+      "issue": "missing_receipt"
+    }
+  ]
+}

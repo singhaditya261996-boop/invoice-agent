@@ -1,0 +1,109 @@
+{
+  "id": "over_billing-03",
+  "category": "over_billing",
+  "description": "PO billed in full, then billed in full again two weeks later under a new number.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-18003",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Forklift service and LOLER inspection",
+          "quantity": "3",
+          "unit_price": "385.00",
+          "total": "1155.00"
+        }
+      ],
+      "total_amount": "1155.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-18003",
+      "po_number": "PO-18003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Forklift service and LOLER inspection",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "over_billing-03-inv1",
+      "invoice": {
+        "invoice_number": "EGL-33210",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-18003",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Forklift service and LOLER inspection",
+            "quantity": "3",
+            "unit_price": "385.00",
+            "tax": "231.00",
+            "total": "1155.00"
+          }
+        ],
+        "subtotal": "1155.00",
+        "tax_amount": "231.00",
+        "total_amount": "1386.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "over_billing-03-inv2",
+      "invoice": {
+        "invoice_number": "EGL-33388",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-18003",
+        "invoice_date": "2026-10-23",
+        "due_date": "2026-11-22",
+        "line_items": [
+          {
+            "description": "Forklift service and LOLER inspection",
+            "quantity": "3",
+            "unit_price": "385.00",
+            "tax": "231.00",
+            "total": "1155.00"
+          }
+        ],
+        "subtotal": "1155.00",
+        "tax_amount": "231.00",
+        "total_amount": "1386.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "over_billing-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "over_billing-03-inv2",
+      "action": "escalate",
+      "acceptable": [
+        "auto_reject"
+      ],
+      "reason": "PO already fully billed. Dates are 14 days apart, so it is not a clear duplicate under the policy; rejecting would also stop the overpayment.",
+      "issue": "over_billing"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ class ProcessedInvoice:
     supplier_id: str | None  # from the matched PO, when there is one
     po_number: str | None
     verified: bool = True  # False: extraction was unreliable and the invoice awaits manual entry
+    rejected_by_person: bool = False  # D-28: a person rejected it; a later copy may be the corrected resubmission
 
 
 class DataStore:
@@ -41,9 +42,11 @@ class DataStore:
         self.pos = {po.po_number: po for po in pos or []}
         self.goods_receipts = {gr.po_number: gr for gr in goods_receipts or []}
         self.processed: list[ProcessedInvoice] = []
+        self.label: str | None = None  # D-26: set when the history is shared, so references name their batch
 
     def record(self, doc_id: str | None, invoice: Invoice, po: PurchaseOrder | None, verified: bool = True) -> None:
-        self.processed.append(ProcessedInvoice(doc_id, invoice, po.supplier_id if po else None,
+        ref = f"{self.label}/{doc_id}" if self.label and doc_id else doc_id
+        self.processed.append(ProcessedInvoice(ref, invoice, po.supplier_id if po else None,
                                                po.po_number if po else None, verified))
 
 

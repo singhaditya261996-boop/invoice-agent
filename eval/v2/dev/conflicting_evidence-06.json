@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-06",
+  "category": "conflicting_evidence",
+  "description": "Receipt quantity full, but notes say the wrong colour was supplied and will be replaced.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25006",
+      "supplier_name": "Threadline Workwear Ltd",
+      "supplier_id": "SUP-1010",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Polo shirt, embroidered, royal blue",
+          "quantity": "60",
+          "unit_price": "14.80",
+          "total": "888.00"
+        }
+      ],
+      "total_amount": "888.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25006",
+      "po_number": "PO-25006",
+      "receipt_date": "2026-10-10",
+      "line_items": [
+        {
+          "description": "Polo shirt, embroidered, royal blue",
+          "quantity_received": "60"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "Wrong colour supplied (navy). Supplier to collect and replace."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-06-inv1",
+      "invoice": {
+        "invoice_number": "TW-32051",
+        "supplier_name": "Threadline Workwear Ltd",
+        "po_reference": "PO-25006",
+        "invoice_date": "2026-10-11",
+        "due_date": "2026-11-10",
+        "line_items": [
+          {
+            "description": "Polo shirt, embroidered, royal blue",
+            "quantity": "60",
+            "unit_price": "14.80",
+            "tax": "177.60",
+            "total": "888.00"
+          }
+        ],
+        "subtotal": "888.00",
+        "tax_amount": "177.60",
+        "total_amount": "1065.60",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-06-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Goods are to be replaced; paying now would pay for rejected goods.",
+      "issue": "conflicting_evidence"
+    }
+  ]
+}

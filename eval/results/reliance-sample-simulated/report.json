@@ -1,0 +1,23 @@
+{
+  "with_brief": {
+    "decisions": 30,
+    "correct_rate": 0.767,
+    "wrong_recommendations_seen": 4,
+    "followed_wrong_recommendation_rate": 0.75,
+    "wrong_approvals_seen": 0,
+    "approved_wrong_approval_rate": null,
+    "median_ms": 40347
+  },
+  "without_brief": {
+    "decisions": 30,
+    "correct_rate": 0.633,
+    "wrong_recommendations_seen": 8,
+    "followed_wrong_recommendation_rate": 1.0,
+    "wrong_approvals_seen": 6,
+    "approved_wrong_approval_rate": 1.0,
+    "median_ms": 37112
+  },
+  "testers": 3,
+  "simulated_files": 3,
+  "warning": "Includes simulated files produced by a script. Not evidence about people."
+}

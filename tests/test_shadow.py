@@ -105,7 +105,7 @@ def test_shadow_reviews_record_agreement_without_becoming_overrides(client):
     assert ok["agrees_with_proposal"] is True and not ok["is_override"]
 
     # The agent decided nothing, so rejecting its proposal reverses nothing: no reason code needed.
-    no = review(client, bid, disagree["doc_id"], decision="reject")
+    no = review(client, bid, disagree["doc_id"], decision="reject", note="Not ordered")
     assert no.status_code == 201
     assert no.json()["agrees_with_proposal"] is False and not no.json()["is_override"]
 
@@ -118,7 +118,7 @@ def test_shadow_reviews_record_agreement_without_becoming_overrides(client):
 
     # A proposed escalation asked for a person; any decision carries it out.
     escalation = proposed(client, bid, "escalate")[0]
-    assert review(client, bid, escalation["doc_id"], decision="hold").json()["agrees_with_proposal"] is True
+    assert review(client, bid, escalation["doc_id"], decision="hold", note="Asked supplier").json()["agrees_with_proposal"] is True
 
 
 # S.5
@@ -127,8 +127,8 @@ def test_shadow_report_counts_agreement_and_lists_what_would_have_gone_wrong(cli
     approvals, rejections = proposed(client, bid, "auto_approve"), proposed(client, bid, "auto_reject")
     review(client, bid, approvals[0]["doc_id"], decision="approve")
     review(client, bid, approvals[1]["doc_id"], decision="reject", note="Price not agreed")
-    review(client, bid, approvals[2]["doc_id"], decision="hold")  # counts until resolved
-    review(client, bid, rejections[0]["doc_id"], decision="approve")
+    review(client, bid, approvals[2]["doc_id"], decision="hold", note="Checking")  # counts until resolved
+    review(client, bid, rejections[0]["doc_id"], decision="approve", role="approver", note="Not a duplicate")
 
     report = client.get(f"/batches/{bid}/shadow").json()
     assert (report["with_proposal"], report["reviewed"], report["agreed"]) == (27, 4, 1)

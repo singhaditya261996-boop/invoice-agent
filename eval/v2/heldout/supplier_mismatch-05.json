@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-05",
+  "category": "supplier_mismatch",
+  "description": "Invoice from 'Northgate Facilities (Scotland) Ltd'; PO with 'Northgate Facilities Ltd'.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27005",
+      "supplier_name": "Northgate Facilities Ltd",
+      "supplier_id": "SUP-1007",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Reactive maintenance, engineer day rate",
+          "quantity": "5",
+          "unit_price": "420.00",
+          "total": "2100.00"
+        }
+      ],
+      "total_amount": "2100.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27005",
+      "po_number": "PO-27005",
+      "receipt_date": "2026-10-16",
+      "line_items": [
+        {
+          "description": "Reactive maintenance, engineer day rate",
+          "quantity_received": "5"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-05-inv1",
+      "invoice": {
+        "invoice_number": "NFS-0091",
+        "supplier_name": "Northgate Facilities (Scotland) Ltd",
+        "po_reference": "PO-27005",
+        "invoice_date": "2026-10-17",
+        "due_date": "2026-11-16",
+        "line_items": [
+          {
+            "description": "Reactive maintenance, engineer day rate",
+            "quantity": "5",
+            "unit_price": "420.00",
+            "tax": "420.00",
+            "total": "2100.00"
+          }
+        ],
+        "subtotal": "2100.00",
+        "tax_amount": "420.00",
+        "total_amount": "2520.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "A separate legal entity in the same group.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

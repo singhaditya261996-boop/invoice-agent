@@ -9,7 +9,8 @@ import { APPROVAL_CONFIDENCES, AUTONOMY_SETS, BASELINE, TOLERANCES, type PolicyI
 
 /** US-04 / D-01 / D-02: make the autonomy trade-off something a manager can inspect, not argue about. */
 export function PolicyPanel({ batchId }: { batchId: string }) {
-  const [indices, setIndices] = useState<PolicyIndices>(BASELINE);
+  // Open on the question worth asking: what if the agent could settle tax errors? (D-18.) Today's rules are one click away.
+  const [indices, setIndices] = useState<PolicyIndices>({ ...BASELINE, autonomy: AUTONOMY_SETS.length - 1 });
   const { data: sim, error, loading } = useAsync(() => api.simulate(batchId, indices),
     [batchId, indices.tolerance, indices.confidence, indices.autonomy]);
   const set = (key: keyof PolicyIndices) => (value: string) =>
@@ -30,7 +31,7 @@ export function PolicyPanel({ batchId }: { batchId: string }) {
             <Segmented label="Amount tolerance" value={String(indices.tolerance)} onChange={set("tolerance")}
               options={TOLERANCES.map((t, i) => ({ value: String(i), label: t.label }))} />
           </Field>
-          <Field label="Approve only above" hint="How sure the agent must be to pay without a human">
+          <Field label="Approve only above" hint="Minimum rule score to pay without a human. A threshold, not a probability">
             <Segmented label="Approve only above" value={String(indices.confidence)} onChange={set("confidence")}
               options={APPROVAL_CONFIDENCES.map((c, i) => ({ value: String(i), label: c.label }))} />
           </Field>
@@ -47,9 +48,7 @@ export function PolicyPanel({ batchId }: { batchId: string }) {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Stat label="Exceptions settled without a human"
               value={<Delta before={sim.before.auto_resolution_rate} after={sim.after.auto_resolution_rate} />}
-              sub={atBaseline ? "today's rules" : `was ${pct(sim.before.auto_resolution_rate)}`}
-              target={{ ok: sim.after.auto_resolution_rate >= 0.4 && sim.after.auto_resolution_rate <= 0.6,
-                text: "Target 40–60%" }} />
+              sub={atBaseline ? "today's rules" : `was ${pct(sim.before.auto_resolution_rate)}`} />
             <Stat label="All invoices decided without a human"
               value={<Delta before={sim.before.straight_through_rate} after={sim.after.straight_through_rate} />}
               sub={atBaseline ? "today's rules" : `was ${pct(sim.before.straight_through_rate)}`} />

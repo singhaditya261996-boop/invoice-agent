@@ -1,0 +1,109 @@
+{
+  "id": "duplicate-05",
+  "category": "duplicate",
+  "description": "Same invoice resubmitted with separators changed (SI/2026/0412 vs SI-2026-0412).",
+  "purchase_orders": [
+    {
+      "po_number": "PO/2026/141",
+      "supplier_name": "Dovecote Cleaning Services Ltd",
+      "supplier_id": "SUP-1023",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Kitchen deep clean, staff canteen",
+          "quantity": "1",
+          "unit_price": "1240.00",
+          "total": "1240.00"
+        }
+      ],
+      "total_amount": "1240.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GR/2026/0588",
+      "po_number": "PO/2026/141",
+      "receipt_date": "2026-10-18",
+      "line_items": [
+        {
+          "description": "Kitchen deep clean, staff canteen",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-05-inv1",
+      "invoice": {
+        "invoice_number": "SI/2026/0412",
+        "supplier_name": "Dovecote Cleaning Services Ltd",
+        "po_reference": "PO/2026/141",
+        "invoice_date": "2026-10-19",
+        "due_date": "2026-11-18",
+        "line_items": [
+          {
+            "description": "Kitchen deep clean, staff canteen",
+            "quantity": "1",
+            "unit_price": "1240.00",
+            "tax": "248.00",
+            "total": "1240.00"
+          }
+        ],
+        "subtotal": "1240.00",
+        "tax_amount": "248.00",
+        "total_amount": "1488.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-05-inv2",
+      "invoice": {
+        "invoice_number": "SI-2026-0412",
+        "supplier_name": "Dovecote Cleaning Services Ltd",
+        "po_reference": "PO/2026/141",
+        "invoice_date": "2026-10-21",
+        "due_date": "2026-11-20",
+        "line_items": [
+          {
+            "description": "Kitchen deep clean, staff canteen",
+            "quantity": "1",
+            "unit_price": "1240.00",
+            "tax": "248.00",
+            "total": "1240.00"
+          }
+        ],
+        "subtotal": "1240.00",
+        "tax_amount": "248.00",
+        "total_amount": "1488.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-05-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-05-inv2",
+      "action": "auto_reject",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same invoice number in a different format, same supplier, PO and amount.",
+      "issue": "duplicate"
+    }
+  ]
+}

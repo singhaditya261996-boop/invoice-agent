@@ -1,0 +1,109 @@
+{
+  "id": "duplicate-02",
+  "category": "duplicate",
+  "description": "Renumbered duplicate: same supplier, amount and date, new invoice number.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14002",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Pallet collection and delivery, Manchester-Leeds",
+          "quantity": "14",
+          "unit_price": "96.00",
+          "total": "1344.00"
+        }
+      ],
+      "total_amount": "1344.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14002",
+      "po_number": "PO-14002",
+      "receipt_date": "2026-10-10",
+      "line_items": [
+        {
+          "description": "Pallet collection and delivery, Manchester-Leeds",
+          "quantity_received": "14"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-02-inv1",
+      "invoice": {
+        "invoice_number": "EGL-33001",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-14002",
+        "invoice_date": "2026-10-11",
+        "due_date": "2026-11-10",
+        "line_items": [
+          {
+            "description": "Pallet collection and delivery, Manchester-Leeds",
+            "quantity": "14",
+            "unit_price": "96.00",
+            "tax": "268.80",
+            "total": "1344.00"
+          }
+        ],
+        "subtotal": "1344.00",
+        "tax_amount": "268.80",
+        "total_amount": "1612.80",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-02-inv2",
+      "invoice": {
+        "invoice_number": "EGL-33017",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-14002",
+        "invoice_date": "2026-10-11",
+        "due_date": "2026-11-10",
+        "line_items": [
+          {
+            "description": "Pallet collection and delivery, Manchester-Leeds",
+            "quantity": "14",
+            "unit_price": "96.00",
+            "tax": "268.80",
+            "total": "1344.00"
+          }
+        ],
+        "subtotal": "1344.00",
+        "tax_amount": "268.80",
+        "total_amount": "1612.80",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-02-inv2",
+      "action": "auto_reject",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same supplier, same amount, same date and same PO as an invoice already processed.",
+      "issue": "duplicate"
+    }
+  ]
+}

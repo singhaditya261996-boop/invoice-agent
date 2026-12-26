@@ -1,0 +1,63 @@
+{
+  "id": "missing_receipt-03",
+  "category": "missing_receipt",
+  "description": "Services invoice with no service confirmation.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-16004",
+      "supplier_name": "Larkspur Translation Services Ltd",
+      "supplier_id": "SUP-1021",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Interpreting, Arabic, on-site half day",
+          "quantity": "3",
+          "unit_price": "260.00",
+          "total": "780.00"
+        }
+      ],
+      "total_amount": "780.00",
+      "currency": "GBP",
+      "cost_centre": "CC-HR-210",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [],
+  "invoices": [
+    {
+      "doc_id": "missing_receipt-03-inv1",
+      "invoice": {
+        "invoice_number": "LTS-2241",
+        "supplier_name": "Larkspur Translation Services Ltd",
+        "po_reference": "PO-16004",
+        "invoice_date": "2026-10-20",
+        "due_date": "2026-11-19",
+        "line_items": [
+          {
+            "description": "Interpreting, Arabic, on-site half day",
+            "quantity": "3",
+            "unit_price": "260.00",
+            "tax": "156.00",
+            "total": "780.00"
+          }
+        ],
+        "subtotal": "780.00",
+        "tax_amount": "156.00",
+        "total_amount": "936.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "missing_receipt-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "No record that the sessions took place.",
+      "issue": "missing_receipt"
+    }
+  ]
+}

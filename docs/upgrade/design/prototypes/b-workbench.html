@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction B — Workbench</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f4;--panel:#fff;--line:#e7e6e2;--line2:#d9d7d1;--t1:#18181b;--t2:#52525b;--t3:#8b8b93;--amber:#b45309;--amberbg:#fef3e2;--red:#b91c1c;--redbg:#fdecec;--green:#15803d;--greenbg:#e9f5ec;--sel:#efeee9}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--t1);font:13px/1.45 Geist,system-ui,sans-serif;display:grid;grid-template-columns:52px 380px 1fr;height:100vh;overflow:hidden}
+.m{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.rail{border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;background:#fbfbfa}
+.rail .logo{width:28px;height:28px;border-radius:7px;background:var(--t1);color:#fff;display:grid;place-items:center;font-weight:600;font-size:12px;margin-bottom:10px}
+.rail a{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--t3);text-decoration:none;font-size:15px}.rail a.on{background:var(--sel);color:var(--t1)}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#fbfbfa}
+.lh{padding:14px 16px 10px;border-bottom:1px solid var(--line)}.lh h1{font-size:14px;font-weight:600;margin:0}.lh .sub{color:var(--t3);font-size:12px;margin-top:2px}
+.tabs{display:flex;gap:4px;margin-top:10px}.tabs span{padding:3px 8px;border-radius:6px;color:var(--t2);font-size:12px}.tabs span.on{background:var(--panel);box-shadow:0 0 0 1px var(--line);color:var(--t1)}.tabs b{font-weight:500;color:var(--t3);margin-left:4px}
+.rows{overflow:auto;flex:1}.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:default}
+.row.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--t1)}.row .s{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .a{text-align:right}
+.row .r{color:var(--t2);font-size:12px}.row .d{font-size:12px;color:var(--t3);text-align:right}.row .d.late{color:var(--red)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px}.dot.p{background:var(--amber)}.dot.q{background:#71717a}.dot.x{background:var(--red)}
+.detail{display:flex;flex-direction:column;min-height:0}
+.dh{padding:14px 28px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:14px}
+.dh .crumbs{color:var(--t3);font-size:12px}.dh .nav{margin-left:auto;display:flex;gap:6px;color:var(--t3);font-size:12px;align-items:center}
+kbd{font:11px "Geist Mono";background:var(--bg);border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--t2)}
+.body{overflow:auto;flex:1;padding:22px 28px 110px;background:var(--panel)}
+.title{display:flex;align-items:baseline;gap:10px}.title h2{font-size:18px;font-weight:600;margin:0}.pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--amberbg);color:var(--amber);font-weight:500}
+.props{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 18px;color:var(--t2);font-size:12px}.props span b{color:var(--t1);font-weight:500}
+.money{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.money>div{padding:12px 14px;border-right:1px solid var(--line)}.money>div:last-child{border:0;background:var(--redbg)}
+.money .l{color:var(--t3);font-size:12px}.money .v{font-size:20px;font-weight:500;margin-top:2px}.money .n{font-size:12px;color:var(--t2)}.money>div:last-child .v{color:var(--red)}
+.say{margin:16px 0 4px;font-size:14px}.say b{font-weight:600}
+.sec{margin-top:22px}.sec h3{font-size:12px;font-weight:500;color:var(--t3);margin:0 0 8px;display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse}th{font-weight:500;color:var(--t3);font-size:12px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+td{padding:8px;border-bottom:1px solid var(--line);text-align:right}td.bad{color:var(--red);background:var(--redbg);font-weight:500}
+.checks{display:grid;gap:6px}.check{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:start}.ic{font-size:12px;line-height:19px}.ic.f{color:var(--red)}.ic.p{color:var(--green)}
+.tag{font-size:11px;color:var(--t3);border:1px solid var(--line);border-radius:4px;padding:0 5px}.tag.ai{color:#7c4a03;border-color:#f3d9b1;background:#fff8ee}
+.next{border:1px solid #f3d9b1;background:#fffbf4;border-radius:10px;padding:12px 14px}
+.bar{position:absolute;right:0;bottom:0;left:432px;background:var(--panel);border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:8px;align-items:center}
+.bar button{white-space:nowrap;font:500 13px Geist;border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:7px 11px;display:flex;gap:8px;align-items:center;color:var(--t1)}
+.bar button.pri{background:var(--t1);color:#fff;border-color:var(--t1)}.bar button.pri kbd{background:#3f3f46;border-color:#52525b;color:#e4e4e7}.bar .sp{flex:1}.bar .note{color:var(--t3);font-size:12px}
+</style></head><body>
+<nav class="rail"><div class="logo">IA</div><a class="on" title="Exceptions">◧</a><a title="All invoices">≡</a><a title="Audit">◷</a><a title="Policy">⚖</a></nav>
+<section class="list">
+<div class="lh"><h1>Exceptions</h1><div class="sub">Batch 27 Nov · sorted by due date</div>
+<div class="tabs"><span class="on">To decide<b>20</b></span><span>Waiting<b>3</b></span><span>Sent to approver<b>2</b></span><span>Done<b>7</b></span></div></div>
+<div class="rows">
+<div class="row"><span class="s"><i class="dot x"></i>Redmere Cloud</span><span class="a m">£39,746.49</span><span class="r">Supplier differs from PO</span><span class="d late">Due tomorrow</span></div>
+<div class="row on"><span class="s"><i class="dot p"></i>Northvale Facilities</span><span class="a m">£1,500.00</span><span class="r">Price £250 above PO</span><span class="d">Due in 8 days</span></div>
+<div class="row"><span class="s"><i class="dot p"></i>Harrowgate Stationery</span><span class="a m">£2,973.56</span><span class="r">8 units not received</span><span class="d">Due in 9 days</span></div>
+<div class="row"><span class="s"><i class="dot q"></i>Tamarind Telecoms</span><span class="a m">£9,410.55</span><span class="r">PO reference not found</span><span class="d">Due in 11 days</span></div>
+<div class="row"><span class="s"><i class="dot p"></i>Calder Valley Guarding</span><span class="a m">£3,399.71</span><span class="r">VAT at 5%, expected 20%</span><span class="d">Due in 12 days</span></div>
+<div class="row"><span class="s"><i class="dot x"></i>Brackenfield Packaging</span><span class="a m">£6,137.40</span><span class="r">PO already closed</span><span class="d">Due in 14 days</span></div>
+<div class="row"><span class="s"><i class="dot p"></i>Pennine Fresh Foods</span><span class="a m">£1,842.36</span><span class="r">VAT does not match lines</span><span class="d">Due in 15 days</span></div>
+<div class="row"><span class="s"><i class="dot q"></i>Marlow &amp; Finch Legal</span><span class="a m">£23,108.67</span><span class="r">All lines 13.1% above PO</span><span class="d">Due in 18 days</span></div>
+<div class="row"><span class="s"><i class="dot q"></i>Meridian Group Holdings</span><span class="a m">£521.93</span><span class="r">Supplier differs from PO</span><span class="d">Due in 20 days</span></div>
+</div></section>
+<section class="detail" style="position:relative">
+<div class="dh"><span class="crumbs">Exceptions / Northvale Facilities / INV-4471</span><span class="nav">2 of 20 <kbd>K</kbd><kbd>J</kbd></span></div>
+<div class="body">
+<div class="title"><h2>Price £250.00 above the purchase order</h2><span class="pill">To decide</span></div>
+<div class="props"><span>Invoice <b class="m">INV-4471</b></span><span>PO <b class="m">PO-2026-167309</b></span><span>Approver <b>L. Nowak</b></span><span>Due <b>2 Jan 2027</b></span><span>Cost centre <b>CC-FAC-02</b></span></div>
+<div class="money"><div><div class="l">Invoiced (net)</div><div class="v m">£1,250.00</div><div class="n">£1,500.00 incl. VAT</div></div><div><div class="l">Purchase order</div><div class="v m">£1,000.00</div><div class="n">approved 14 Nov</div></div><div><div class="l">Received</div><div class="v m">£1,000.00</div><div class="n">1 of 1 · 28 Nov</div></div><div><div class="l">Difference</div><div class="v m">+£250.00</div><div class="n">+25.0% · tolerance £10.00</div></div></div>
+<p class="say"><b>Received in full, but billed at £1,250 against an agreed £1,000.</b> A price change, outside tolerance.</p>
+<div class="sec"><h3><span>Lines</span><span>Invoice · PO · goods receipt</span></h3>
+<table><thead><tr><th>Line</th><th>Invoiced</th><th>Ordered</th><th>Received</th><th>Unit price</th><th>PO price</th><th>Net</th></tr></thead>
+<tbody><tr><td>Quarterly window cleaning, Leeds office</td><td class="m">1</td><td class="m">1</td><td class="m">1</td><td class="m bad">£1,250.00</td><td class="m">£1,000.00</td><td class="m">£1,250.00</td></tr></tbody></table></div>
+<div class="sec"><h3><span>Checks</span><span>4 passed · 1 failed</span></h3><div class="checks">
+<div class="check"><span class="ic f">✕</span><span>Price within tolerance of PO: <b class="m">+£250.00</b> against a limit of <span class="m">£10.00</span></span><span class="tag">calculated</span></div>
+<div class="check"><span class="ic p">✓</span><span>Quantity billed not above quantity received (1 of 1)</span><span class="tag">goods receipt</span></div>
+<div class="check"><span class="ic p">✓</span><span>Supplier matches PO exactly</span><span class="tag">calculated</span></div>
+<div class="check"><span class="ic p">✓</span><span>VAT £250.00 is 20% of net</span><span class="tag">calculated</span></div>
+<div class="check"><span class="ic p">✓</span><span>No earlier invoice for this PO or amount</span><span class="tag">calculated</span></div></div></div>
+<div class="sec"><h3><span>Suggested next step</span><span class="tag ai">AI-written · figures checked</span></h3><div class="next">Ask L. Nowak whether the new rate was agreed. If so, send for approval with a PO update; if not, request a credit note for £250.00 from Northvale.</div></div>
+</div>
+<div class="bar"><button class="pri">Send to approver <kbd>S</kbd></button><button>Request credit note <kbd>C</kbd></button><button>Hold <kbd>H</kbd></button><button>Reject <kbd>R</kbd></button><span class="sp"></span><span class="note">Approving above the PO needs approver role</span></div>
+</section>
+</body></html>

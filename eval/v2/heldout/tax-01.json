@@ -1,0 +1,77 @@
+{
+  "id": "tax-01",
+  "category": "tax",
+  "description": "VAT charged at the old 17.5% rate.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-20001",
+      "supplier_name": "Greystone Builders Merchants Ltd",
+      "supplier_id": "SUP-1020",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Steel shelving unit, 5 tier",
+          "quantity": "12",
+          "unit_price": "84.00",
+          "total": "1008.00"
+        }
+      ],
+      "total_amount": "1008.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-20001",
+      "po_number": "PO-20001",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Steel shelving unit, 5 tier",
+          "quantity_received": "12"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "tax-01-inv1",
+      "invoice": {
+        "invoice_number": "GBM-55180",
+        "supplier_name": "Greystone Builders Merchants Ltd",
+        "po_reference": "PO-20001",
+        "invoice_date": "2026-10-10",
+        "due_date": "2026-11-09",
+        "line_items": [
+          {
+            "description": "Steel shelving unit, 5 tier",
+            "quantity": "12",
+            "unit_price": "84.00",
+            "tax": "176.40",
+            "total": "1008.00"
+          }
+        ],
+        "subtotal": "1008.00",
+        "tax_amount": "176.40",
+        "total_amount": "1184.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "tax-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "VAT at 17.5% instead of 20%.",
+      "issue": "tax"
+    }
+  ]
+}

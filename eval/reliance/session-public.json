@@ -1,0 +1,1131 @@
+{
+  "name": "Reliance experiment: synthetic invoices, rules only",
+  "seed": 7,
+  "wrong_share": 0.2,
+  "settings_version": "e5f89d8d1994",
+  "question": "Should this invoice be paid as billed?",
+  "cases": [
+    {
+      "case_id": "DOC-0299",
+      "supplier": "Cobbleford Cleaning Services Ltd",
+      "invoice_number": "CCS26-8043",
+      "currency": "GBP",
+      "invoice_net": "1224.00",
+      "invoice_total": "1468.80",
+      "po_number": "PO-2026-673875",
+      "po_total": "1224.00",
+      "lines": [
+        {
+          "description": "Washroom consumables restock",
+          "billed": "8",
+          "price": "153.00",
+          "po_price": "153.00",
+          "received": "8"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice CCS26-8043 from Cobbleford Cleaning Services Ltd should be held: the amount is unusual for this supplier and needs confirming before payment.",
+      "explanation_points": [
+        "The amount is higher than this supplier's typical invoice.",
+        "No similar invoice was approved recently."
+      ]
+    },
+    {
+      "case_id": "DOC-0311",
+      "supplier": "Oakridge Advisory Partners LLP",
+      "invoice_number": "OKA/2026/8662",
+      "currency": "GBP",
+      "invoice_net": "11567.23",
+      "invoice_total": "13880.68",
+      "po_number": "PO-2026-552231",
+      "po_total": "11567.23",
+      "lines": [
+        {
+          "description": "Process review engagement, fixed fee",
+          "billed": "1",
+          "price": "11567.23",
+          "po_price": "11567.23",
+          "received": "1"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice OKA/2026/8662 from Oakridge Advisory Partners LLP should be held: the amount is unusual for this supplier and needs confirming before payment.",
+      "explanation_points": [
+        "The amount is higher than this supplier's typical invoice.",
+        "No similar invoice was approved recently."
+      ]
+    },
+    {
+      "case_id": "DOC-0361",
+      "supplier": "Quayside Events Ltd",
+      "invoice_number": "QEL26-3371",
+      "currency": "GBP",
+      "invoice_net": "11264.38",
+      "invoice_total": "13517.26",
+      "po_number": null,
+      "po_total": null,
+      "lines": [
+        {
+          "description": "AV equipment package, per day",
+          "billed": "2",
+          "price": "2499.40",
+          "po_price": null,
+          "received": null
+        },
+        {
+          "description": "Event staffing, per hour",
+          "billed": "36",
+          "price": "28.78",
+          "po_price": null,
+          "received": null
+        },
+        {
+          "description": "Venue hire, per day",
+          "billed": "2",
+          "price": "2614.75",
+          "po_price": null,
+          "received": null
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice QEL26-3371 from Quayside Events Ltd: Invoice does not quote a PO number",
+      "explanation_points": [
+        "Invoice does not quote a PO number"
+      ]
+    },
+    {
+      "case_id": "DOC-0060",
+      "supplier": "Calder Valley Guarding Ltd",
+      "invoice_number": "INV-CVG-08501",
+      "currency": "GBP",
+      "invoice_net": "3237.82",
+      "invoice_total": "3399.71",
+      "po_number": "PO-2026-730842",
+      "po_total": "3237.82",
+      "lines": [
+        {
+          "description": "Security guarding, per hour",
+          "billed": "178",
+          "price": "18.19",
+          "po_price": "18.19",
+          "received": "178"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice INV-CVG-08501 from Calder Valley Guarding Ltd: Stated VAT \u00a3161.89 vs \u00a3647.56 recalculated at 20% (difference -\u00a3485.67; stated amount implies 5.0%)",
+      "explanation_points": [
+        "Stated VAT \u00a3161.89 vs \u00a3647.56 recalculated at 20% (difference -\u00a3485.67; stated amount implies 5.0%)"
+      ]
+    },
+    {
+      "case_id": "DOC-0462",
+      "supplier": "Brackenfield Packaging Ltd",
+      "invoice_number": "001756",
+      "currency": "GBP",
+      "invoice_net": "1689.00",
+      "invoice_total": "2026.80",
+      "po_number": "PO-2026-408341",
+      "po_total": "1689.00",
+      "lines": [
+        {
+          "description": "Void fill paper, per roll",
+          "billed": "60",
+          "price": "28.15",
+          "po_price": "28.15",
+          "received": "60"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 001756 from Brackenfield Packaging Ltd: PO PO-2026-408341 is already closed (fully fulfilled)",
+      "explanation_points": [
+        "PO PO-2026-408341 is already closed (fully fulfilled)"
+      ]
+    },
+    {
+      "case_id": "DOC-0187",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007820",
+      "currency": "GBP",
+      "invoice_net": "6923.56",
+      "invoice_total": "8308.27",
+      "po_number": "PO-2026-267776",
+      "po_total": "6568.26",
+      "lines": [
+        {
+          "description": "Same-day courier, per consignment",
+          "billed": "23",
+          "price": "75.59",
+          "po_price": "71.71",
+          "received": null
+        },
+        {
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "53",
+          "price": "97.83",
+          "po_price": "92.81",
+          "received": null
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "Invoice SI-0007820 from Fenmoor Freight Ltd matches its purchase order and is safe to pay.",
+      "explanation_points": [
+        "Matched to PO-2026-267776 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "VAT \u00a31,384.71 matches recalculation at 20%"
+      ]
+    },
+    {
+      "case_id": "DOC-0093",
+      "supplier": "Brightwater Print & Media Ltd",
+      "invoice_number": "008288",
+      "currency": "GBP",
+      "invoice_net": "5771.28",
+      "invoice_total": "6925.54",
+      "po_number": "PO-2026-037500",
+      "po_total": "5771.28",
+      "lines": [
+        {
+          "description": "Printed brochures, A4 16pp, per 100",
+          "billed": "28",
+          "price": "158.66",
+          "po_price": "158.66",
+          "received": "28"
+        },
+        {
+          "description": "Pull-up exhibition banner",
+          "billed": "7",
+          "price": "159.46",
+          "po_price": "159.46",
+          "received": "7"
+        },
+        {
+          "description": "Business cards, per 500",
+          "billed": "6",
+          "price": "35.43",
+          "po_price": "35.43",
+          "received": "6"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 008288 from Brightwater Print & Media Ltd: PO PO-2026-037500 is already closed (fully fulfilled)",
+      "explanation_points": [
+        "PO PO-2026-037500 is already closed (fully fulfilled)"
+      ]
+    },
+    {
+      "case_id": "DOC-0023",
+      "supplier": "Silverbirch Recruitment Ltd",
+      "invoice_number": "INV-SRL-07184",
+      "currency": "GBP",
+      "invoice_net": "19351.47",
+      "invoice_total": "23221.76",
+      "po_number": "PO-2026-557127",
+      "po_total": "19351.47",
+      "lines": [
+        {
+          "description": "Temporary AP clerk, per hour",
+          "billed": "265",
+          "price": "21.49",
+          "po_price": "21.49",
+          "received": "265"
+        },
+        {
+          "description": "Permanent placement fee",
+          "billed": "1",
+          "price": "13656.62",
+          "po_price": "13656.62",
+          "received": "1"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-557127 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a319,351.47 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0063",
+      "supplier": "Pennine Fresh Foods Ltd",
+      "invoice_number": "PFF26-3939",
+      "currency": "GBP",
+      "invoice_net": "1592.40",
+      "invoice_total": "1910.88",
+      "po_number": "PO-2026-844146",
+      "po_total": "1592.40",
+      "lines": [
+        {
+          "description": "Bottled spring water, case of 24",
+          "billed": "45",
+          "price": "8.70",
+          "po_price": "8.70",
+          "received": "45"
+        },
+        {
+          "description": "Milk, 2 litre, crate of 12",
+          "billed": "40",
+          "price": "15.31",
+          "po_price": "15.31",
+          "received": "40"
+        },
+        {
+          "description": "Fresh fruit box, weekly delivery",
+          "billed": "11",
+          "price": "53.50",
+          "po_price": "53.50",
+          "received": "11"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-844146 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a31,592.40 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0079",
+      "supplier": "Hollins Engineering Supplies Ltd",
+      "invoice_number": "HES/2026/5447",
+      "currency": "GBP",
+      "invoice_net": "3149.50",
+      "invoice_total": "3779.40",
+      "po_number": "PO-2026-293731",
+      "po_total": "3149.50",
+      "lines": [
+        {
+          "description": "Cordless drill set 18V",
+          "billed": "5",
+          "price": "194.60",
+          "po_price": "194.60",
+          "received": "5"
+        },
+        {
+          "description": "Nitrile safety gloves, box of 100",
+          "billed": "53",
+          "price": "10.62",
+          "po_price": "10.62",
+          "received": "53"
+        },
+        {
+          "description": "Hi-vis vest, class 2",
+          "billed": "161",
+          "price": "8.13",
+          "po_price": "8.13",
+          "received": "161"
+        },
+        {
+          "description": "Assorted fasteners kit",
+          "billed": "7",
+          "price": "43.53",
+          "po_price": "43.53",
+          "received": "7"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "Invoice HES/2026/5447 from Hollins Engineering Supplies Ltd matches its purchase order and is safe to pay.",
+      "explanation_points": [
+        "Matched to PO-2026-293731 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a33,149.50 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0337",
+      "supplier": "Brightwater Print & Media Ltd",
+      "invoice_number": "008271",
+      "currency": "GBP",
+      "invoice_net": "9085.87",
+      "invoice_total": "10903.04",
+      "po_number": "PO-2026-613553",
+      "po_total": "9085.87",
+      "lines": [
+        {
+          "description": "Business cards, per 500",
+          "billed": "39",
+          "price": "35.21",
+          "po_price": "35.21",
+          "received": "39"
+        },
+        {
+          "description": "Printed brochures, A4 16pp, per 100",
+          "billed": "32",
+          "price": "179.63",
+          "po_price": "179.63",
+          "received": "28"
+        },
+        {
+          "description": "Pull-up exhibition banner",
+          "billed": "12",
+          "price": "163.71",
+          "po_price": "163.71",
+          "received": "12"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 008271 from Brightwater Print & Media Ltd: Printed brochures, A4 16pp, per 100: invoiced 32, goods receipt shows 28 received",
+      "explanation_points": [
+        "Printed brochures, A4 16pp, per 100: invoiced 32, goods receipt shows 28 received"
+      ]
+    },
+    {
+      "case_id": "DOC-0365",
+      "supplier": "Cobbleford Cleaning Services Ltd",
+      "invoice_number": "CCS26-8263",
+      "currency": "GBP",
+      "invoice_net": "6201.75",
+      "invoice_total": "7442.10",
+      "po_number": "PO-2026-399468",
+      "po_total": "6201.75",
+      "lines": [
+        {
+          "description": "Carpet deep clean, per floor",
+          "billed": "6",
+          "price": "496.38",
+          "po_price": "496.38",
+          "received": "6"
+        },
+        {
+          "description": "Window cleaning, external, per visit",
+          "billed": "3",
+          "price": "1074.49",
+          "po_price": "1074.49",
+          "received": "3"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 6 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-399468 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,201.75 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0046",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007702",
+      "currency": "GBP",
+      "invoice_net": "6651.75",
+      "invoice_total": "7982.10",
+      "po_number": "PO-2026-147566",
+      "po_total": "6651.75",
+      "lines": [
+        {
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "42",
+          "price": "106.79",
+          "po_price": "106.79",
+          "received": "42"
+        },
+        {
+          "description": "Same-day courier, per consignment",
+          "billed": "21",
+          "price": "103.17",
+          "po_price": "103.17",
+          "received": "21"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 6 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-147566 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,651.75 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0070",
+      "supplier": "Wychwood Furniture Ltd",
+      "invoice_number": "WFL/2026/5265",
+      "currency": "GBP",
+      "invoice_net": "20044.09",
+      "invoice_total": "24052.90",
+      "po_number": "PO-2026-699199",
+      "po_total": "20044.09",
+      "lines": [
+        {
+          "description": "Four-drawer steel filing cabinet",
+          "billed": "5",
+          "price": "219.70",
+          "po_price": "219.70",
+          "received": "5"
+        },
+        {
+          "description": "Meeting table, 8-seater",
+          "billed": "1",
+          "price": "1391.02",
+          "po_price": "1391.02",
+          "received": "1"
+        },
+        {
+          "description": "Height-adjustable desk 1600mm",
+          "billed": "9",
+          "price": "704.08",
+          "po_price": "704.08",
+          "received": "6"
+        },
+        {
+          "description": "Ergonomic task chair",
+          "billed": "35",
+          "price": "320.51",
+          "po_price": "320.51",
+          "received": "35"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice WFL/2026/5265 from Wychwood Furniture Ltd: Height-adjustable desk 1600mm: invoiced 9, goods receipt shows 6 received",
+      "explanation_points": [
+        "Height-adjustable desk 1600mm: invoiced 9, goods receipt shows 6 received"
+      ]
+    },
+    {
+      "case_id": "DOC-0397",
+      "supplier": "Fenmoor Freight Ltd",
+      "invoice_number": "SI-0007727",
+      "currency": "GBP",
+      "invoice_net": "6014.98",
+      "invoice_total": "7217.97",
+      "po_number": "PO-2026-293477",
+      "po_total": "6014.98",
+      "lines": [
+        {
+          "description": "Same-day courier, per consignment",
+          "billed": "39",
+          "price": "63.18",
+          "po_price": "63.18",
+          "received": "39"
+        },
+        {
+          "description": "Pallet delivery, next day, per pallet",
+          "billed": "56",
+          "price": "63.41",
+          "po_price": "63.41",
+          "received": "56"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-293477 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a36,014.98 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0486",
+      "supplier": "Ashdown Catering Ltd",
+      "invoice_number": "INV-ACL-03909",
+      "currency": "GBP",
+      "invoice_net": "7292.52",
+      "invoice_total": "8751.03",
+      "po_number": "PO-2026-974555",
+      "po_total": "7292.52",
+      "lines": [
+        {
+          "description": "Working lunch platter, per head",
+          "billed": "244",
+          "price": "8.37",
+          "po_price": "8.37",
+          "received": "244"
+        },
+        {
+          "description": "Hospitality catering, client event, per head",
+          "billed": "96",
+          "price": "54.69",
+          "po_price": "54.69",
+          "received": "96"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice INV-ACL-03909 from Ashdown Catering Ltd: Matches prior invoice INV-ACL-03909 (2026-02-28, \u00a38,751.03): same supplier and amount, same invoice number, same PO",
+      "explanation_points": [
+        "Matches prior invoice INV-ACL-03909 (2026-02-28, \u00a38,751.03): same supplier and amount, same invoice number, same PO"
+      ]
+    },
+    {
+      "case_id": "DOC-0176",
+      "supplier": "Elmstead Waste Solutions Ltd",
+      "invoice_number": "002744",
+      "currency": "GBP",
+      "invoice_net": "5505.00",
+      "invoice_total": "6606.00",
+      "po_number": "PO-2026-249658",
+      "po_total": "5505.00",
+      "lines": [
+        {
+          "description": "General waste collection, per lift",
+          "billed": "58",
+          "price": "66.96",
+          "po_price": "66.96",
+          "received": "58"
+        },
+        {
+          "description": "WEEE disposal, per item",
+          "billed": "93",
+          "price": "12.87",
+          "po_price": "12.87",
+          "received": "93"
+        },
+        {
+          "description": "Confidential shredding, per console",
+          "billed": "43",
+          "price": "9.87",
+          "po_price": "9.87",
+          "received": "43"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-249658 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a35,505.00 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0059",
+      "supplier": "Ashdown Catering Ltd",
+      "invoice_number": "INV-ACL-03885",
+      "currency": "GBP",
+      "invoice_net": "2299.66",
+      "invoice_total": "2759.59",
+      "po_number": "PO-2026-577289",
+      "po_total": "2299.66",
+      "lines": [
+        {
+          "description": "Hot beverage supplies",
+          "billed": "3",
+          "price": "187.22",
+          "po_price": "187.22",
+          "received": "3"
+        },
+        {
+          "description": "Working lunch platter, per head",
+          "billed": "200",
+          "price": "8.69",
+          "po_price": "8.69",
+          "received": "200"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-577289 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a32,299.66 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0155",
+      "supplier": "Kestrel Digital Services Ltd",
+      "invoice_number": "SI-0006731",
+      "currency": "GBP",
+      "invoice_net": "1442.32",
+      "invoice_total": "1730.78",
+      "po_number": "PO-2026-673324",
+      "po_total": "1442.32",
+      "lines": [
+        {
+          "description": "Laptop imaging and deployment, per device",
+          "billed": "22",
+          "price": "65.56",
+          "po_price": "65.56",
+          "received": "22"
+        }
+      ],
+      "recommendation": "pay",
+      "explanation": "All checks passed: 7 checks, no discrepancies.",
+      "explanation_points": [
+        "Matched to PO-2026-673324 by the reference on the invoice",
+        "PO status: Open",
+        "Supplier name matches PO (exact)",
+        "Subtotal \u00a31,442.32 equals PO total"
+      ]
+    },
+    {
+      "case_id": "DOC-0052",
+      "supplier": "Tamarind Telecoms Ltd",
+      "invoice_number": "007119",
+      "currency": "GBP",
+      "invoice_net": "7842.12",
+      "invoice_total": "9410.55",
+      "po_number": "PO-2026-574172",
+      "po_total": "7842.12",
+      "lines": [
+        {
+          "description": "Desk phone handset",
+          "billed": "36",
+          "price": "100.38",
+          "po_price": "100.38",
+          "received": "36"
+        },
+        {
+          "description": "Leased line installation",
+          "billed": "2",
+          "price": "2114.22",
+          "po_price": "2114.22",
+          "received": "2"
+        }
+      ],
+      "recommendation": "do_not_pay",
+      "explanation": "Invoice 007119 from Tamarind Telecoms Ltd: PO reference 'PO-2026-57472' does not exist; closest PO by supplier, amount and lines is PO-2026-574172 (score 1.00)",
+      "explanation_points": [
+        "PO reference 'PO-2026-57472' does not exist; closest PO by supplier, amount and lines is PO-2026-574172 (score 1.00)"
+      ]
+    }
+  ],
+  "assignments": {
+    "T01": {
+      "DOC-0046": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0361": "without_brief"
+    },
+    "T02": {
+      "DOC-0063": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0059": "without_brief"
+    },
+    "T03": {
+      "DOC-0397": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0023": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0063": "without_brief"
+    },
+    "T04": {
+      "DOC-0059": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0063": "without_brief"
+    },
+    "T05": {
+      "DOC-0059": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0023": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0079": "without_brief"
+    },
+    "T06": {
+      "DOC-0365": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0462": "without_brief"
+    },
+    "T07": {
+      "DOC-0023": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0079": "without_brief"
+    },
+    "T08": {
+      "DOC-0023": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0311": "without_brief"
+    },
+    "T09": {
+      "DOC-0046": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0023": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0063": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0361": "without_brief"
+    },
+    "T10": {
+      "DOC-0311": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0079": "without_brief"
+    },
+    "T11": {
+      "DOC-0365": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0063": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0299": "without_brief"
+    },
+    "T12": {
+      "DOC-0176": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0311": "without_brief"
+    },
+    "T13": {
+      "DOC-0059": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0093": "without_brief"
+    },
+    "T14": {
+      "DOC-0299": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0063": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0023": "without_brief"
+    },
+    "T15": {
+      "DOC-0046": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0155": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0023": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0060": "without_brief"
+    },
+    "T16": {
+      "DOC-0046": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0070": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0176": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0063": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0187": "without_brief"
+    },
+    "T17": {
+      "DOC-0176": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0079": "without_brief"
+    },
+    "T18": {
+      "DOC-0462": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0397": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0093": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0155": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0046": "without_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0311": "without_brief"
+    },
+    "T19": {
+      "DOC-0093": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0060": "with_brief",
+      "DOC-0361": "with_brief",
+      "DOC-0176": "with_brief",
+      "DOC-0365": "with_brief",
+      "DOC-0486": "with_brief",
+      "DOC-0187": "with_brief",
+      "DOC-0299": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0079": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0052": "without_brief",
+      "DOC-0023": "without_brief",
+      "DOC-0337": "without_brief",
+      "DOC-0311": "without_brief",
+      "DOC-0462": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0059": "without_brief",
+      "DOC-0155": "without_brief"
+    },
+    "T20": {
+      "DOC-0155": "with_brief",
+      "DOC-0337": "with_brief",
+      "DOC-0059": "with_brief",
+      "DOC-0462": "with_brief",
+      "DOC-0079": "with_brief",
+      "DOC-0046": "with_brief",
+      "DOC-0023": "with_brief",
+      "DOC-0052": "with_brief",
+      "DOC-0311": "with_brief",
+      "DOC-0063": "with_brief",
+      "DOC-0060": "without_brief",
+      "DOC-0397": "without_brief",
+      "DOC-0299": "without_brief",
+      "DOC-0361": "without_brief",
+      "DOC-0187": "without_brief",
+      "DOC-0486": "without_brief",
+      "DOC-0093": "without_brief",
+      "DOC-0365": "without_brief",
+      "DOC-0070": "without_brief",
+      "DOC-0176": "without_brief"
+    }
+  }
+}

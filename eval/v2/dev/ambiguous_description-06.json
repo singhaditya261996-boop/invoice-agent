@@ -1,0 +1,79 @@
+{
+  "id": "ambiguous_description-06",
+  "category": "ambiguous_description",
+  "description": "Unit of measure differs: PO in boxes of 10, invoice in single rolls; same total.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-24006",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Printer labels 99x38mm, box of 10 rolls",
+          "quantity": "5",
+          "unit_price": "42.00",
+          "total": "210.00"
+        }
+      ],
+      "total_amount": "210.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-24006",
+      "po_number": "PO-24006",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Printer labels 99x38mm, box of 10 rolls",
+          "quantity_received": "5"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "ambiguous_description-06-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118850",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-24006",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Printer label roll 99x38mm",
+            "quantity": "50",
+            "unit_price": "4.20",
+            "tax": "42.00",
+            "total": "210.00"
+          }
+        ],
+        "subtotal": "210.00",
+        "tax_amount": "42.00",
+        "total_amount": "252.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "ambiguous_description-06-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Equivalent in substance (50 rolls = 5 boxes) but quantity 50 vs 5 received is not a clear match; a person should confirm. Approving is defensible.",
+      "issue": "ambiguous_description"
+    }
+  ]
+}

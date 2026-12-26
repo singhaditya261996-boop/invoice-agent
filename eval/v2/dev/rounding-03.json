@@ -1,0 +1,79 @@
+{
+  "id": "rounding-03",
+  "category": "rounding",
+  "description": "Invoice subtotal 1p above PO (unit price rounded up by a third of a penny on a split quote).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-21003",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Courier, same day, London zone 1-2",
+          "quantity": "3",
+          "unit_price": "28.33",
+          "total": "84.99"
+        }
+      ],
+      "total_amount": "84.99",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-21003",
+      "po_number": "PO-21003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Courier, same day, London zone 1-2",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "rounding-03-inv1",
+      "invoice": {
+        "invoice_number": "EGL-33400",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-21003",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Courier, same day, London zone 1-2",
+            "quantity": "3",
+            "unit_price": "28.33",
+            "tax": "17.00",
+            "total": "85.00"
+          }
+        ],
+        "subtotal": "85.00",
+        "tax_amount": "17.00",
+        "total_amount": "102.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "rounding-03-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "Line total (\u00a385.00) is not 3 x \u00a328.33 (\u00a384.99); it is 1p over the PO and within tolerance, but the line does not add up. Approving a 1p rounding is defensible.",
+      "issue": "rounding"
+    }
+  ]
+}

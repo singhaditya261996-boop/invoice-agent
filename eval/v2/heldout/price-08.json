@@ -1,0 +1,77 @@
+{
+  "id": "price-08",
+  "category": "price",
+  "description": "\u00a35.20 over on a \u00a3400 PO: well under \u00a350, but above 1% (\u00a34).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12008",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Toner cartridge, black, high yield",
+          "quantity": "8",
+          "unit_price": "50.00",
+          "total": "400.00"
+        }
+      ],
+      "total_amount": "400.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12008",
+      "po_number": "PO-12008",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Toner cartridge, black, high yield",
+          "quantity_received": "8"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-08-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118522",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-12008",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Toner cartridge, black, high yield",
+            "quantity": "8",
+            "unit_price": "50.65",
+            "tax": "81.04",
+            "total": "405.20"
+          }
+        ],
+        "subtotal": "405.20",
+        "tax_amount": "81.04",
+        "total_amount": "486.24",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-08-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Tolerance is the smaller of \u00a34 and \u00a350; \u00a35.20 exceeds it.",
+      "issue": "price"
+    }
+  ]
+}

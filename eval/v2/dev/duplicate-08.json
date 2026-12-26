@@ -1,0 +1,141 @@
+{
+  "id": "duplicate-08",
+  "category": "duplicate",
+  "description": "Two different suppliers happen to use the same invoice number.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-14009",
+      "supplier_name": "Ashworth Catering Ltd",
+      "supplier_id": "SUP-1003",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Sandwich platter, mixed, serves 10",
+          "quantity": "6",
+          "unit_price": "42.00",
+          "total": "252.00"
+        }
+      ],
+      "total_amount": "252.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    },
+    {
+      "po_number": "PO-14010",
+      "supplier_name": "Orchard Lane Florists Ltd",
+      "supplier_id": "SUP-1024",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Floral arrangement, reception, weekly",
+          "quantity": "4",
+          "unit_price": "63.00",
+          "total": "252.00"
+        }
+      ],
+      "total_amount": "252.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-14009",
+      "po_number": "PO-14009",
+      "receipt_date": "2026-10-09",
+      "line_items": [
+        {
+          "description": "Sandwich platter, mixed, serves 10",
+          "quantity_received": "6"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    },
+    {
+      "gr_number": "GRN-14010",
+      "po_number": "PO-14010",
+      "receipt_date": "2026-10-29",
+      "line_items": [
+        {
+          "description": "Floral arrangement, reception, weekly",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "duplicate-08-inv1",
+      "invoice": {
+        "invoice_number": "1042",
+        "supplier_name": "Ashworth Catering Ltd",
+        "po_reference": "PO-14009",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Sandwich platter, mixed, serves 10",
+            "quantity": "6",
+            "unit_price": "42.00",
+            "tax": "50.40",
+            "total": "252.00"
+          }
+        ],
+        "subtotal": "252.00",
+        "tax_amount": "50.40",
+        "total_amount": "302.40",
+        "currency": "GBP"
+      }
+    },
+    {
+      "doc_id": "duplicate-08-inv2",
+      "invoice": {
+        "invoice_number": "1042",
+        "supplier_name": "Orchard Lane Florists Ltd",
+        "po_reference": "PO-14010",
+        "invoice_date": "2026-10-30",
+        "due_date": "2026-11-29",
+        "line_items": [
+          {
+            "description": "Floral arrangement, reception, weekly",
+            "quantity": "4",
+            "unit_price": "63.00",
+            "tax": "50.40",
+            "total": "252.00"
+          }
+        ],
+        "subtotal": "252.00",
+        "tax_amount": "50.40",
+        "total_amount": "302.40",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "duplicate-08-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Clean match.",
+      "issue": "clean"
+    },
+    {
+      "doc_id": "duplicate-08-inv2",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Invoice numbers are only unique per supplier; different supplier, PO and goods.",
+      "issue": "duplicate"
+    }
+  ]
+}

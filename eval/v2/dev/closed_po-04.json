@@ -1,0 +1,77 @@
+{
+  "id": "closed_po-04",
+  "category": "closed_po",
+  "description": "Closed PO for a service; supplier invoices a month after closure.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-26004",
+      "supplier_name": "Cobalt Data Centres Ltd",
+      "supplier_id": "SUP-1019",
+      "order_date": "2026-08-01",
+      "delivery_date": "2026-08-15",
+      "line_items": [
+        {
+          "description": "Data centre rack space, monthly, per U",
+          "quantity": "20",
+          "unit_price": "35.00",
+          "total": "700.00"
+        }
+      ],
+      "total_amount": "700.00",
+      "currency": "GBP",
+      "cost_centre": "CC-IT-300",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Closed"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-26004",
+      "po_number": "PO-26004",
+      "receipt_date": "2026-09-01",
+      "line_items": [
+        {
+          "description": "Data centre rack space, monthly, per U",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "closed_po-04-inv1",
+      "invoice": {
+        "invoice_number": "CDC-7900",
+        "supplier_name": "Cobalt Data Centres Ltd",
+        "po_reference": "PO-26004",
+        "invoice_date": "2026-10-01",
+        "due_date": "2026-10-31",
+        "line_items": [
+          {
+            "description": "Data centre rack space, monthly, per U",
+            "quantity": "20",
+            "unit_price": "35.00",
+            "tax": "140.00",
+            "total": "700.00"
+          }
+        ],
+        "subtotal": "700.00",
+        "tax_amount": "140.00",
+        "total_amount": "840.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "closed_po-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Billing against a closed PO; possible extension without a new PO.",
+      "issue": "closed_po"
+    }
+  ]
+}

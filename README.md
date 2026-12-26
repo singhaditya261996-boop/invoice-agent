@@ -10,12 +10,12 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
 
 **[Read the case study](docs/case-study.md)** for the problem, the main decisions and what the testing changed. It takes about five minutes.
 
-![Working an exception: the queue, the agent's brief, the evidence, the analyst's decision, and the manager's dashboard](docs/images/demo.gif)
+![A price above the PO resolved with a credit note, a missing PO shown as not checked, the policy sandbox, and the billback audit](docs/images/demo.gif)
 
 ## A five-minute tour
 
 1. **Use it (2 min).** Open the [demo](https://singhaditya261996-boop.github.io/invoice-agent/),
-   open the invoice at the top of the queue (the one the agent is least sure about) and change its
+   open the invoice at the top of the queue (sorted by due date) and change its
    category. A reason code is asked for only once you actually disagree with the agent.
 2. **Change the rules (1 min).** In the *Policy sandbox*, let the agent settle tax errors on its own.
    It names the invoices that would be paid without anyone looking, and then why that would be wrong.
@@ -24,15 +24,15 @@ review queue on a recorded batch of 27 invoices, read the agent's briefs and ove
    explains why the agent can't give itself more authority, including the time the evidence pointed
    towards automating the wrong thing.
 4. **See how it is checked (1 min).** The [acceptance sign-off](docs/acceptance/test-scenarios.md)
-   and the [defect log](docs/acceptance/defect-log.md) list twenty-five defects so far. Most were found by
-   the evaluation or a live run, not by unit tests.
+   and the [defect log](docs/acceptance/defect-log.md) list twenty-nine defects so far. Most were found by
+   the evaluation, an independent held-out set or a live run, not by unit tests.
 
 Going deeper: [one invoice, end to end](docs/walkthrough.md) · [decision log](docs/decision-log.md) ·
 [model card](docs/model-card.md).
 
 ## The problem
 
-Large AP teams process thousands of invoices a month against purchase orders, and 20–40% of them
+Large AP teams process thousands of invoices a month against purchase orders, and about one in five of them
 fail automated three-way matching. Those exceptions land on an analyst's desk, where most of the
 work is mechanical detective work: finding which PO an invoice belongs to, working out why the
 amounts differ, spotting duplicates, and deciding who should resolve it. An analyst handling 80–150
@@ -67,13 +67,17 @@ to reject a duplicate, and escalates whatever it cannot settle.
 
 ![The analyst's view of an escalated invoice](docs/images/invoice-review.png)
 
-The analyst gets everything on one screen: the agent's decision and confidence, what it checked, what it
-couldn't resolve, what it suggests, and links to the invoice, PO and goods receipt. Recording a decision
-takes one click. A reason code is only asked for if the analyst overrides the agent.
+The analyst gets one screen per exception:
+- **The answer first.** A one-sentence verdict in money ("£250.00 above the PO"), then the invoiced, authorised and received amounts and what is at stake.
+- **The checks.** Grouped as passed, found a problem, and *not checked* with the reason. A check that could not run never counts towards approval ([D-25](docs/decision-log.md#d-25-a-check-that-did-not-run-blocks-auto-approval-at-any-threshold)).
+- **The documents** beside the data.
+- **A label on everything**, saying where it came from: read from the invoice, from a record, calculated, written from checks, or AI-written.
 
-The queue shows the least confident cases first, so analysts start where the agent most needs help:
+Five decisions match how exceptions are actually settled: approve, hold, request a credit note, send to an approver, reject. Paying above the PO needs an approver, and not the person who sent it. Every decision is kept.
 
-![The review queue](docs/images/review-queue.png)
+The queue is sorted by due date, with tabs for what is waiting on someone. Analysts move with J and K and decide with single keys:
+
+![An invoice approved automatically, shown as decided with its checks](docs/images/review-queue.png)
 
 Managers get a different view. It shows where exceptions come from, how many the agent settles alone and
 whether analysts are quietly correcting it:
@@ -102,6 +106,27 @@ a person stopped, with its value
 ([D-17](docs/decision-log.md#d-17-shadow-mode-measures-agreement-not-overrides)).
 
 ![Shadow mode: the agent's proposals against analysts' decisions](docs/images/shadow-mode.jpg)
+
+**Where it stands in the market.** Plain-language explanations and confidence routing are now common in AP software: Basware, Nanonets, Phacet, Yardi and Microsoft shipped them in 2026. Shadow mode with agreement rates, and the policy sandbox, were not found at any of 19 AP vendors in an independent review, which makes them the only plausibly distinctive part. That has not been tested with any buyer. See the [competitive landscape](docs/competitive-landscape.md) and the [evidence review](docs/research/evidence-review.md).
+
+### A separate scenario: billback audit for short-term rentals
+
+Short-term rental managers have no purchase orders. Their supplier-side gap is narrower: each completed cleaning or maintenance task should reach the owner as a charge that matches the vendor's invoice, the agreed rate and the management agreement.
+
+The **billback auditor** (`scenarios/str_billback`) checks that chain on synthetic data shaped like a vacation-rental platform's public API. It runs seven deterministic checks:
+- missed billback;
+- above the rate card or quote;
+- invoice disagrees with the expense;
+- wrong listing;
+- duplicate expense;
+- markup differs from the agreement;
+- expense for a task that is not done.
+
+It also drafts an owner-facing explanation for each charge, in which every figure traces to a record. A manager approves or edits it, and nothing is sent.
+
+It is separate from the AP pipeline, can be switched off, and is a demonstration, not a validated product: see [brief 005](docs/briefs/005-billback-auditor.md) for what platforms already do and what this adds.
+
+![Billback audit: a £1,200 repair against a £950 quote, with the owner's explanation blocked until it is resolved](docs/images/billback.png)
 
 ## How it works
 
@@ -148,8 +173,9 @@ An escalation brief, as the agent writes it:
 
 ## Key product decisions
 
-- **To reach the 40–60% auto-resolution target, build new actions instead of giving the agent more
-  permission.** Letting it settle quantity and tax exceptions would reach 55%, but only by paying
+- **Don't chase an auto-resolution target by widening permission.** The PRD asked for 40–60%; that target
+  is no longer pursued, because wrong approvals and decision time are the measures that matter. Letting the
+  agent settle quantity and tax exceptions would reach 55%, but only by paying
   £290,284 of bills that are wrong. The better route is two new actions: send a tax error back to the
   supplier, and pay a short delivery for what actually arrived.
   ([D-18](docs/decision-log.md#d-18-the-auto-resolution-target-is-reached-by-building-actions-not-by-widening-permissions))
@@ -193,7 +219,22 @@ The [decision log](docs/decision-log.md) has the rest, including questions still
 
 ## Evaluation results
 
-I ran two kinds of test. One runs all 500 synthetic invoices using only the rules. The other is a small
+**Start with the independent set.** I had a separate AI agent write 124 test scenarios (141 invoices) from the
+data schema and a written AP policy alone, never seeing the code. They are split into a development half and a
+held-out half ([report](eval/v2/REPORT.md)).
+
+| Version | Held-out wrong approvals (72 invoices) | Held-out recall | Wrong rejections |
+|---|---|---|---|
+| Original | 7 | 0.83 | 0 |
+| After the December safety fixes | 5 | 0.88 | 0 |
+| After the portfolio upgrade, scored before looking (unbiased) | **4** | 0.90 | 0 |
+| After fixing three of those four (post-hoc, not unbiased) | 1 | 0.98 | 0 |
+
+The development half had already reached zero wrong approvals when the held-out half found four more.
+The one left is VAT charged on zero-rated books. Rules cannot know what the goods are, so that is
+recorded as a limit ([D-22](docs/decision-log.md#d-22-certainty-is-shown-as-a-band-and-correct-reduced-rate-vat-still-goes-to-a-person)), not patched with a keyword.
+
+Two older kinds of test are below. One runs all 500 synthetic invoices using only the rules. The other is a small
 live pilot in which a model reads the invoice documents.
 
 | | Rules only, 500 invoices | Live pilot, 27 invoices |
@@ -229,7 +270,7 @@ overloaded model returned 503 errors. Each time the agent sent the invoice to ma
 guess. That was with a real API, not a test stub.
 
 The latency figure comes from the one sitting that wasn't throttled (five invoices). The sample is too
-small to report an auto-resolution rate against the 40–60% target.
+small to report an auto-resolution rate.
 
 Full results, including what each run does not show:
 [eval/results/SUMMARY.md](eval/results/SUMMARY.md).
@@ -247,10 +288,12 @@ Full results, including what each run does not show:
 - **It doesn't learn on its own.** Override rates produce recommendations, and a person applies them.
 - **Many ordinary invoices still go to a person, sometimes with the wrong reason:** part-bills, VAT other
   than 20%, credit notes, delivery charges and PO numbers in other formats.
-- **Duplicates are only checked within a batch.** The same invoice in two batches isn't caught.
+- **Duplicate history covers invoices this tool has processed**, across uploaded batches, not invoices paid elsewhere.
+- **Nobody has used it.** No interviews, no pilot. Whether the brief helps people or makes them accept wrong advice is
+  now testable ([reliance experiment](docs/research/reliance-experiment.md)) but not yet tested.
 - **Fraudulent invoices designed to fool it are out of scope.** Other currencies are escalated, not
   converted.
-- Batches are held in memory, and there is no login or access control.
+- There is no login: the name and role are chosen in the browser, and the server enforces what each role may do.
 
 See also the [model card](docs/model-card.md) and [how it fails](docs/failure-taxonomy.md).
 
@@ -263,9 +306,10 @@ See also the [model card](docs/model-card.md) and [how it fails](docs/failure-ta
    arithmetic checks already catch errors (D-11).
 3. **Let it learn some things itself.** It already recommends autonomy levels by category. It doesn't yet
    learn anything, such as a supplier's usual tolerance from "contractual adjustment" overrides.
-4. **Run a shadow-mode pilot on real invoices.** Shadow mode is built. It needs a customer's invoices and
+4. **Run the reliance experiment with 6 to 10 people** and publish the result whatever it shows.
+5. **Run a shadow-mode pilot on real invoices.** Shadow mode is built. It needs a customer's invoices and
    analysts, and a few weeks of data, before anything is automated.
-5. **Connect to an ERP** to replace batch upload, then let suppliers fix the errors that are theirs.
+6. **Connect to an ERP** to replace batch upload, then let suppliers fix the errors that are theirs.
 
 ## How changes are made
 
@@ -288,7 +332,9 @@ make setup    # Python venv + frontend dependencies
 make demo     # API on :8000, UI on :5173
 ```
 
-In the UI choose **Demo** and **Documents** with 24 invoices to replay the recorded pilot (27 once
+The start page offers two one-click samples: **40 AP invoices**, and a hand-built **property-management**
+example (cleaning and maintenance invoices against rate cards and completed tasks). Or choose **Demo**
+and **Documents** with 24 invoices to replay the recorded pilot (27 once
 the originals of sampled duplicates are added), or
 **Rules only** with **Structured** input to run all 500 with no model at all.
 
@@ -301,7 +347,11 @@ Evaluation runs:
 python -m eval.run_eval --mode offline                       # all 500, rules only, free
 python -m eval.run_eval --simulate-extraction-errors 0.3     # robustness, free
 python -m eval.run_eval --estimate --input documents         # projected live cost, free
+PYTHONPATH=. python eval/v2/run_v2.py --split dev             # independent suite, free
 ```
+
+End-to-end browser journeys (needs `make demo` running and Playwright installed separately):
+`PLAYWRIGHT=<path to playwright/index.mjs> node app/frontend/e2e/journeys.mjs`.
 
 For a live run, put `ANTHROPIC_API_KEY` in `.env` and add
 `--mode live --input documents --limit 40 --max-cost-usd 5`. Live runs stop at the spending cap.

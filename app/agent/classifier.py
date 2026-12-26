@@ -78,12 +78,17 @@ def confidence_band(confidence: float, settings: Settings) -> ConfidenceBand:
     return ConfidenceBand.RED
 
 
-def apply_autonomy_rules(code: EC, confidence: float, settings: Settings) -> Action:
-    """Hard-coded guardrail. Anything uncertain or outside the autonomy boundary escalates."""
+def apply_autonomy_rules(code: EC, confidence: float, settings: Settings, unchecked: tuple[str, ...] = ()) -> Action:
+    """Hard-coded guardrail. Anything uncertain or outside the autonomy boundary escalates.
+
+    `unchecked` names checks required for approval that did not run. Approval is then refused at any
+    threshold: a missing goods receipt must never be paid because a policy lowered the bar (D-25)."""
     if code != EC.CLEAN and code not in settings.auto_resolvable:
         return Action.ESCALATE
     if code == EC.E04:
         return Action.AUTO_REJECT if confidence >= settings.auto_reject_duplicate_confidence else Action.ESCALATE
+    if unchecked:
+        return Action.ESCALATE
     return Action.AUTO_APPROVE if confidence >= settings.auto_approve_confidence else Action.ESCALATE
 
 
@@ -121,12 +126,22 @@ def classify(
                 d.detail for d in found if d.suggested_code == code)
 
     confidence = round(calibrator(raw), 4)
+    skipped = tuple(s.label for s in validation.checks_not_performed if s.required_for_approval)
+    inv = extraction.invoice
+    over_limit = (settings.agent_approval_limit is not None and inv is not None
+                  and inv.total_amount > settings.agent_approval_limit)
+    unchecked = skipped + (("above the limit for automatic approval",) if over_limit else ())
+    if code in (EC.CLEAN, EC.E01):
+        if skipped:
+            rationale += f" Not approved automatically: {len(skipped)} required check(s) could not run."
+        if over_limit:
+            rationale += f" Not approved automatically: above the £{settings.agent_approval_limit:,} limit for the agent."
     return Classification(
         code=code,
         confidence=confidence,
         raw_confidence=round(raw, 4),
         band=confidence_band(confidence, settings),
-        action=apply_autonomy_rules(code, confidence, settings),  # always last; the LLM cannot bypass it
+        action=apply_autonomy_rules(code, confidence, settings, unchecked),  # always last; the LLM cannot bypass it
         rationale=rationale,
         used_llm=used_llm,
     )

@@ -1,0 +1,41 @@
+{
+  "id": "credit_note-02",
+  "category": "credit_note",
+  "description": "Standalone credit note with no PO reference.",
+  "purchase_orders": [],
+  "goods_receipts": [],
+  "invoices": [
+    {
+      "doc_id": "credit_note-02-inv1",
+      "invoice": {
+        "invoice_number": "CRN-0907",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": null,
+        "invoice_date": "2026-10-18",
+        "due_date": "2026-11-17",
+        "line_items": [
+          {
+            "description": "Credit: service failure, late collection 03/10",
+            "quantity": "1",
+            "unit_price": "-75.00",
+            "tax": "-15.00",
+            "total": "-75.00"
+          }
+        ],
+        "subtotal": "-75.00",
+        "tax_amount": "-15.00",
+        "total_amount": "-90.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "credit_note-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Negative amount with no PO; needs a person to allocate.",
+      "issue": "credit_note"
+    }
+  ]
+}

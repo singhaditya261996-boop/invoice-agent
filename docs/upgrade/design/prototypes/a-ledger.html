@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direction A — Ledger</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbfaf7;--ink:#1c1b19;--ink2:#5b5850;--ink3:#8d897e;--rule:#e4e1da;--rule2:#cfcbc1;--bad:#9b2c2c;--badbg:#f6e7e4;--ok:#2f6b3f;--okbg:#e7efe7;--warn:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:24px;padding:14px 40px;border-bottom:1px solid var(--rule);font-size:13px}
+header b{font-weight:600;letter-spacing:.02em}header nav{display:flex;gap:18px;color:var(--ink2)}header nav a{color:inherit;text-decoration:none}header nav a.on{color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:13px;margin-bottom:-15px}
+header .pos{margin-left:auto;color:var(--ink3)}kbd{font:11px "IBM Plex Mono";border:1px solid var(--rule2);border-bottom-width:2px;border-radius:3px;padding:0 4px;color:var(--ink2);background:#fff}
+main{max-width:1120px;margin:0 auto;padding:28px 40px 120px}
+.crumb{font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+h1{font-weight:500;font-size:22px;margin:6px 0 2px}.meta{color:var(--ink2);font-size:13px}.meta span+span:before{content:"·";margin:0 8px;color:var(--ink3)}
+.status{display:inline-block;margin-left:10px;font-size:12px;font-weight:500;color:var(--bad);border:1px solid currentColor;padding:1px 7px;vertical-align:4px}
+.recon{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 8px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.recon>div{padding:14px 18px 16px;border-right:1px solid var(--rule)}.recon>div:last-child{border-right:0;background:var(--badbg)}
+.recon .l{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}.recon .v{font-size:26px;margin-top:4px}.recon .s{font-size:12px;color:var(--ink3);margin-top:2px}
+.recon>div:last-child .v{color:var(--bad)}
+.verdict{font-size:15px;margin:14px 0 30px;max-width:760px}.verdict b{font-weight:600}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:30px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--ink3);text-align:right;padding:6px 10px;font-size:12px}th:first-child,td:first-child{text-align:left;padding-left:0}
+td{padding:9px 10px;border-top:1px solid var(--rule);text-align:right}tr.diff td.x{color:var(--bad);font-weight:500}td.x{background:var(--badbg)}
+tfoot td{border-top:1px solid var(--ink);font-weight:500}
+.findings{list-style:none;padding:0;margin:0}.findings li{display:grid;grid-template-columns:28px 1fr 150px;gap:10px;padding:10px 0;border-top:1px solid var(--rule)}
+.findings li:first-child{border-top:0}.findings .n{font:500 12px "IBM Plex Mono";color:var(--ink3);padding-top:2px}
+.src{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);text-align:right}.src.ai{color:var(--warn)}
+.cols{display:grid;grid-template-columns:1fr 330px;gap:48px}
+.kv{display:grid;grid-template-columns:120px 1fr;font-size:13px;row-gap:6px}.kv dt{color:var(--ink3)}.kv dd{margin:0}
+.ai{border-left:2px solid var(--warn);padding:2px 0 2px 14px;margin:6px 0;color:var(--ink)}.ai small{display:block;color:var(--warn);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.history{font-size:13px}.history div{display:grid;grid-template-columns:110px 1fr;padding:6px 0;border-top:1px solid var(--rule)}.history .t{color:var(--ink3)}
+.decision{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);padding:14px 40px}
+.decision .in{max-width:1120px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.decision button{font:500 13px "IBM Plex Sans";padding:9px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.decision button.primary{background:var(--ink);color:#fff}.decision .grow{flex:1}.decision select{font:13px "IBM Plex Sans";padding:8px;border:1px solid var(--rule2);background:#fff;min-width:240px}
+.decision .hint{font-size:12px;color:var(--ink3)}
+</style></head><body>
+<header><b>InvoiceAgent</b><nav><a class="on" href="#">Exceptions <span class="num">20</span></a><a href="#">Approved</a><a href="#">Rejected</a><a href="#">Audit</a><a href="#">Policy</a></nav>
+<span class="pos"><span class="num">3</span> of <span class="num">20</span> needing a decision &nbsp; <kbd>K</kbd> <kbd>J</kbd></span></header>
+<main>
+<div class="crumb">Exception · Price above purchase order</div>
+<h1>Northvale Facilities Management plc <span class="num">INV-4471</span><span class="status">Needs your decision</span></h1>
+<div class="meta"><span>Invoice dated 3 Dec 2026</span><span>Due 2 Jan 2027 (8 days)</span><span>PO-2026-167309</span><span>Approver L. Nowak</span><span>Cost centre CC-FAC-02</span></div>
+
+<div class="recon">
+ <div><div class="l">Invoiced</div><div class="v num">£1,250.00</div><div class="s">net, excl. VAT £250.00</div></div>
+ <div><div class="l">Purchase order</div><div class="v num">£1,000.00</div><div class="s">approved 14 Nov by L. Nowak</div></div>
+ <div><div class="l">Received</div><div class="v num">£1,000.00</div><div class="s">GR-2026-554210 · in full</div></div>
+ <div><div class="l">Difference</div><div class="v num">+£250.00</div><div class="s">25.0% · tolerance £10.00</div></div>
+</div>
+<p class="verdict"><b>The unit price on the invoice is £250 above the agreed price.</b> Goods were received in full, so this is a price change, not a delivery problem. It is outside tolerance, so it needs you.</p>
+
+<div class="cols"><div>
+<h2>Line by line</h2>
+<table><thead><tr><th>Line</th><th>Qty invoiced</th><th>Qty ordered</th><th>Qty received</th><th>Unit price</th><th>PO price</th><th>Net</th></tr></thead>
+<tbody><tr class="diff"><td>Quarterly window cleaning, Leeds office</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num x">£1,250.00</td><td class="num">£1,000.00</td><td class="num">£1,250.00</td></tr></tbody>
+<tfoot><tr><td>Subtotal</td><td></td><td></td><td></td><td></td><td class="num">£1,000.00</td><td class="num">£1,250.00</td></tr></tfoot></table>
+
+<h2>Why it was flagged</h2>
+<ol class="findings">
+ <li><span class="n">01</span><span>Unit price £1,250.00 against £1,000.00 on the PO, a difference of +£250.00. Tolerance is the smaller of 1% or £50: £10.00.</span><span class="src">Calculated</span></li>
+ <li><span class="n">02</span><span>Goods receipt GR-2026-554210 records 1 of 1 received on 28 Nov, by K. Brennan.</span><span class="src">From goods receipt</span></li>
+ <li><span class="n">03</span><span>VAT £250.00 matches 20% of the net amount.</span><span class="src">Calculated</span></li>
+ <li><span class="n">04</span><span>No earlier invoice from this supplier for this amount or number.</span><span class="src">Calculated</span></li>
+</ol>
+
+<h2>Suggested next step</h2>
+<div class="ai"><small>Written by AI from the checks above · figures verified</small>Ask L. Nowak whether the £1,250 rate was agreed. If it was, approve and update the PO; if not, ask Northvale for a credit note for £250.00.</div>
+</div>
+<aside>
+<h2>Documents</h2>
+<dl class="kv"><dt>Invoice</dt><dd><a href="#">INV-4471.pdf</a></dd><dt>Purchase order</dt><dd><a href="#">PO-2026-167309</a></dd><dt>Goods receipt</dt><dd><a href="#">GR-2026-554210</a></dd><dt>Earlier bills</dt><dd>None on this PO</dd></dl>
+<h2>History</h2>
+<div class="history"><div><span class="t num">3 Dec 09:12</span><span>Received from supplier portal</span></div><div><span class="t num">3 Dec 09:12</span><span>Matched to PO by reference</span></div><div><span class="t num">3 Dec 09:12</span><span>Flagged: price above PO</span></div></div>
+</aside></div>
+</main>
+<div class="decision"><div class="in">
+<button class="primary">Send to approver <kbd>S</kbd></button><button>Request credit note <kbd>C</kbd></button><button>Hold <kbd>H</kbd></button><button>Reject <kbd>R</kbd></button>
+<span class="grow"></span><span class="hint">Approving £250 above the PO needs the approver role</span>
+</div></div>
+</body></html>

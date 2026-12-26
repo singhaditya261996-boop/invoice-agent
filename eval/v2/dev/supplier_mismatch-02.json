@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-02",
+  "category": "supplier_mismatch",
+  "description": "Supplier name in capitals with a trailing full stop.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27002",
+      "supplier_name": "Ashworth Catering Ltd",
+      "supplier_id": "SUP-1003",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Cold buffet, per cover",
+          "quantity": "45",
+          "unit_price": "12.50",
+          "total": "562.50"
+        }
+      ],
+      "total_amount": "562.50",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27002",
+      "po_number": "PO-27002",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Cold buffet, per cover",
+          "quantity_received": "45"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-02-inv1",
+      "invoice": {
+        "invoice_number": "ACL-5700",
+        "supplier_name": "ASHWORTH CATERING LTD.",
+        "po_reference": "PO-27002",
+        "invoice_date": "2026-10-14",
+        "due_date": "2026-11-13",
+        "line_items": [
+          {
+            "description": "Cold buffet, per cover",
+            "quantity": "45",
+            "unit_price": "12.50",
+            "tax": "112.50",
+            "total": "562.50"
+          }
+        ],
+        "subtotal": "562.50",
+        "tax_amount": "112.50",
+        "total_amount": "675.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Case and punctuation only.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

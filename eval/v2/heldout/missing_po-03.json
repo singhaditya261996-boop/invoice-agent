@@ -1,0 +1,77 @@
+{
+  "id": "missing_po-03",
+  "category": "missing_po",
+  "description": "PO reference that does not exist in the PO data.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-15003",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Pallet racking inspection",
+          "quantity": "1",
+          "unit_price": "540.00",
+          "total": "540.00"
+        }
+      ],
+      "total_amount": "540.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-15003",
+      "po_number": "PO-15003",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Pallet racking inspection",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "missing_po-03-inv1",
+      "invoice": {
+        "invoice_number": "EGL-33102",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-15993",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Pallet racking inspection",
+            "quantity": "1",
+            "unit_price": "540.00",
+            "tax": "108.00",
+            "total": "540.00"
+          }
+        ],
+        "subtotal": "540.00",
+        "tax_amount": "108.00",
+        "total_amount": "648.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "missing_po-03-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Quoted PO does not exist; the similar PO-15003 should not be assumed.",
+      "issue": "missing_po"
+    }
+  ]
+}

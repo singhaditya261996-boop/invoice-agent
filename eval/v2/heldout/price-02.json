@@ -1,0 +1,79 @@
+{
+  "id": "price-02",
+  "category": "price",
+  "description": "\u00a38.40 over on a \u00a31,200 PO: inside the 1% tolerance (\u00a312).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-12002",
+      "supplier_name": "Hartley Hygiene Supplies Ltd",
+      "supplier_id": "SUP-1015",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Washroom cleaning concentrate 5L",
+          "quantity": "40",
+          "unit_price": "30.00",
+          "total": "1200.00"
+        }
+      ],
+      "total_amount": "1200.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-12002",
+      "po_number": "PO-12002",
+      "receipt_date": "2026-10-07",
+      "line_items": [
+        {
+          "description": "Washroom cleaning concentrate 5L",
+          "quantity_received": "40"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "price-02-inv1",
+      "invoice": {
+        "invoice_number": "HHS-08830",
+        "supplier_name": "Hartley Hygiene Supplies Ltd",
+        "po_reference": "PO-12002",
+        "invoice_date": "2026-10-08",
+        "due_date": "2026-11-07",
+        "line_items": [
+          {
+            "description": "Washroom cleaning concentrate 5L",
+            "quantity": "40",
+            "unit_price": "30.21",
+            "tax": "241.68",
+            "total": "1208.40"
+          }
+        ],
+        "subtotal": "1208.40",
+        "tax_amount": "241.68",
+        "total_amount": "1450.08",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "price-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "\u00a38.40 over PO, tolerance is \u00a312.",
+      "issue": "price"
+    }
+  ]
+}

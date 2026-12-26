@@ -1,0 +1,77 @@
+{
+  "id": "currency-02",
+  "category": "currency",
+  "description": "PO in GBP, invoice in USD converted to roughly the same value.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-19002",
+      "supplier_name": "Cobalt Data Centres Ltd",
+      "supplier_id": "SUP-1019",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Cloud backup storage, 10TB, annual",
+          "quantity": "1",
+          "unit_price": "3600.00",
+          "total": "3600.00"
+        }
+      ],
+      "total_amount": "3600.00",
+      "currency": "GBP",
+      "cost_centre": "CC-IT-300",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-19002",
+      "po_number": "PO-19002",
+      "receipt_date": "2026-10-01",
+      "line_items": [
+        {
+          "description": "Cloud backup storage, 10TB, annual",
+          "quantity_received": "1"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "currency-02-inv1",
+      "invoice": {
+        "invoice_number": "CDC-US-118",
+        "supplier_name": "Cobalt Data Centres Ltd",
+        "po_reference": "PO-19002",
+        "invoice_date": "2026-10-02",
+        "due_date": "2026-11-01",
+        "line_items": [
+          {
+            "description": "Cloud backup storage, 10TB, annual",
+            "quantity": "1",
+            "unit_price": "4572.00",
+            "tax": "914.40",
+            "total": "4572.00"
+          }
+        ],
+        "subtotal": "4572.00",
+        "tax_amount": "914.40",
+        "total_amount": "5486.40",
+        "currency": "USD"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "currency-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Invoice currency differs from the PO.",
+      "issue": "currency"
+    }
+  ]
+}

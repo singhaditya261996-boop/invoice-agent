@@ -1,0 +1,94 @@
+{
+  "id": "clean-03",
+  "category": "clean",
+  "description": "Event catering service, slash-formatted PO number, service receipt recorded.",
+  "purchase_orders": [
+    {
+      "po_number": "PO/2026/77",
+      "supplier_name": "Ashworth Catering Ltd",
+      "supplier_id": "SUP-1003",
+      "order_date": "2026-10-05",
+      "delivery_date": "2026-10-19",
+      "line_items": [
+        {
+          "description": "Staff conference catering, hot buffet, per cover",
+          "quantity": "120",
+          "unit_price": "18.50",
+          "total": "2220.00"
+        },
+        {
+          "description": "Tea, coffee and pastries, per cover",
+          "quantity": "120",
+          "unit_price": "4.25",
+          "total": "510.00"
+        }
+      ],
+      "total_amount": "2730.00",
+      "currency": "GBP",
+      "cost_centre": "CC-HR-210",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GR/2026/0412",
+      "po_number": "PO/2026/77",
+      "receipt_date": "2026-10-22",
+      "line_items": [
+        {
+          "description": "Staff conference catering, hot buffet, per cover",
+          "quantity_received": "120"
+        },
+        {
+          "description": "Tea, coffee and pastries, per cover",
+          "quantity_received": "120"
+        }
+      ],
+      "receiver": "Hannah Cole",
+      "notes": "Event delivered 22 Oct, 120 covers confirmed by events team."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "clean-03-inv1",
+      "invoice": {
+        "invoice_number": "ACL-5521",
+        "supplier_name": "Ashworth Catering Ltd",
+        "po_reference": "PO/2026/77",
+        "invoice_date": "2026-10-23",
+        "due_date": "2026-11-22",
+        "line_items": [
+          {
+            "description": "Staff conference catering, hot buffet, per cover",
+            "quantity": "120",
+            "unit_price": "18.50",
+            "tax": "444.00",
+            "total": "2220.00"
+          },
+          {
+            "description": "Tea, coffee and pastries, per cover",
+            "quantity": "120",
+            "unit_price": "4.25",
+            "tax": "102.00",
+            "total": "510.00"
+          }
+        ],
+        "subtotal": "2730.00",
+        "tax_amount": "546.00",
+        "total_amount": "3276.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "clean-03-inv1",
+      "action": "auto_approve",
+      "acceptable": [],
+      "reason": "Service confirmed for 120 covers, invoice matches PO exactly.",
+      "issue": "clean"
+    }
+  ]
+}

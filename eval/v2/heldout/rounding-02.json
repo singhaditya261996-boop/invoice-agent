@@ -1,0 +1,79 @@
+{
+  "id": "rounding-02",
+  "category": "rounding",
+  "description": "PO unit price has three decimals; invoice line rounds the net 1p differently (\u00a341.62 vs PO \u00a341.63).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-21002",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Resistor kit, 0.25W, per unit",
+          "quantity": "333",
+          "unit_price": "0.125",
+          "total": "41.63"
+        }
+      ],
+      "total_amount": "41.63",
+      "currency": "GBP",
+      "cost_centre": "CC-LAB-610",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-21002",
+      "po_number": "PO-21002",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Resistor kit, 0.25W, per unit",
+          "quantity_received": "333"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "rounding-02-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210333",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-21002",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Resistor kit, 0.25W, per unit",
+            "quantity": "333",
+            "unit_price": "0.125",
+            "tax": "8.32",
+            "total": "41.62"
+          }
+        ],
+        "subtotal": "41.62",
+        "tax_amount": "8.32",
+        "total_amount": "49.94",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "rounding-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "1p rounding difference, well within tolerance (\u00a30.41).",
+      "issue": "rounding"
+    }
+  ]
+}

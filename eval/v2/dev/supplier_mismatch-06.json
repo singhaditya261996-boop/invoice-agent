@@ -1,0 +1,77 @@
+{
+  "id": "supplier_mismatch-06",
+  "category": "supplier_mismatch",
+  "description": "Invoice from the parent 'Eastgate Holdings Ltd' rather than the trading company.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-27006",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Crate hire, plastic, per week",
+          "quantity": "200",
+          "unit_price": "1.20",
+          "total": "240.00"
+        }
+      ],
+      "total_amount": "240.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-27006",
+      "po_number": "PO-27006",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Crate hire, plastic, per week",
+          "quantity_received": "200"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "supplier_mismatch-06-inv1",
+      "invoice": {
+        "invoice_number": "EH-5520",
+        "supplier_name": "Eastgate Holdings Ltd",
+        "po_reference": "PO-27006",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Crate hire, plastic, per week",
+            "quantity": "200",
+            "unit_price": "1.20",
+            "tax": "48.00",
+            "total": "240.00"
+          }
+        ],
+        "subtotal": "240.00",
+        "tax_amount": "48.00",
+        "total_amount": "288.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "supplier_mismatch-06-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Different legal entity from the PO supplier.",
+      "issue": "supplier_mismatch"
+    }
+  ]
+}

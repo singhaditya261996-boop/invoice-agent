@@ -1,0 +1,94 @@
+{
+  "id": "formatting-02",
+  "category": "formatting",
+  "description": "Subtotal does not equal the sum of the lines (\u00a3800 vs \u00a3770).",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28002",
+      "supplier_name": "Severn Electrical Wholesale Ltd",
+      "supplier_id": "SUP-1014",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Door closer, overhead, EN1154",
+          "quantity": "10",
+          "unit_price": "64.00",
+          "total": "640.00"
+        },
+        {
+          "description": "Door stop, floor mounted",
+          "quantity": "20",
+          "unit_price": "6.50",
+          "total": "130.00"
+        }
+      ],
+      "total_amount": "770.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28002",
+      "po_number": "PO-28002",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Door closer, overhead, EN1154",
+          "quantity_received": "10"
+        },
+        {
+          "description": "Door stop, floor mounted",
+          "quantity_received": "20"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-02-inv1",
+      "invoice": {
+        "invoice_number": "SEW-210600",
+        "supplier_name": "Severn Electrical Wholesale Ltd",
+        "po_reference": "PO-28002",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Door closer, overhead, EN1154",
+            "quantity": "10",
+            "unit_price": "64.00",
+            "tax": "128.00",
+            "total": "640.00"
+          },
+          {
+            "description": "Door stop, floor mounted",
+            "quantity": "20",
+            "unit_price": "6.50",
+            "tax": "26.00",
+            "total": "130.00"
+          }
+        ],
+        "subtotal": "800.00",
+        "tax_amount": "154.00",
+        "total_amount": "924.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Header subtotal disagrees with the lines.",
+      "issue": "formatting"
+    }
+  ]
+}

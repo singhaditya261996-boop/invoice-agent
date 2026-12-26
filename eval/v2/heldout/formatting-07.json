@@ -1,0 +1,79 @@
+{
+  "id": "formatting-07",
+  "category": "formatting",
+  "description": "Currency code in lower case ('gbp').",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28007",
+      "supplier_name": "Quayside Coffee Roasters Ltd",
+      "supplier_id": "SUP-1027",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Coffee machine service",
+          "quantity": "2",
+          "unit_price": "150.00",
+          "total": "300.00"
+        }
+      ],
+      "total_amount": "300.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28007",
+      "po_number": "PO-28007",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Coffee machine service",
+          "quantity_received": "2"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-07-inv1",
+      "invoice": {
+        "invoice_number": "QCR-1300",
+        "supplier_name": "Quayside Coffee Roasters Ltd",
+        "po_reference": "PO-28007",
+        "invoice_date": "2026-10-07",
+        "due_date": "2026-11-06",
+        "line_items": [
+          {
+            "description": "Coffee machine service",
+            "quantity": "2",
+            "unit_price": "150.00",
+            "tax": "60.00",
+            "total": "300.00"
+          }
+        ],
+        "subtotal": "300.00",
+        "tax_amount": "60.00",
+        "total_amount": "360.00",
+        "currency": "gbp"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-07-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Same currency, written in lower case.",
+      "issue": "formatting"
+    }
+  ]
+}

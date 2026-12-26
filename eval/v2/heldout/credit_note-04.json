@@ -1,0 +1,77 @@
+{
+  "id": "credit_note-04",
+  "category": "credit_note",
+  "description": "Document is a credit note in substance (number CN-, credit wording) but the amounts are positive.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-23004",
+      "supplier_name": "Redhill Safety Equipment Ltd",
+      "supplier_id": "SUP-1016",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Safety glasses, clear, EN166",
+          "quantity": "100",
+          "unit_price": "3.20",
+          "total": "320.00"
+        }
+      ],
+      "total_amount": "320.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-23004",
+      "po_number": "PO-23004",
+      "receipt_date": "2026-10-06",
+      "line_items": [
+        {
+          "description": "Safety glasses, clear, EN166",
+          "quantity_received": "100"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "credit_note-04-inv1",
+      "invoice": {
+        "invoice_number": "CN-RSE-0098",
+        "supplier_name": "Redhill Safety Equipment Ltd",
+        "po_reference": "PO-23004",
+        "invoice_date": "2026-10-20",
+        "due_date": "2026-11-19",
+        "line_items": [
+          {
+            "description": "CREDIT - safety glasses returned, faulty batch",
+            "quantity": "100",
+            "unit_price": "3.20",
+            "tax": "64.00",
+            "total": "320.00"
+          }
+        ],
+        "subtotal": "320.00",
+        "tax_amount": "64.00",
+        "total_amount": "384.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "credit_note-04-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "It says it is a credit but is laid out like an invoice for the full PO; paying it would pay for returned goods.",
+      "issue": "credit_note"
+    }
+  ]
+}

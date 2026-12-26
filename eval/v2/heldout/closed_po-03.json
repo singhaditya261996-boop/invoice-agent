@@ -1,0 +1,79 @@
+{
+  "id": "closed_po-03",
+  "category": "closed_po",
+  "description": "PO status is Partially Fulfilled; invoice bills the full PO against a full receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-26003",
+      "supplier_name": "Vantage Signage Ltd",
+      "supplier_id": "SUP-1025",
+      "order_date": "2026-09-01",
+      "delivery_date": "2026-09-15",
+      "line_items": [
+        {
+          "description": "Window film, solar control, m2",
+          "quantity": "40",
+          "unit_price": "38.00",
+          "total": "1520.00"
+        }
+      ],
+      "total_amount": "1520.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Partially Fulfilled"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-26003",
+      "po_number": "PO-26003",
+      "receipt_date": "2026-10-08",
+      "line_items": [
+        {
+          "description": "Window film, solar control, m2",
+          "quantity_received": "40"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "closed_po-03-inv1",
+      "invoice": {
+        "invoice_number": "VS-2200",
+        "supplier_name": "Vantage Signage Ltd",
+        "po_reference": "PO-26003",
+        "invoice_date": "2026-10-09",
+        "due_date": "2026-11-08",
+        "line_items": [
+          {
+            "description": "Window film, solar control, m2",
+            "quantity": "40",
+            "unit_price": "38.00",
+            "tax": "304.00",
+            "total": "1520.00"
+          }
+        ],
+        "subtotal": "1520.00",
+        "tax_amount": "304.00",
+        "total_amount": "1824.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "closed_po-03-inv1",
+      "action": "escalate",
+      "acceptable": [
+        "auto_approve"
+      ],
+      "reason": "'Partially Fulfilled' suggests part of this PO has already been invoiced elsewhere; billing the full amount again needs a check. Approving is defensible if the status only reflects deliveries.",
+      "issue": "closed_po"
+    }
+  ]
+}

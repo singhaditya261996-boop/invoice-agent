@@ -1,0 +1,77 @@
+{
+  "id": "credit_note-01",
+  "category": "credit_note",
+  "description": "Credit note (negative amounts) for 4 returned chairs, quoting the original PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-23001",
+      "supplier_name": "Willow & Stone Interiors Ltd",
+      "supplier_id": "SUP-1029",
+      "order_date": "2026-09-20",
+      "delivery_date": "2026-10-04",
+      "line_items": [
+        {
+          "description": "Dining chair, beech",
+          "quantity": "24",
+          "unit_price": "62.00",
+          "total": "1488.00"
+        }
+      ],
+      "total_amount": "1488.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-23001",
+      "po_number": "PO-23001",
+      "receipt_date": "2026-10-05",
+      "line_items": [
+        {
+          "description": "Dining chair, beech",
+          "quantity_received": "24"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "4 chairs returned 12 Oct, scuffed legs."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "credit_note-01-inv1",
+      "invoice": {
+        "invoice_number": "CRN-0441",
+        "supplier_name": "Willow & Stone Interiors Ltd",
+        "po_reference": "PO-23001",
+        "invoice_date": "2026-10-16",
+        "due_date": "2026-11-15",
+        "line_items": [
+          {
+            "description": "Credit: dining chair, beech, returned",
+            "quantity": "-4",
+            "unit_price": "62.00",
+            "tax": "-49.60",
+            "total": "-248.00"
+          }
+        ],
+        "subtotal": "-248.00",
+        "tax_amount": "-49.60",
+        "total_amount": "-297.60",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "credit_note-01-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "A credit note is not a payable invoice; it must be applied against the account by a person.",
+      "issue": "credit_note"
+    }
+  ]
+}

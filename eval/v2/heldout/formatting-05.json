@@ -1,0 +1,77 @@
+{
+  "id": "formatting-05",
+  "category": "formatting",
+  "description": "Due date earlier than the invoice date.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-28005",
+      "supplier_name": "Eastgate Logistics Ltd",
+      "supplier_id": "SUP-1022",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Van hire, 3.5t, per day",
+          "quantity": "3",
+          "unit_price": "95.00",
+          "total": "285.00"
+        }
+      ],
+      "total_amount": "285.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-28005",
+      "po_number": "PO-28005",
+      "receipt_date": "2026-10-10",
+      "line_items": [
+        {
+          "description": "Van hire, 3.5t, per day",
+          "quantity_received": "3"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "formatting-05-inv1",
+      "invoice": {
+        "invoice_number": "EGL-33500",
+        "supplier_name": "Eastgate Logistics Ltd",
+        "po_reference": "PO-28005",
+        "invoice_date": "2026-10-20",
+        "due_date": "2026-09-20",
+        "line_items": [
+          {
+            "description": "Van hire, 3.5t, per day",
+            "quantity": "3",
+            "unit_price": "95.00",
+            "tax": "57.00",
+            "total": "285.00"
+          }
+        ],
+        "subtotal": "285.00",
+        "tax_amount": "57.00",
+        "total_amount": "342.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "formatting-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Due date before invoice date; the dates are unreliable.",
+      "issue": "formatting"
+    }
+  ]
+}

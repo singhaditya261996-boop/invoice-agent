@@ -1,0 +1,86 @@
+{
+  "id": "discount-01",
+  "category": "discount",
+  "description": "PO at net price; invoice shows list price with a 10% trade-discount line, netting to the PO exactly.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-22001",
+      "supplier_name": "Oakline Office Furniture Ltd",
+      "supplier_id": "SUP-1011",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Ergonomic chair, model EC-400",
+          "quantity": "10",
+          "unit_price": "135.00",
+          "total": "1350.00"
+        }
+      ],
+      "total_amount": "1350.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-22001",
+      "po_number": "PO-22001",
+      "receipt_date": "2026-10-14",
+      "line_items": [
+        {
+          "description": "Ergonomic chair, model EC-400",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "discount-01-inv1",
+      "invoice": {
+        "invoice_number": "OOF-22850",
+        "supplier_name": "Oakline Office Furniture Ltd",
+        "po_reference": "PO-22001",
+        "invoice_date": "2026-10-15",
+        "due_date": "2026-11-14",
+        "line_items": [
+          {
+            "description": "Ergonomic chair, model EC-400 (list price)",
+            "quantity": "10",
+            "unit_price": "150.00",
+            "tax": "300.00",
+            "total": "1500.00"
+          },
+          {
+            "description": "Trade discount 10%",
+            "quantity": "1",
+            "unit_price": "-150.00",
+            "tax": "-30.00",
+            "total": "-150.00"
+          }
+        ],
+        "subtotal": "1350.00",
+        "tax_amount": "270.00",
+        "total_amount": "1620.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "discount-01-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "Net of the agreed discount the invoice equals the PO and VAT is on the discounted amount. Escalating is acceptable because the line structure differs from the PO.",
+      "issue": "discount"
+    }
+  ]
+}

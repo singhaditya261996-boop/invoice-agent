@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 
 from app.agent.classifier import TAXONOMY
 from app.agent.llm import LLM
@@ -62,8 +63,13 @@ E02_ADVICE = {
                  "Confirm the agreed currency with {approver} (PO approver), and request a corrected invoice if it is wrong."),
     "po_value": ("The purchase order has no value, so there is nothing to check the amount against.",
                  "Ask {approver} (PO approver) to confirm the agreed amount and update the PO."),
+    "invoice_details": ("The invoice is missing details it needs to be valid and checked for duplicates.",
+                        "Ask the supplier to reissue it with a unique invoice number and correct dates."),
     "line_arithmetic": ("The invoice's own lines and totals disagree, so I cannot tell which amount is right.",
                         "Return it to the supplier for an invoice whose lines add up."),
+    "offsetting_prices": ("The line prices don't match the PO, even though the total does.",
+                          "Ask {approver} (PO approver) whether the new line prices were agreed. If not, request a "
+                          "corrected invoice."),
     "billed_to_date": ("This purchase order would be billed for more than its total.",
                        "Compare with the earlier invoices on this PO, named above. Reject it if they cover the same goods, "
                        "or ask {approver} (PO approver) to extend the PO if they do not."),
@@ -111,7 +117,7 @@ def generate_escalation_brief(
     lead = next((d.detail for d in validation.discrepancies if d.suggested_code == code), None) if validation else None
     brief = EscalationBrief(
         summary=f"Invoice {invoice.invoice_number} from {invoice.supplier_name}: "
-                + (lead or f"confidence {classification.confidence:.0%} below threshold"),
+                + (lead or "every check passed, but the rules were not sure enough to decide alone"),
         what_i_found=found or ["No discrepancies found."],
         what_i_checked=checked,
         what_i_could_not_resolve=_unresolved(classification, validation),
@@ -138,7 +144,7 @@ def generate_escalation_brief(
         # Unescaped, because an escaped pound sign ends in digits that would join the amount.
         known = _numbers(json.dumps(facts, ensure_ascii=False)) | _confidence_forms(classification)
         if data and _numbers(" ".join(data.values())) <= known:
-            brief = brief.model_copy(update=data)
+            brief = brief.model_copy(update=data | {"narrative_source": "ai"})
     return brief
 
 
@@ -177,7 +183,8 @@ def _unresolved(classification: Classification, validation: ValidationResult | N
         text = advice[0]
     if classification.code == EC.E04 and classification.action == Action.ESCALATE:
         text = "This looks like a duplicate, but the evidence is not strong enough to reject it automatically."
-    return f"{text} Confidence {classification.confidence:.0%}."
+    # No percentage: the score is not calibrated, so quoting it would read as a probability (D-22).
+    return text
 
 
 def _recommendation(classification: Classification, invoice: Invoice, match: MatchResult | None,
@@ -206,7 +213,11 @@ def _recommendation(classification: Classification, invoice: Invoice, match: Mat
     if code == EC.E06:
         return f"Check whether {po.po_number} was already fully invoiced; if so, reject this invoice or request a credit."
     if code == EC.E07:
-        return "Request a corrected invoice with VAT at the standard rate before approving."
+        rates = {round(l.tax / l.total, 3) for l in invoice.line_items if l.total}
+        if rates & {Decimal("0"), Decimal("0.05")}:
+            return ("Check whether the 0% or 5% lines are right for these goods (many foods and books are "
+                    "zero-rated). If they are, approve; if not, request a corrected invoice.")
+        return "Request a corrected invoice with the right VAT before approving."
     if code == EC.E08:
         return ("Confirm the supplier's legal entity and bank details before paying; the invoicing company "
                 "may be a different entity from the one on the PO.")

@@ -1,0 +1,77 @@
+{
+  "id": "closed_po-02",
+  "category": "closed_po",
+  "description": "Closed PO with only a partial receipt.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-26002",
+      "supplier_name": "Kestrel Office Supplies Ltd",
+      "supplier_id": "SUP-1001",
+      "order_date": "2026-07-01",
+      "delivery_date": "2026-07-15",
+      "line_items": [
+        {
+          "description": "Desk fan, 16in",
+          "quantity": "15",
+          "unit_price": "32.00",
+          "total": "480.00"
+        }
+      ],
+      "total_amount": "480.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Closed"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-26002",
+      "po_number": "PO-26002",
+      "receipt_date": "2026-07-10",
+      "line_items": [
+        {
+          "description": "Desk fan, 16in",
+          "quantity_received": "10"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": "10 received; remaining 5 cancelled."
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "closed_po-02-inv1",
+      "invoice": {
+        "invoice_number": "KOS-118900",
+        "supplier_name": "Kestrel Office Supplies Ltd",
+        "po_reference": "PO-26002",
+        "invoice_date": "2026-10-05",
+        "due_date": "2026-11-04",
+        "line_items": [
+          {
+            "description": "Desk fan, 16in",
+            "quantity": "15",
+            "unit_price": "32.00",
+            "tax": "96.00",
+            "total": "480.00"
+          }
+        ],
+        "subtotal": "480.00",
+        "tax_amount": "96.00",
+        "total_amount": "576.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "closed_po-02-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "PO closed and 5 units were cancelled, yet all 15 are billed.",
+      "issue": "closed_po"
+    }
+  ]
+}

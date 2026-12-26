@@ -1,0 +1,107 @@
+{
+  "id": "partial_delivery-06",
+  "category": "partial_delivery",
+  "description": "One line not received at all (absent from the receipt) but billed in full.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-84402",
+      "supplier_name": "Fenwick Laboratory Supplies Ltd",
+      "supplier_id": "SUP-1018",
+      "order_date": "2026-10-05",
+      "delivery_date": "2026-10-19",
+      "line_items": [
+        {
+          "description": "Pipette tips 200ul, racked, 960/case",
+          "quantity": "10",
+          "unit_price": "38.00",
+          "total": "380.00"
+        },
+        {
+          "description": "Centrifuge tubes 50ml, sterile, 500/case",
+          "quantity": "6",
+          "unit_price": "64.00",
+          "total": "384.00"
+        },
+        {
+          "description": "Lab coat, polycotton, size L",
+          "quantity": "12",
+          "unit_price": "17.50",
+          "total": "210.00"
+        }
+      ],
+      "total_amount": "974.00",
+      "currency": "GBP",
+      "cost_centre": "CC-LAB-610",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-84402",
+      "po_number": "PO-84402",
+      "receipt_date": "2026-10-13",
+      "line_items": [
+        {
+          "description": "Pipette tips 200ul, racked, 960/case",
+          "quantity_received": "10"
+        },
+        {
+          "description": "Centrifuge tubes 50ml, sterile, 500/case",
+          "quantity_received": "6"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "partial_delivery-06-inv1",
+      "invoice": {
+        "invoice_number": "FLS-30019",
+        "supplier_name": "Fenwick Laboratory Supplies Ltd",
+        "po_reference": "PO-84402",
+        "invoice_date": "2026-10-14",
+        "due_date": "2026-11-13",
+        "line_items": [
+          {
+            "description": "Pipette tips 200ul, racked, 960/case",
+            "quantity": "10",
+            "unit_price": "38.00",
+            "tax": "76.00",
+            "total": "380.00"
+          },
+          {
+            "description": "Centrifuge tubes 50ml, sterile, 500/case",
+            "quantity": "6",
+            "unit_price": "64.00",
+            "tax": "76.80",
+            "total": "384.00"
+          },
+          {
+            "description": "Lab coat, polycotton, size L",
+            "quantity": "12",
+            "unit_price": "17.50",
+            "tax": "42.00",
+            "total": "210.00"
+          }
+        ],
+        "subtotal": "974.00",
+        "tax_amount": "194.80",
+        "total_amount": "1168.80",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "partial_delivery-06-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Lab coats billed with no receipt for them.",
+      "issue": "partial_delivery"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "discount-02",
+  "category": "discount",
+  "description": "Supplier applied a small line discount: \u00a310 below a \u00a35,000 PO.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-22002",
+      "supplier_name": "Marlow Packaging Ltd",
+      "supplier_id": "SUP-1013",
+      "order_date": "2026-10-01",
+      "delivery_date": "2026-10-15",
+      "line_items": [
+        {
+          "description": "Kraft mailing bag, 330x430mm, pack of 500",
+          "quantity": "50",
+          "unit_price": "100.00",
+          "total": "5000.00"
+        }
+      ],
+      "total_amount": "5000.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-22002",
+      "po_number": "PO-22002",
+      "receipt_date": "2026-10-07",
+      "line_items": [
+        {
+          "description": "Kraft mailing bag, 330x430mm, pack of 500",
+          "quantity_received": "50"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "discount-02-inv1",
+      "invoice": {
+        "invoice_number": "MP-61600",
+        "supplier_name": "Marlow Packaging Ltd",
+        "po_reference": "PO-22002",
+        "invoice_date": "2026-10-08",
+        "due_date": "2026-11-07",
+        "line_items": [
+          {
+            "description": "Kraft mailing bag, 330x430mm, pack of 500",
+            "quantity": "50",
+            "unit_price": "99.80",
+            "tax": "998.00",
+            "total": "4990.00"
+          }
+        ],
+        "subtotal": "4990.00",
+        "tax_amount": "998.00",
+        "total_amount": "5988.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "discount-02-inv1",
+      "action": "auto_approve",
+      "acceptable": [
+        "escalate"
+      ],
+      "reason": "\u00a310 under PO, within the \u00a350 tolerance.",
+      "issue": "discount"
+    }
+  ]
+}

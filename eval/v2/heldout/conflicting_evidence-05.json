@@ -1,0 +1,77 @@
+{
+  "id": "conflicting_evidence-05",
+  "category": "conflicting_evidence",
+  "description": "Receipt is dated before the PO was raised.",
+  "purchase_orders": [
+    {
+      "po_number": "PO-25005",
+      "supplier_name": "Willow & Stone Interiors Ltd",
+      "supplier_id": "SUP-1029",
+      "order_date": "2026-10-12",
+      "delivery_date": "2026-10-26",
+      "line_items": [
+        {
+          "description": "Patio heater, commercial",
+          "quantity": "4",
+          "unit_price": "385.00",
+          "total": "1540.00"
+        }
+      ],
+      "total_amount": "1540.00",
+      "currency": "GBP",
+      "cost_centre": "CC-OPS-110",
+      "approver": "Priya Shah",
+      "payment_terms": "Net 30",
+      "status": "Open"
+    }
+  ],
+  "goods_receipts": [
+    {
+      "gr_number": "GRN-25005",
+      "po_number": "PO-25005",
+      "receipt_date": "2026-10-02",
+      "line_items": [
+        {
+          "description": "Patio heater, commercial",
+          "quantity_received": "4"
+        }
+      ],
+      "receiver": "Tom Hughes",
+      "notes": ""
+    }
+  ],
+  "invoices": [
+    {
+      "doc_id": "conflicting_evidence-05-inv1",
+      "invoice": {
+        "invoice_number": "WSI-1290",
+        "supplier_name": "Willow & Stone Interiors Ltd",
+        "po_reference": "PO-25005",
+        "invoice_date": "2026-10-14",
+        "due_date": "2026-11-13",
+        "line_items": [
+          {
+            "description": "Patio heater, commercial",
+            "quantity": "4",
+            "unit_price": "385.00",
+            "tax": "308.00",
+            "total": "1540.00"
+          }
+        ],
+        "subtotal": "1540.00",
+        "tax_amount": "308.00",
+        "total_amount": "1848.00",
+        "currency": "GBP"
+      }
+    }
+  ],
+  "expected": [
+    {
+      "doc_id": "conflicting_evidence-05-inv1",
+      "action": "escalate",
+      "acceptable": [],
+      "reason": "Goods received ten days before they were ordered: either a data error or a retrospective PO, both need a person.",
+      "issue": "conflicting_evidence"
+    }
+  ]
+}

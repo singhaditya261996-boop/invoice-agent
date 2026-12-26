@@ -35,21 +35,42 @@ function Shell() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:bg-raised focus:p-2">
         Skip to content</a>
       <header className="flex items-center justify-between gap-4 border-b border-ink bg-page px-4 py-2 sm:px-6">
-        <a href={STATIC_DEMO ? undefined : href()} className="flex items-baseline gap-2.5">
-          <span className="text-[15px] font-semibold tracking-tight">InvoiceAgent</span>
-          <span className="hidden text-xs text-ink-2 sm:inline">Invoice exception desk</span>
-        </a>
-        <div className="flex items-center gap-4">
+        <div className="flex items-baseline gap-3 sm:gap-5">
+          <a href={STATIC_DEMO ? undefined : href()} className="flex items-baseline gap-2.5">
+            <span className="text-[15px] font-semibold tracking-tight">InvoiceAgent</span>
+            <span className="hidden text-xs text-ink-2 lg:inline">Invoice exception desk</span>
+          </a>
+          <Scenarios billback={route[0] === "billback"} />
+        </div>
+        <div className="flex items-center gap-3 sm:gap-4">
           {STATIC_DEMO && (
             <span className="hidden text-xs text-ink-2 xl:inline">Hosted demo: recorded batch, decisions stay in this browser</span>
           )}
           <WhoAmI />
-          <button onClick={() => setShowRules(true)} className="link text-sm text-ink-2">How it decides</button>
+          <button onClick={() => setShowRules(true)} className="link whitespace-nowrap text-sm text-ink-2">
+            <span className="sm:hidden">Rules</span><span className="hidden sm:inline">How it decides</span></button>
         </div>
       </header>
       <main id="main" className="flex min-h-0 flex-1 flex-col">{page}</main>
       {showRules && <RulesDrawer onClose={() => setShowRules(false)} />}
     </div>
+  );
+}
+
+/** The two things this app shows: AP invoice exceptions, and the separate billback scenario (brief 005).
+ *  The hosted demo opens straight into the AP batch, so without this the billback audit could not be found. */
+function Scenarios({ billback }: { billback: boolean }) {
+  const { data: c } = useAsync(api.config, []);
+  if (!c?.billback_demo_enabled) return null;
+  const tab = (active: boolean) => `border-b-2 pb-0.5 text-sm ${active ? "border-ink font-medium text-ink"
+    : "border-transparent text-ink-2 hover:text-ink"}`;
+  return (
+    <nav aria-label="Scenarios" className="flex gap-3 whitespace-nowrap sm:gap-4">
+      <a href={href()} aria-current={!billback ? "page" : undefined} className={tab(!billback)}>
+        AP<span className="hidden sm:inline"> invoices</span></a>
+      <a href={href("billback")} aria-current={billback ? "page" : undefined} className={tab(billback)}>
+        Billback<span className="hidden sm:inline"> audit (rentals)</span></a>
+    </nav>
   );
 }
 

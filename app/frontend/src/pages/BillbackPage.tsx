@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { api, type BillbackItem, type BillbackView, type OwnerChargeView } from "../api";
+import { api, STATIC_DEMO, type BillbackItem, type BillbackView, type OwnerChargeView } from "../api";
 import { Button, ErrorNote, Loading, Source, inputClass } from "../components/ui";
 import { money } from "../format";
 import { href, useAsync } from "../hooks";
@@ -33,7 +33,7 @@ export function BillbackPage({ selected }: { selected?: string }) {
       <div className="border-b border-line px-4 pt-3 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
           <div className="flex flex-wrap items-baseline gap-x-3">
-            <a href={href()} className="link text-sm text-ink-2">Home</a>
+            <a href={href()} className="link text-sm text-ink-2">{STATIC_DEMO ? "AP invoices" : "Home"}</a>
             <span aria-hidden className="text-muted">/</span>
             <h1 className="text-base font-semibold">{v.name}</h1>
           </div>

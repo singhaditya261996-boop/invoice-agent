@@ -13,7 +13,7 @@ Analysts got the agent's brief, but the screen around it did not support the job
 - **Moving between invoices kept the previous invoice's selections** (DEF-26).
 - **A 97% score sat on invoices that needed a person**, which reads as a probability.
 
-Evidence: the baseline screenshots and three audits in `docs/upgrade/audit/`.
+Evidence: the baseline screenshots and three simulated audits run during the upgrade (AI perspectives, not user evidence).
 
 ## Hypothesis
 We believe that:

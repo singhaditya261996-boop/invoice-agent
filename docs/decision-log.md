@@ -391,7 +391,7 @@ Some decisions are restricted:
 - **A repeat submission within ten seconds is recorded once.**
 
 **Evidence.**
-- The upgrade audit's AP review: approve/reject/hold does not match how exceptions are actually resolved. The usual outcomes are a credit note, waiting for a receipt, or the budget holder's sign-off (`docs/upgrade/audit/reviewer-b-ap-and-finance-ops.md`).
+- A simulated AP review during the upgrade (an AI perspective, not user evidence): approve/reject/hold does not match how exceptions are actually resolved. The usual outcomes are a credit note, waiting for a receipt, or the budget holder's sign-off.
 - The competitor research: approval routing and segregation of duties are standard in AP tools (`docs/upgrade/research/`).
 - The previous screen let anyone approve an invoice £2,000 above its PO with a typed name.
 

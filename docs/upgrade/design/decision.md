@@ -4,9 +4,9 @@ Three directions were prototyped for the investigation screen ([prototypes](prot
 
 | Reviewer | A Ledger | B Workbench | C Evidence desk | Pick |
 |---|---|---|---|---|
-| [AP analyst](review-ap-analyst.md) (overall /10) | 7 | **8** | 7 | B |
-| [Product designer](review-designer.md) (/40) | **28** | 25 | 27 | A |
-| [Hiring manager](review-hiring-manager.md) (/40) | 27 | 28 | **32** | C |
+| AP analyst (overall /10) | 7 | **8** | 7 | B |
+| Product designer (/40) | **28** | 25 | 27 | A |
+| Hiring manager (/40) | 27 | 28 | **32** | C |
 
 No direction won outright, and each reviewer independently asked for the same combination. The choice:
 

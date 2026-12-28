@@ -26,7 +26,7 @@ Verifiable from the project history:
 
 - **Code and tests.** Wrote the code, tests, evaluation scripts, prototypes and screenshots.
 - **First drafts.** Drafted decision-log entries, briefs and reports for the author.
-- **Reviews.** Ran simulated reviews: subagents playing a hiring manager, a designer, an AP analyst and others. These are **simulated perspectives, not real people**, and the repository labels them so.
+- **Reviews.** Ran simulated reviews: subagents playing a hiring manager, a designer, an AP analyst and others. These are **simulated perspectives, not real people**, so their reports are not published here.
 
 ## What no one has done yet
 

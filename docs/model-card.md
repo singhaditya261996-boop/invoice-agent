@@ -82,8 +82,8 @@ Measured on the synthetic set; full results in [eval/results/SUMMARY.md](../eval
 | Escalation recall | > 99% | 100% | ✅ |
 | Calibration error | < 5% | 14.5% rules-only, 10.2% on the pilot; 0.4–6.5% cross-fitted | ❌ not installed, see [D-04](decision-log.md#d-04-confidence-scores-are-calibrated-not-raw-model-probabilities) |
 | Auto-resolution rate | 40–60% | 32.5% | ❌ ceiling under [D-01](decision-log.md#d-01-autonomy-boundary-set-at-a-conservative-threshold) |
-| Extraction accuracy | > 95% | 100% of fields across a 27-invoice pilot | ⚠️ small sample, alternative model |
-| Median latency | < 30 s | 23.8 s (42.9 s in an earlier sitting) | ⚠️ measured on 5 unthrottled invoices |
+| Extraction accuracy | > 95% | 100% of fields on 27 plain-text invoices from three generator layouts (95% upper bound on invoice error rate about 11%) | ⚠️ synthetic text documents, free-tier alternative model, not the shipping model |
+| Median latency | < 30 s | 23.8 s (42.9 s in an earlier sitting) | ⚠️ 5 unthrottled invoices on the free-tier alternative model; not yet measured on the shipping model |
 | Cost per invoice | < £0.15 | projected £0.011–£0.052 | projection only |
 
 **Robustness.** With misreads injected into up to 100% of invoices at 95% stated confidence, **369

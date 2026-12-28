@@ -11,10 +11,10 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 | # | Phase | Status | Output |
 |---|---|---|---|
 | 1 | Understand existing product | done | `baseline/` screenshots (17), notes below |
-| 2 | Independent audit (6 perspectives) | done | `audit/` (3 reviewer files covering 6 perspectives, `synthesis.md` top-20) |
+| 2 | Simulated audit (6 AI perspectives) | done | Reports not kept in the repository; fixes are in the decision and defect logs |
 | 3 | Customer and competitor research | done | `research/` |
 | 4 | Redefine product experience | done | `design/decision.md`, workflow in this log |
-| 5 | UI/UX redesign (3 directions) | done (refinement continues) | `design/prototypes/`, `design/screens/`, reviews, `decision.md`; implemented in `app/frontend` |
+| 5 | UI/UX redesign (3 directions) | done (refinement continues) | `design/prototypes/`, `design/screens/`, `decision.md`; implemented in `app/frontend` |
 | 6 | AI reliability and explainability | mostly done | provenance labels, no percentages, rule-suggested next step |
 | 7 | Exception investigation experience | done | workbench + investigation + decision bar |
 | 8 | Evaluation v2 (dev + held-out) | dev scored; held-out pending final run | `eval/v2/` |
@@ -38,7 +38,7 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 
 ### 25 Dec — Phases 2–5
 
-- Audit by three subagents (product/hiring, AP/finance ops, engineering/design); synthesis in `audit/synthesis.md`.
+- Audit by three subagents (product, AP/finance ops, engineering/design). These were simulated perspectives, not people, and their reports are not kept in the repository.
 - Research by two subagents: AP competitors and customer problems; property-management scenario (verdict: realistic as a hypothesis only; sources mostly US).
 - Three prototypes (`design/prototypes/a-ledger.html`, `b-workbench.html`, `c-evidence-desk.html`), screenshotted, reviewed by three simulated reviewers (AP analyst picked B, designer A, hiring manager C). Chosen: a hybrid, A's visual system + B's workflow + C's evidence pane. Reasons in `design/decision.md`. Alternatives kept.
 
@@ -95,8 +95,7 @@ Working log for the December 2026 upgrade, so the work can resume after a contex
 
 ### 25 Dec: final review and fixes
 
-- Three fresh reviewers covered six perspectives. Reports are in `review-final/`. They are simulated perspectives, not people.
-- **Verdict.** The hiring manager and senior PM would progress the candidate to a first interview. Main reservations: no real users, and too much documentation.
+- Three further simulated reviews (AI perspectives, not people; reports not kept in the repository) raised the fixes below. Their main reservations: no real users, and too much documentation.
 - **Fixed from the reviews:**
   - approval authority for no-PO, closed-PO and undelivered spend, with a note required to approve any exception (D-28, DEF-30);
   - resubmissions after rejection (DEF-31);

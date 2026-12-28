@@ -140,7 +140,8 @@ The evaluation is not only a scorecard; it found defects that the tests did not:
 The live pilot covered 27 invoices on an alternative model (Gemini 3 Flash, free tier), built over
 four sittings because the free tier allows 20 requests per model per day; each reused the earlier
 sittings' recorded responses so quota went only on what was not yet recorded. Extraction was
-exercised for real: field accuracy 100% across all 27, classification and action accuracy 100%, and
+exercised for real, on plain-text renderings of three generator layouts rather than real supplier
+documents: field accuracy 100% across all 27 (95% upper bound on the error rate about 11%), classification and action accuracy 100%, and
 median latency 23.8 s against a 30 s target, from the sitting whose calls ran without throttling.
 Earlier sittings lost invoices to quota limits and to transient `503`s; each time the agent
 escalated the affected invoice for manual entry rather than guessing.

@@ -98,7 +98,7 @@ overloaded, so three invoices went to manual entry that should have been read.
 | Payment-affecting misreads caught, with misreads injected into every invoice | **369 of 369** |
 | Exceptions settled without an analyst | **32.5%**. The PRD's 40–60% target is no longer pursued (see above) |
 | Invoices decided without a human | 73% |
-| Extraction, live pilot | 100% of fields on 27 invoices (a small sample, on a different model from the shipping one) |
+| Extraction, live pilot | 100% of fields on 27 plain-text invoices from my own generator's three layouts, read by a free-tier model that is not the shipping one. A small sample: the 95% upper bound on the error rate is about 11% |
 | Value, modelled | £6,100–£15,500 a month for a 10,000-invoice team ([business case](business-case.md)) |
 
 The data is synthetic and was generated from the rules the agent applies, so the rule-based steps were

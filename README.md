@@ -239,15 +239,21 @@ live pilot in which a model reads the invoice documents.
 
 | | Rules only, 500 invoices | Live pilot, 27 invoices |
 |---|---|---|
-| Extraction accuracy | not exercised | **100% of fields, all 27 invoices** |
+| Extraction accuracy | not exercised | 100% of fields on 27 invoices (see note below) |
 | Match accuracy | 100% | 100% |
 | Classification accuracy | 100% | 100% |
 | Action accuracy | 100% | 100% |
 | Auto-approval precision | 100% | 100% |
 | Escalation recall | 100% | 100% |
 | False approvals | **0** | **0** |
-| Median latency | — | 23.8 s (target < 30 s) |
-| Cost per invoice | — | £0 (free tier) |
+| Median latency | n/a | 23.8 s on 5 invoices; not yet measured on the shipping model |
+| Cost per invoice | n/a | £0 on a free tier; not yet measured on the shipping model |
+
+**What the extraction figure covers.** The 27 invoices are plain-text renderings of three layouts from my own
+generator (`data/generator/render.py`), not scanned or PDF invoices from real suppliers. They were read by
+Gemini 3 Flash on a free tier, which is not the model the product would ship with. Zero errors in 27 means
+that, with 95% confidence, the invoice-level error rate on documents like these is below about 11%. It says
+nothing about real supplier documents.
 
 **Robustness.** I deliberately introduced reading errors into up to 100% of invoices, reported with the
 high confidence an overconfident model would give. The arithmetic checks and three-way match caught

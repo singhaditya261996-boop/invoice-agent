@@ -38,7 +38,9 @@ replays the previous runs' recorded responses (`--reuse-recorded`) and spends it
 is not yet recorded, so the sittings combine into one growing sample.
 
 - **Field accuracy 100% across all 27 invoices**, with classification and action accuracy also at
-  100% once every invoice had been read.
+  100% once every invoice had been read. These are plain-text renderings of three layouts from the
+  project's own generator (`data/generator/render.py`), not real supplier documents. Zero errors in
+  27 gives a 95% upper bound of about 11% on the invoice-level error rate.
 - **The route there matters more than the final number.** Earlier sittings lost invoices to the
   daily quota and to `503` from an overloaded model. Every time, the affected invoice was escalated
   for manual entry rather than guessed at, so the failures cost an analyst two minutes and could not
